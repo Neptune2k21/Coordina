@@ -409,12 +409,14 @@ itself against that file:
 
 After changing the header, update `abi_layout.cpp` if needed, run `make
 graph-engine-abi`, then update the C# side until `make api-test` passes. The
-offsets are those of 64-bit Linux, where CI builds the engine.
+same contract is checked against the native and C# layouts in CI on Linux,
+Windows and macOS. The C# graph-engine tests also load and call the native
+library on each platform.
 
 `make graph-engine-sanitize` runs the native tests under AddressSanitizer and
 UndefinedBehaviorSanitizer, which catch out-of-bounds access, use after free,
 leaks and undefined behaviour that the plain tests can pass despite. CI runs
-it with the rest of the graph-engine suite.
+it with the rest of the graph-engine suite on Linux only.
 
 ## Testing
 
@@ -422,7 +424,7 @@ A test goes to the lowest level that can catch the bug. For the API:
 
 | Project | Use it for | Needs |
 | --- | --- | --- |
-| `tests/api-unit` | A rule or a calculation, without starting the API | Nothing |
+| `tests/api-unit` | A rule or a calculation, without starting the API | CMake and a C++20 compiler for the graph engine |
 | `tests/api-integration` | Anything that needs the API running or a database | Docker |
 
 Integration tests run the real API on PostgreSQL. `make api-test` starts their

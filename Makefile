@@ -1,6 +1,6 @@
 .PHONY: help cpp-tools graph-engine-format graph-engine-build graph-engine-test graph-engine-abi graph-engine-abi-check graph-engine-sanitize graph-engine-benchmark graph-engine-benchmark-smoke graph-engine-lab api api-restore api-tools api-build api-format api-format-check api-test api-test-unit api-test-integration api-migration api-migrate web web-build web-format web-format-check web-lint web-test web-e2e web-typecheck docs test lint format format-check quality dev docker-up docker-down docker-logs docker-test-up docker-test-down docker-build clean start-api watch-api run-web start-full check check-all check-staged affected verify suite quality-baseline quality-rules quality-test hooks contract web-contract-check
 
-.PHONY: api-migrations-check e2e-api e2e-db
+.PHONY: api-migrations-check e2e-api e2e-db graph-engine-configure
 
 SOLUTION := Coordina.sln
 API_PROJECT := src/api/Coordina.Api.csproj
@@ -22,17 +22,21 @@ E2E_DATABASE := coordina_e2e
 # Everything the API under test reads, so a run never depends on .env.
 E2E_ENV := POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=$(POSTGRES_TEST_PORT) POSTGRES_DB=$(E2E_DATABASE) POSTGRES_USER=coordina_test POSTGRES_PASSWORD=coordina_test Auth__Issuer=Coordina.Api Auth__Audience=Coordina.Web Auth__SigningKey=end-to-end-tests-only-signing-key-0123456789abcdef Auth__AccessTokenMinutes=15 Auth__RefreshTokenDays=14 RateLimiting__Auth__PermitLimit=10000
 GRAPH_ENGINE_DIR := src/graph-engine
-GRAPH_ENGINE_OUT := $(GRAPH_ENGINE_DIR)/bin
-GRAPH_ENGINE_TEST_OUT := tests/graph-engine/bin
-GRAPH_ENGINE_SOURCES := $(sort $(wildcard $(GRAPH_ENGINE_DIR)/src/*/*.cpp))
-GRAPH_ENGINE_FLAGS := -std=c++20 -O2 -fPIC -pthread -Wall -Wextra -Wpedantic -Werror -I$(GRAPH_ENGINE_DIR)/include -I$(GRAPH_ENGINE_DIR)/src
-GRAPH_ENGINE_OBJECTS := $(GRAPH_ENGINE_SOURCES:$(GRAPH_ENGINE_DIR)/src/%.cpp=$(GRAPH_ENGINE_OUT)/obj/%.o)
-GRAPH_ENGINE_SANITIZE_OBJECTS := $(GRAPH_ENGINE_SOURCES:$(GRAPH_ENGINE_DIR)/src/%.cpp=$(GRAPH_ENGINE_OUT)/sanitized/%.o)
-# The native targets compile their objects through this, on every core.
-NATIVE_MAKE := $(MAKE) --no-print-directory -j$(shell nproc)
-GRAPH_ENGINE_SANITIZE_FLAGS := $(filter-out -O2,$(GRAPH_ENGINE_FLAGS)) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all
-GRAPH_ENGINE_TESTS := graph_engine_tests planning_tests numeric_tests duration_tests schedule_tests forecast_tests scope_tests staffing_tests action_tests question_tests
-GRAPH_ENGINE_ABI := contracts/graph-engine-abi.json
+GRAPH_ENGINE_CONFIG ?= Release
+# Keep Windows, Linux and macOS CMake caches separate.
+ifeq ($(OS),Windows_NT)
+GRAPH_ENGINE_HOST := windows
+GRAPH_ENGINE_GENERATOR_ARGS ?= -A x64
+GRAPH_ENGINE_BUILD_TYPE_ARGUMENT :=
+else
+GRAPH_ENGINE_HOST := $(shell uname -s)
+GRAPH_ENGINE_GENERATOR_ARGS ?=
+GRAPH_ENGINE_BUILD_TYPE_ARGUMENT := -DCMAKE_BUILD_TYPE=$(GRAPH_ENGINE_CONFIG)
+endif
+GRAPH_ENGINE_BUILD := $(GRAPH_ENGINE_DIR)/bin/make-$(GRAPH_ENGINE_HOST)
+GRAPH_ENGINE_SANITIZE_BUILD := $(GRAPH_ENGINE_DIR)/bin/make-sanitized-$(GRAPH_ENGINE_HOST)
+# Expand when used so target-specific benchmark sizes are included.
+GRAPH_ENGINE_CMAKE = cmake -S "$(GRAPH_ENGINE_DIR)" -B "$(GRAPH_ENGINE_BUILD)" $(GRAPH_ENGINE_GENERATOR_ARGS) $(GRAPH_ENGINE_BUILD_TYPE_ARGUMENT) -DBUILD_TESTING=ON "-DCOORDINA_GRAPH_BENCHMARK_SIZES=$(strip $(sizes))"
 CLANG_TOOLS_DIR := .tools/clang
 CLANG_TOOLS_REQUIREMENTS := tools/clang/requirements.txt
 CLANG_FORMAT := $(CLANG_TOOLS_DIR)/clang_format/data/bin/clang-format
@@ -41,7 +45,7 @@ help:
 	@echo "Commandes disponibles :"
 	@echo "  make dev          Lance l'infra de dev, l'API C# et le front React"
 	@echo "  make graph-engine-test Lance les tests natifs du moteur de graphe C++"
-	@echo "  make graph-engine-sanitize Lance les tests natifs sous AddressSanitizer et UBSan"
+	@echo "  make graph-engine-sanitize Lance les tests natifs sous AddressSanitizer et UBSan (Linux)"
 	@echo "  make graph-engine-format Formate le C++ du moteur avec clang-format"
 	@echo "  make cpp-tools    Installe clang-format et clang-tidy aux versions de tools/clang/requirements.txt"
 	@echo "  make graph-engine-abi Regenere contracts/graph-engine-abi.json depuis le header C"
@@ -94,62 +98,37 @@ cpp-tools:
 graph-engine-format: cpp-tools
 	git ls-files --cached --others --exclude-standard -- '$(GRAPH_ENGINE_DIR)/*.cpp' '$(GRAPH_ENGINE_DIR)/*.h' 'tests/graph-engine/*.cpp' 'tests/graph-engine/*.h' | xargs $(CLANG_FORMAT) -i
 
-$(GRAPH_ENGINE_OUT)/obj/%.o: $(GRAPH_ENGINE_DIR)/src/%.cpp
-	@mkdir -p $(dir $@)
-	g++ $(GRAPH_ENGINE_FLAGS) -MMD -MP -c $< -o $@
+graph-engine-configure:
+	$(GRAPH_ENGINE_CMAKE)
 
-$(GRAPH_ENGINE_OUT)/sanitized/%.o: $(GRAPH_ENGINE_DIR)/src/%.cpp
-	@mkdir -p $(dir $@)
-	g++ $(GRAPH_ENGINE_SANITIZE_FLAGS) -MMD -MP -c $< -o $@
+graph-engine-build: graph-engine-configure
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target coordina_graph_engine --parallel
 
-$(GRAPH_ENGINE_TEST_OUT)/%: tests/graph-engine/%.cpp $(GRAPH_ENGINE_OBJECTS)
-	@mkdir -p $(GRAPH_ENGINE_TEST_OUT)
-	g++ $(GRAPH_ENGINE_FLAGS) -MMD -MP -MF $@.d $< $(GRAPH_ENGINE_OBJECTS) -o $@
-
-$(GRAPH_ENGINE_TEST_OUT)/%_sanitized: tests/graph-engine/%.cpp $(GRAPH_ENGINE_SANITIZE_OBJECTS)
-	@mkdir -p $(GRAPH_ENGINE_TEST_OUT)
-	g++ $(GRAPH_ENGINE_SANITIZE_FLAGS) -MMD -MP -MF $@.d $< $(GRAPH_ENGINE_SANITIZE_OBJECTS) -o $@
-
-# Kept between runs: make would delete objects only a pattern rule needs.
-.SECONDARY: $(GRAPH_ENGINE_OBJECTS) $(GRAPH_ENGINE_SANITIZE_OBJECTS)
-
--include $(GRAPH_ENGINE_OBJECTS:.o=.d) $(GRAPH_ENGINE_SANITIZE_OBJECTS:.o=.d) $(wildcard $(GRAPH_ENGINE_TEST_OUT)/*.d)
-
-$(GRAPH_ENGINE_OUT)/libcoordina_graph_engine.so: $(GRAPH_ENGINE_OBJECTS)
-	g++ $(GRAPH_ENGINE_FLAGS) -shared $(GRAPH_ENGINE_OBJECTS) -o $@
-
-graph-engine-build:
-	$(NATIVE_MAKE) $(GRAPH_ENGINE_OUT)/libcoordina_graph_engine.so
-
-graph-engine-test: graph-engine-abi-check
-	$(NATIVE_MAKE) $(GRAPH_ENGINE_TESTS:%=$(GRAPH_ENGINE_TEST_OUT)/%)
-	$(foreach test,$(GRAPH_ENGINE_TESTS),$(GRAPH_ENGINE_TEST_OUT)/$(test) &&) true
+graph-engine-test: graph-engine-configure
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --parallel
+	ctest --test-dir "$(GRAPH_ENGINE_BUILD)" -C $(GRAPH_ENGINE_CONFIG) --output-on-failure
 
 graph-engine-sanitize:
-	$(NATIVE_MAKE) $(GRAPH_ENGINE_TESTS:%=$(GRAPH_ENGINE_TEST_OUT)/%_sanitized)
-	$(foreach test,$(GRAPH_ENGINE_TESTS),ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1 $(GRAPH_ENGINE_TEST_OUT)/$(test)_sanitized &&) true
+	cmake -S "$(GRAPH_ENGINE_DIR)" -B "$(GRAPH_ENGINE_SANITIZE_BUILD)" $(GRAPH_ENGINE_GENERATOR_ARGS) -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCOORDINA_GRAPH_SANITIZE=ON
+	cmake --build "$(GRAPH_ENGINE_SANITIZE_BUILD)" --config Debug --parallel
+	cmake -E env ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1 ctest --test-dir "$(GRAPH_ENGINE_SANITIZE_BUILD)" -C Debug --output-on-failure
 
-graph-engine-abi:
-	mkdir -p $(GRAPH_ENGINE_TEST_OUT)
-	g++ $(GRAPH_ENGINE_FLAGS) tests/graph-engine/abi_layout.cpp -o $(GRAPH_ENGINE_TEST_OUT)/abi_layout
-	$(GRAPH_ENGINE_TEST_OUT)/abi_layout > $(GRAPH_ENGINE_ABI)
+graph-engine-abi: graph-engine-configure
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_abi_update
 
-graph-engine-abi-check:
-	mkdir -p $(GRAPH_ENGINE_TEST_OUT)
-	g++ $(GRAPH_ENGINE_FLAGS) tests/graph-engine/abi_layout.cpp -o $(GRAPH_ENGINE_TEST_OUT)/abi_layout
-	@$(GRAPH_ENGINE_TEST_OUT)/abi_layout | diff -u $(GRAPH_ENGINE_ABI) - \
-		|| (echo "$(GRAPH_ENGINE_ABI) is out of date. Run 'make graph-engine-abi' and commit the result." && exit 1)
+graph-engine-abi-check: graph-engine-configure
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target abi_layout
+	ctest --test-dir "$(GRAPH_ENGINE_BUILD)" -C $(GRAPH_ENGINE_CONFIG) -L abi --output-on-failure
 
-graph-engine-benchmark:
-	$(NATIVE_MAKE) $(GRAPH_ENGINE_TEST_OUT)/graph_engine_benchmarks
-	$(GRAPH_ENGINE_TEST_OUT)/graph_engine_benchmarks $(sizes)
+graph-engine-benchmark: graph-engine-configure
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_benchmark --parallel
 
-graph-engine-lab:
-	$(NATIVE_MAKE) $(GRAPH_ENGINE_TEST_OUT)/lab
-	$(GRAPH_ENGINE_TEST_OUT)/lab
+graph-engine-lab: graph-engine-configure
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_lab --parallel
 
-graph-engine-benchmark-smoke:
-	$(MAKE) graph-engine-benchmark sizes="100 500 1000"
+# Reuse the benchmark target without starting a nested make process.
+graph-engine-benchmark-smoke: sizes = 100 500 1000
+graph-engine-benchmark-smoke: graph-engine-benchmark
 
 api: api-migrate
 	dotnet run --project $(API_PROJECT) --urls $(API_URL)

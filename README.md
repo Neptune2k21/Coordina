@@ -53,7 +53,14 @@ Current API modules include authentication, workspaces, projects, boards, and he
 
 ## Quickstart
 
-Requirements: .NET SDK 10.x, Node.js 24.x, pnpm 10.17.x, and Docker.
+Requirements: .NET SDK 10.x, Node.js 24.x, pnpm 10.17.x, Docker, CMake 3.21+,
+and a C++20 compiler for the native graph engine.
+
+On Windows, install [Microsoft C++ Build Tools](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line#download-and-install-the-tools)
+with the **Desktop development with C++** workload, including the MSVC x64/x86
+compiler and a Windows SDK. The standalone Build Tools package is sufficient;
+the full Visual Studio IDE is optional. Use CMake 4.2+ with the 2026 Build Tools.
+CMake's "Visual Studio" generator uses the MSBuild tools included in that package.
 
 ```bash
 cp .env.example .env

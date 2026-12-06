@@ -1,6 +1,7 @@
 #include "planning/scope_search.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <limits>
 
 namespace coordina::graph
@@ -66,7 +67,7 @@ void ScopeSearch::find_cuttable()
       continue;
     }
 
-    std::ranges::fill(trial_cut_, 0U);
+    std::ranges::fill(trial_cut_, std::uint8_t{0U});
     graph_.close_up(card, trial_cut_);
     auto keeps_all = true;
 
@@ -84,7 +85,7 @@ void ScopeSearch::find_cuttable()
 
 void ScopeSearch::rebuild()
 {
-  std::ranges::fill(cut_, 0U);
+  std::ranges::fill(cut_, std::uint8_t{0U});
 
   for (const auto card : chosen_)
   {
@@ -153,7 +154,7 @@ double ScopeSearch::value_of_cut() const
 // The value the card's cut gives up on its own, and the hours it frees.
 ScopeSearch::Margin ScopeSearch::margin_alone(std::size_t card)
 {
-  std::ranges::fill(trial_cut_, 0U);
+  std::ranges::fill(trial_cut_, std::uint8_t{0U});
   graph_.close_up(card, trial_cut_);
   apply_trial();
   Margin margin;

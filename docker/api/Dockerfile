@@ -9,7 +9,7 @@ WORKDIR /workspace
 
 # The API build compiles the graph engine.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends g++ \
+  && apt-get install -y --no-install-recommends g++ cmake make \
   && rm -rf /var/lib/apt/lists/*
 
 # Restored before the sources are copied, so a code change reuses this layer.

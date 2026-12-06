@@ -4,6 +4,7 @@
 #include "planning/scope_search.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <limits>
 
 namespace coordina::graph
@@ -173,7 +174,7 @@ std::vector<std::size_t> ScopeSearch::roots()
 
   for (const auto card : chosen_)
   {
-    std::ranges::fill(trial_cut_, 0U);
+    std::ranges::fill(trial_cut_, std::uint8_t{0U});
 
     for (const auto other : chosen_)
     {
@@ -204,8 +205,8 @@ ScopeCut ScopeSearch::finish(const MilestoneForecast& before)
     return result;
   }
 
-  std::ranges::fill(trial_cut_, 0U);
-  std::ranges::fill(dropped_, 0U);
+  std::ranges::fill(trial_cut_, std::uint8_t{0U});
+  std::ranges::fill(dropped_, std::uint8_t{0U});
   std::vector<NodeId> leaving;
 
   for (const auto card : cuts)

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <span>
 
 namespace coordina::graph
@@ -172,7 +173,7 @@ private:
         continue;
       }
 
-      std::ranges::fill(closure, 0U);
+      std::ranges::fill(closure, std::uint8_t{0U});
       graph_.close_up(card, closure);
       auto takes_out_started = false;
       auto value = 0.0;
@@ -284,7 +285,7 @@ private:
   {
     if (candidate.kind == ActionKind::cut_card)
     {
-      std::ranges::fill(racer.cut, 0U);
+      std::ranges::fill(racer.cut, std::uint8_t{0U});
       racer.graph.close_up(candidate.card, racer.cut);
       racer.graph.apply(racer.cut, racer.dropped, racer.active);
       const Cut cut{

@@ -1,6 +1,7 @@
 #include "planning/scope_graph.h"
 
 #include <algorithm>
+#include <cstdint>
 
 namespace coordina::graph
 {
@@ -49,7 +50,7 @@ bool ScopeGraph::contains(std::size_t card) const noexcept
 
 void ScopeGraph::apply(const CardMask& cut, CardMask& dropped, CardMask& active)
 {
-  std::ranges::fill(seen_, 0U);
+  std::ranges::fill(seen_, std::uint8_t{0U});
   stack_.clear();
   stack_.push_back(static_cast<std::uint32_t>(milestone_card_));
   seen_[milestone_card_] = 1U;

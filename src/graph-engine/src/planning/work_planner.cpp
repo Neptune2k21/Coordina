@@ -74,9 +74,9 @@ std::vector<WorkRecommendation> plan_work(
   std::unordered_map<NodeId, NodeAnalysis, NodeHash> analyses_by_node;
   analyses_by_node.reserve(analyses.size());
 
-  for (const auto& analysis : analyses)
+  for (const auto& node_analysis : analyses)
   {
-    analyses_by_node.emplace(analysis.node, analysis);
+    analyses_by_node.emplace(node_analysis.node, node_analysis);
   }
 
   const auto& critical = analysis.critical_path;
