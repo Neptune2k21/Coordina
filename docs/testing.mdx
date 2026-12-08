@@ -9,8 +9,8 @@ Each behaviour is tested at one level: the lowest one that can catch the bug.
 
 | Level | What it proves | Where | Needs |
 | --- | --- | --- | --- |
-| Graph engine | Algorithms, the C ABI, memory safety | `tests/graph-engine` | g++ |
-| API unit | One rule or calculation, without starting the API | `tests/api-unit` | Nothing |
+| Graph engine | Algorithms, the C ABI, memory safety | `tests/graph-engine` | CMake, C++20 compiler |
+| API unit | One rule or calculation, without starting the API | `tests/api-unit` | CMake, C++20 compiler for the graph engine |
 | API integration | A request through the real API and PostgreSQL: access rules, persistence, concurrency, migrations | `tests/api-integration` | Docker |
 | Web | Components and state | `src/web/src/**/*.test.tsx` | Nothing |
 | End to end | The few user flows that cross every layer | `src/web/e2e` | Docker, Chromium |
@@ -21,6 +21,15 @@ host, so it cannot start the API by accident.
 
 The quality tool and the analyzers have their own tests in `tests/quality` and
 `tests/analyzers`.
+
+The graph engine uses CMake to build with the platform's C++ compiler. See the
+[README requirements](https://github.com/Neptune2k21/Coordina#quickstart) for
+setup, including Microsoft C++ Build Tools on Windows. The native tests, ABI
+checks and C# graph-engine interop tests run in CI on Linux, Windows and macOS.
+The C# tests also check that .NET can find and call the native library. CI runs
+the benchmark smoke test and AddressSanitizer and UBSan checks on Linux only,
+matching the production environment. The smoke benchmark uses boards of 100,
+500 and 1,000 cards.
 
 ## Rules
 

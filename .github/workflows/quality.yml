@@ -112,14 +112,57 @@ jobs:
       - run: make suite name=quality
 
   graph-engine:
-    name: Suite graph-engine
+    name: Suite graph-engine (${{ matrix.os }})
     needs: plan
     if: needs.plan.outputs.graph-engine == 'true'
-    runs-on: ubuntu-latest
+    strategy:
+      # Show each platform's result even if another platform fails.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - run: make suite name=graph-engine
+
+      # Keep production performance checks and sanitizers on Linux.
+      - name: Linux native suite
+        if: runner.os == 'Linux'
+        run: make suite name=graph-engine
+
+      # CMake works directly with the installed compiler; Windows does not
+      # need GNU Make or a developer command prompt.
+      - name: Configure native checks (Windows)
+        if: runner.os == 'Windows'
+        run: >-
+          cmake -S src/graph-engine -B src/graph-engine/bin/ci -A x64
+          -DBUILD_TESTING=ON
+
+      - name: Configure native checks (macOS)
+        if: runner.os == 'macOS'
+        run: >-
+          cmake -S src/graph-engine -B src/graph-engine/bin/ci -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+
+      - name: Build native library and tests
+        if: runner.os != 'Linux'
+        shell: bash
+        run: >-
+          cmake --build src/graph-engine/bin/ci --config Release
+          --parallel "${NUMBER_OF_PROCESSORS:-$(getconf _NPROCESSORS_ONLN)}"
+
+      - name: Native tests and ABI contract
+        if: runner.os != 'Linux'
+        run: ctest --test-dir src/graph-engine/bin/ci -C Release --output-on-failure
+
+      # Exercise the .NET build and load the native library through P/Invoke.
+      # These existing unit tests do not start the API or need a database.
+      # Linux already runs them in the api suite.
+      - name: C# native interop and ABI tests
+        if: runner.os != 'Linux'
+        run: >-
+          dotnet test tests/api-unit/Coordina.Api.Unit.Tests.csproj --configuration Release -m:1
+          --filter "FullyQualifiedName~NativeGuidGraphEngine|FullyQualifiedName~GraphEngineAbiTests"
 
   api:
     name: Suite api

@@ -1,32 +1,58 @@
 <Project>
   <PropertyGroup>
-    <CoordinaGraphEngineSourceRoot>$(MSBuildThisFileDirectory)src/graph-engine/src</CoordinaGraphEngineSourceRoot>
-    <CoordinaGraphEngineInclude>$(MSBuildThisFileDirectory)src/graph-engine/include</CoordinaGraphEngineInclude>
-    <CoordinaGraphEngineOptimization Condition="'$(Configuration)' == 'Debug'">-O0 -g</CoordinaGraphEngineOptimization>
-    <CoordinaGraphEngineOptimization Condition="'$(CoordinaGraphEngineOptimization)' == ''">-O2</CoordinaGraphEngineOptimization>
+    <CoordinaGraphEngineRoot>$(MSBuildThisFileDirectory)src/graph-engine</CoordinaGraphEngineRoot>
+    <!-- Each project, configuration and host gets its own CMake build folder. -->
+    <CoordinaGraphEngineBuildDir>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'graph-engine', '$(NETCoreSdkRuntimeIdentifier)'))</CoordinaGraphEngineBuildDir>
+    <CoordinaGraphEngineLibrary Condition="$([MSBuild]::IsOSPlatform('Windows'))">coordina_graph_engine.dll</CoordinaGraphEngineLibrary>
+    <CoordinaGraphEngineLibrary Condition="$([MSBuild]::IsOSPlatform('OSX'))">libcoordina_graph_engine.dylib</CoordinaGraphEngineLibrary>
+    <CoordinaGraphEngineLibrary Condition="$([MSBuild]::IsOSPlatform('Linux'))">libcoordina_graph_engine.so</CoordinaGraphEngineLibrary>
+    <!-- Makefile builds select Debug/Release during configuration.
+         Windows Visual Studio builds select it when the library is built. -->
+    <CoordinaGraphEngineBuildTypeArgument Condition="!$([MSBuild]::IsOSPlatform('Windows'))">-DCMAKE_BUILD_TYPE=$(Configuration)</CoordinaGraphEngineBuildTypeArgument>
   </PropertyGroup>
 
-  <ItemGroup>
-    <CoordinaGraphEngineSource Include="$(CoordinaGraphEngineSourceRoot)/**/*.cpp" />
-    <CoordinaGraphEngineInput Include="@(CoordinaGraphEngineSource);$(CoordinaGraphEngineSourceRoot)/**/*.h;$(CoordinaGraphEngineInclude)/**/*.h;$(MSBuildThisFileFullPath)" />
-  </ItemGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <!-- The Visual Studio generator uses Microsoft C++ Build Tools and MSBuild;
+         the full Visual Studio IDE is not required.
+         CMake selects the installed tools version by default.
+         Set CoordinaGraphEngineGenerator to select a particular version. -->
+    <CoordinaGraphEnginePlatform Condition="'$(CoordinaGraphEnginePlatform)' == ''">x64</CoordinaGraphEnginePlatform>
+    <CoordinaGraphEngineGeneratorArguments>-A $(CoordinaGraphEnginePlatform)</CoordinaGraphEngineGeneratorArguments>
+    <CoordinaGraphEngineGeneratorArguments Condition="'$(CoordinaGraphEngineGenerator)' != ''">-G &quot;$(CoordinaGraphEngineGenerator)&quot; -A $(CoordinaGraphEnginePlatform)</CoordinaGraphEngineGeneratorArguments>
+    <!-- Keep Visual Studio build files separate from the earlier NMake files. -->
+    <CoordinaGraphEngineBuildDir>$([MSBuild]::NormalizePath('$(CoordinaGraphEngineBuildDir)', 'visual-studio', '$(CoordinaGraphEngineGenerator)', '$(CoordinaGraphEnginePlatform)'))</CoordinaGraphEngineBuildDir>
+  </PropertyGroup>
 
+  <!-- CMake's generated C++ projects also import this file. Only C# projects
+       should invoke these targets, otherwise they start CMake recursively.
+       CMake tracks source changes and only recompiles what changed. -->
   <Target
     Name="BuildCoordinaGraphEngine"
     BeforeTargets="CopyFilesToOutputDirectory"
-    Inputs="@(CoordinaGraphEngineInput)"
-    Outputs="$(TargetDir)libcoordina_graph_engine.so"
-    Condition="'$(CoordinaGraphEngine)' != 'false' and $([MSBuild]::IsOSPlatform('Linux')) and Exists('$(CoordinaGraphEngineSourceRoot)/interop/coordina_graph_engine.cpp')">
-    <Exec Command="g++ -std=c++20 $(CoordinaGraphEngineOptimization) -fPIC -pthread -shared -Wall -Wextra -Wpedantic -Werror -I&quot;$(CoordinaGraphEngineInclude)&quot; -I&quot;$(CoordinaGraphEngineSourceRoot)&quot; @(CoordinaGraphEngineSource, ' ') -o &quot;$(TargetDir)libcoordina_graph_engine.so&quot;" />
+    Condition="'$(MSBuildProjectExtension)' == '.csproj' and '$(CoordinaGraphEngine)' != 'false' and '$(DesignTimeBuild)' != 'true' and Exists('$(CoordinaGraphEngineRoot)/CMakeLists.txt')">
+    <Exec Command="cmake $(CoordinaGraphEngineGeneratorArguments) -S &quot;$(CoordinaGraphEngineRoot)&quot; -B &quot;$(CoordinaGraphEngineBuildDir)&quot; $(CoordinaGraphEngineBuildTypeArgument)" />
+    <Exec Command="cmake --build &quot;$(CoordinaGraphEngineBuildDir)&quot; --config $(Configuration) --target coordina_graph_engine" />
+    <Copy
+      SourceFiles="$(CoordinaGraphEngineBuildDir)/bin/$(Configuration)/$(CoordinaGraphEngineLibrary)"
+      DestinationFolder="$(TargetDir)"
+      SkipUnchangedFiles="true">
+      <!-- Keep the library in MSBuild's current outputs so incremental
+           cleanup does not treat it as an obsolete file. -->
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
   </Target>
 
+  <!-- Publish the same platform-specific library used by the local build. -->
   <Target
     Name="PublishCoordinaGraphEngine"
     BeforeTargets="CopyFilesToPublishDirectory"
     DependsOnTargets="BuildCoordinaGraphEngine"
-    Condition="$([MSBuild]::IsOSPlatform('Linux')) and Exists('$(TargetDir)libcoordina_graph_engine.so')">
+    Condition="'$(MSBuildProjectExtension)' == '.csproj' and '$(CoordinaGraphEngine)' != 'false' and '$(DesignTimeBuild)' != 'true' and '$(CoordinaGraphEngineLibrary)' != ''">
     <Copy
-      SourceFiles="$(TargetDir)libcoordina_graph_engine.so"
-      DestinationFolder="$(PublishDir)" />
+      SourceFiles="$(TargetDir)$(CoordinaGraphEngineLibrary)"
+      DestinationFolder="$(PublishDir)"
+      SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
   </Target>
 </Project>
