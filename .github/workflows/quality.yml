@@ -157,7 +157,9 @@ jobs:
 
       # Exercise the .NET build and load the native library through P/Invoke.
       # These existing unit tests do not start the API or need a database.
+      # Linux already runs them in the api suite.
       - name: C# native interop and ABI tests
+        if: runner.os != 'Linux'
         run: >-
           dotnet test tests/api-unit/Coordina.Api.Unit.Tests.csproj --configuration Release -m:1
           --filter "FullyQualifiedName~NativeGuidGraphEngine|FullyQualifiedName~GraphEngineAbiTests"
