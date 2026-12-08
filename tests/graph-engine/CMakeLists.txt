@@ -34,6 +34,7 @@ set(abi_check_script "${CMAKE_CURRENT_SOURCE_DIR}/check_abi.cmake")
 add_test(NAME graph_engine_abi COMMAND ${CMAKE_COMMAND}
   "-DABI_EXECUTABLE=$<TARGET_FILE:abi_layout>"
   "-DABI_CONTRACT=${abi_contract}"
+  "-DABI_ACTUAL=${CMAKE_CURRENT_BINARY_DIR}/graph-engine-abi.json"
   -P "${abi_check_script}")
 set_tests_properties(graph_engine_abi PROPERTIES LABELS abi)
 
