@@ -25,9 +25,11 @@ The quality tool and the analyzers have their own tests in `tests/quality` and
 The graph engine uses CMake to build with the platform's C++ compiler. See the
 [README requirements](https://github.com/Neptune2k21/Coordina#quickstart) for
 setup, including Microsoft C++ Build Tools on Windows. The native tests, ABI
-checks, benchmark smoke test and C# graph-engine interop tests run in CI on
-Linux, Windows and macOS. The C# tests also check that .NET can find and call
-the native library. AddressSanitizer and UBSan checks run on Linux only.
+checks and C# graph-engine interop tests run in CI on Linux, Windows and macOS.
+The C# tests also check that .NET can find and call the native library. CI runs
+the benchmark smoke test and AddressSanitizer and UBSan checks on Linux only,
+matching the production environment. The smoke benchmark uses boards of 100,
+500 and 1,000 cards.
 
 ## Rules
 

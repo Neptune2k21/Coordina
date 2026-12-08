@@ -120,7 +120,9 @@ graph-engine-abi-check: graph-engine-configure
 	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target abi_layout
 	ctest --test-dir "$(GRAPH_ENGINE_BUILD)" -C $(GRAPH_ENGINE_CONFIG) -L abi --output-on-failure
 
-graph-engine-benchmark: graph-engine-configure
+# Apply benchmark sizes even if another goal already configured this build.
+graph-engine-benchmark:
+	$(GRAPH_ENGINE_CMAKE)
 	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_benchmark --parallel
 
 graph-engine-lab: graph-engine-configure

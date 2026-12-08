@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
-      # Keep the full Linux suite, including AddressSanitizer and UBSan.
+      # Keep production performance checks and sanitizers on Linux.
       - name: Linux native suite
         if: runner.os == 'Linux'
         run: make suite name=graph-engine
@@ -136,13 +136,13 @@ jobs:
         if: runner.os == 'Windows'
         run: >-
           cmake -S src/graph-engine -B src/graph-engine/bin/ci -A x64
-          -DBUILD_TESTING=ON "-DCOORDINA_GRAPH_BENCHMARK_SIZES=100 500 1000"
+          -DBUILD_TESTING=ON
 
       - name: Configure native checks (macOS)
         if: runner.os == 'macOS'
         run: >-
           cmake -S src/graph-engine -B src/graph-engine/bin/ci -DCMAKE_BUILD_TYPE=Release
-          -DBUILD_TESTING=ON "-DCOORDINA_GRAPH_BENCHMARK_SIZES=100 500 1000"
+          -DBUILD_TESTING=ON
 
       - name: Build native library and tests
         if: runner.os != 'Linux'
@@ -151,10 +151,6 @@ jobs:
       - name: Native tests and ABI contract
         if: runner.os != 'Linux'
         run: ctest --test-dir src/graph-engine/bin/ci -C Release --output-on-failure
-
-      - name: Benchmark smoke test
-        if: runner.os != 'Linux'
-        run: cmake --build src/graph-engine/bin/ci --config Release --target graph_engine_benchmark --parallel
 
       # Exercise the .NET build and load the native library through P/Invoke.
       # These existing unit tests do not start the API or need a database.
