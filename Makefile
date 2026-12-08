@@ -35,6 +35,9 @@ GRAPH_ENGINE_BUILD_TYPE_ARGUMENT := -DCMAKE_BUILD_TYPE=$(GRAPH_ENGINE_CONFIG)
 endif
 GRAPH_ENGINE_BUILD := $(GRAPH_ENGINE_DIR)/bin/make-$(GRAPH_ENGINE_HOST)
 GRAPH_ENGINE_SANITIZE_BUILD := $(GRAPH_ENGINE_DIR)/bin/make-sanitized-$(GRAPH_ENGINE_HOST)
+# A bare --parallel lets make start one compiler per source file, which can
+# exhaust memory on the sanitizer build.
+GRAPH_ENGINE_JOBS := $(or $(NUMBER_OF_PROCESSORS),$(shell getconf _NPROCESSORS_ONLN))
 # Expand when used so target-specific benchmark sizes are included.
 GRAPH_ENGINE_CMAKE = cmake -S "$(GRAPH_ENGINE_DIR)" -B "$(GRAPH_ENGINE_BUILD)" $(GRAPH_ENGINE_GENERATOR_ARGS) $(GRAPH_ENGINE_BUILD_TYPE_ARGUMENT) -DBUILD_TESTING=ON "-DCOORDINA_GRAPH_BENCHMARK_SIZES=$(strip $(sizes))"
 CLANG_TOOLS_DIR := .tools/clang
@@ -102,31 +105,31 @@ graph-engine-configure:
 	$(GRAPH_ENGINE_CMAKE)
 
 graph-engine-build: graph-engine-configure
-	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target coordina_graph_engine --parallel
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target coordina_graph_engine --parallel $(GRAPH_ENGINE_JOBS)
 
 graph-engine-test: graph-engine-configure
-	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --parallel
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --parallel $(GRAPH_ENGINE_JOBS)
 	ctest --test-dir "$(GRAPH_ENGINE_BUILD)" -C $(GRAPH_ENGINE_CONFIG) --output-on-failure
 
 graph-engine-sanitize:
 	cmake -S "$(GRAPH_ENGINE_DIR)" -B "$(GRAPH_ENGINE_SANITIZE_BUILD)" $(GRAPH_ENGINE_GENERATOR_ARGS) -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCOORDINA_GRAPH_SANITIZE=ON
-	cmake --build "$(GRAPH_ENGINE_SANITIZE_BUILD)" --config Debug --parallel
+	cmake --build "$(GRAPH_ENGINE_SANITIZE_BUILD)" --config Debug --parallel $(GRAPH_ENGINE_JOBS)
 	cmake -E env ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1 ctest --test-dir "$(GRAPH_ENGINE_SANITIZE_BUILD)" -C Debug --output-on-failure
 
 graph-engine-abi: graph-engine-configure
-	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_abi_update
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_abi_update --parallel $(GRAPH_ENGINE_JOBS)
 
 graph-engine-abi-check: graph-engine-configure
-	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target abi_layout
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target abi_layout --parallel $(GRAPH_ENGINE_JOBS)
 	ctest --test-dir "$(GRAPH_ENGINE_BUILD)" -C $(GRAPH_ENGINE_CONFIG) -L abi --output-on-failure
 
 # Apply benchmark sizes even if another goal already configured this build.
 graph-engine-benchmark:
 	$(GRAPH_ENGINE_CMAKE)
-	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_benchmark --parallel
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_benchmark --parallel $(GRAPH_ENGINE_JOBS)
 
 graph-engine-lab: graph-engine-configure
-	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_lab --parallel
+	cmake --build "$(GRAPH_ENGINE_BUILD)" --config $(GRAPH_ENGINE_CONFIG) --target graph_engine_lab --parallel $(GRAPH_ENGINE_JOBS)
 
 # Reuse the benchmark target without starting a nested make process.
 graph-engine-benchmark-smoke: sizes = 100 500 1000
