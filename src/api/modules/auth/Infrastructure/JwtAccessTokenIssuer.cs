@@ -22,12 +22,9 @@ internal sealed class JwtAccessTokenIssuer(
     var token = new JwtSecurityToken(
       issuer: options.Issuer,
       audience: options.Audience,
-      claims:
-      [
-        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new Claim(ClaimTypes.Email, user.Email),
-        new Claim(ClaimTypes.Name, user.Name)
-      ],
+      // Only the id: the profile can change, so GET /auth/me reads it from
+      // the account instead of a token that may predate the change.
+      claims: [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())],
       expires: expiresAt.UtcDateTime,
       signingCredentials: signingCredentials);
 

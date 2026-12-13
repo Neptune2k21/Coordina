@@ -15,4 +15,10 @@ internal interface IUserStore
   Task<bool> CreateAsync(
     UserAccount user,
     CancellationToken cancellationToken);
+
+  /// <summary>Returns <c>false</c> when no account has this id.</summary>
+  Task<bool> UpdateNameAsync(
+    Guid userId,
+    string name,
+    CancellationToken cancellationToken);
 }
