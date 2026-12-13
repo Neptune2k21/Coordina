@@ -8,8 +8,6 @@ namespace Coordina.Api.Integration.Tests.Auth;
 public sealed class AuthSessionEndpointsTests(ApiTestApplicationFactory factory)
   : ApiTest(factory)
 {
-  private const string CookieName = "coordina_refresh";
-
   private readonly string _email = ApiTestClient.UniqueEmail("session");
 
   [Fact]
@@ -18,7 +16,7 @@ public sealed class AuthSessionEndpointsTests(ApiTestApplicationFactory factory)
     using var response = await RegisterAsync();
 
     var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
-    Assert.StartsWith($"{CookieName}=", cookie, StringComparison.Ordinal);
+    Assert.StartsWith($"{RefreshCookie.Name}=", cookie, StringComparison.Ordinal);
     Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
     Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
     Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
@@ -107,27 +105,8 @@ public sealed class AuthSessionEndpointsTests(ApiTestApplicationFactory factory)
   private Task<HttpResponseMessage> RegisterAsync() =>
     Api.Http.PostAsJsonAsync("/auth/register", new { name = "Ada", email = _email, password = ApiTestClient.Password });
 
-  private Task<HttpResponseMessage> SendWithCookieAsync(string path, string? cookie, bool withCsrfHeader = true)
-  {
-    using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative));
+  private Task<HttpResponseMessage> SendWithCookieAsync(string path, string? cookie, bool withCsrfHeader = true) =>
+    RefreshCookie.PostAsync(Api.Http, path, cookie, withCsrfHeader);
 
-    if (cookie is not null)
-    {
-      request.Headers.Add("Cookie", $"{CookieName}={cookie}");
-    }
-
-    if (withCsrfHeader)
-    {
-      request.Headers.Add("X-Requested-With", "coordina-web");
-    }
-
-    return Api.Http.SendAsync(request);
-  }
-
-  private static string CookieOf(HttpResponseMessage response)
-  {
-    var header = Assert.Single(response.Headers.GetValues("Set-Cookie"));
-
-    return header[(CookieName.Length + 1)..header.IndexOf(';', StringComparison.Ordinal)];
-  }
+  private static string CookieOf(HttpResponseMessage response) => RefreshCookie.Of(response);
 }

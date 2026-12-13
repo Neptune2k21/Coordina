@@ -28,6 +28,16 @@ internal interface IAuthService
     UpdateProfileRequest request,
     CancellationToken cancellationToken);
 
+  /// <summary>
+  /// Replaces the password and signs out every other session. The sign-in of
+  /// <paramref name="refreshToken"/> stays, when it is one of the user's.
+  /// </summary>
+  Task<Result> ChangePasswordAsync(
+    Guid userId,
+    ChangePasswordRequest request,
+    string? refreshToken,
+    CancellationToken cancellationToken);
+
   /// <summary>Revokes the sign-in the refresh token belongs to, if any.</summary>
   Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken);
 }

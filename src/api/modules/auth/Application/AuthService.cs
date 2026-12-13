@@ -16,6 +16,7 @@ internal sealed class AuthService(
 {
   private const string NameLabel = "Name";
   private const int NameMinLength = 2;
+  private const string PasswordRuleMessage = "Password must be at least 8 characters.";
   private const string DuplicateEmailMessage =
     "An account already exists with this email.";
   private const string LostRefreshRaceMessage =
@@ -165,6 +166,63 @@ internal sealed class AuthService(
     return await GetProfileAsync(userId, cancellationToken);
   }
 
+  public async Task<Result> ChangePasswordAsync(
+    Guid userId,
+    ChangePasswordRequest request,
+    string? refreshToken,
+    CancellationToken cancellationToken)
+  {
+    ArgumentNullException.ThrowIfNull(request);
+
+    var errors = new ValidationErrors()
+      .AddIf(
+        string.IsNullOrEmpty(request.CurrentPassword),
+        nameof(request.CurrentPassword),
+        "Current password is required.")
+      .AddIf(
+        !IsValidPassword(request.NewPassword),
+        nameof(request.NewPassword),
+        PasswordRuleMessage);
+
+    if (errors.HasErrors)
+    {
+      return errors.ToError();
+    }
+
+    var user = await users.FindByIdAsync(userId, cancellationToken);
+
+    if (user is null)
+    {
+      return Error.Unauthorized();
+    }
+
+    // A field error, not a 401: the caller is signed in, only this input is wrong.
+    if (!passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
+    {
+      return Error.Validation(nameof(request.CurrentPassword), "Current password is incorrect.");
+    }
+
+    if (request.NewPassword == request.CurrentPassword)
+    {
+      return Error.Validation(nameof(request.NewPassword), "Choose a password different from the current one.");
+    }
+
+    var now = clock.GetUtcNow();
+    var current = string.IsNullOrEmpty(refreshToken)
+      ? null
+      : await refreshTokens.FindByHashAsync(refreshTokenIssuer.Hash(refreshToken), cancellationToken);
+    var keptFamilyId = current is { RevokedAt: null } && current.UserId == userId && current.ExpiresAt > now
+      ? current.FamilyId
+      : (Guid?)null;
+
+    // Sessions go first: if the update then fails, the old password still
+    // works and nothing an attacker held survives.
+    await refreshTokens.RevokeUserFamiliesAsync(userId, keptFamilyId, now, cancellationToken);
+    await users.UpdatePasswordHashAsync(userId, passwordHasher.Hash(request.NewPassword), cancellationToken);
+
+    return Result.Success();
+  }
+
   public async Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken)
   {
     if (string.IsNullOrEmpty(refreshToken))
@@ -224,9 +282,12 @@ internal sealed class AuthService(
         nameof(LoginRequest.Email),
         "A valid email is required.")
       .AddIf(
-        string.IsNullOrWhiteSpace(password) || password.Length < 8,
+        !IsValidPassword(password),
         nameof(LoginRequest.Password),
-        "Password must be at least 8 characters.");
+        PasswordRuleMessage);
+
+  private static bool IsValidPassword(string? password) =>
+    !string.IsNullOrWhiteSpace(password) && password.Length >= 8;
 
   private static bool IsValidEmail(string email)
   {
