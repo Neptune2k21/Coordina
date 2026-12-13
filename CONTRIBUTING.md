@@ -177,6 +177,7 @@ editor underlines a violation as you type, and `dotnet build` fails on it:
 | `CQ6003` | Only the auth module reads claims; the others bind `CurrentUser` |
 | `CQ6004` | Only a module's `Infrastructure` uses `CoordinaDbContext` |
 | `CQ6005` | Modules return core's `Result` types instead of declaring their own `*Result` |
+| `CQ6006` | A module never uses another module's `Infrastructure`, except its `*Entity` types from its own `Infrastructure` |
 
 They check symbols, not text, so a type reached through a `global using` or an
 alias is caught too. EF migrations are exempt. Their tests are in
