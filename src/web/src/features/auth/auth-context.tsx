@@ -9,7 +9,7 @@ import {
 
 import { logout, refreshSession } from "@/features/auth/auth-api"
 import { onSessionRejected, setSessionRenewer } from "@/lib/api"
-import type { AuthSession } from "@/types/auth"
+import type { AuthSession, CurrentUser } from "@/types/auth"
 
 const sessionExpiredNotice = "Your session expired. Sign in again."
 
@@ -19,6 +19,8 @@ type AuthContextValue = {
   /** Why the user was signed out without asking, shown on the sign-in page. */
   notice: string | null
   setSession: (session: AuthSession) => void
+  /** Shows a profile change without a new session. */
+  setUser: (user: CurrentUser) => void
   signOut: () => void
 }
 
@@ -64,6 +66,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setState({ isLoading: false, session: nextSession, notice: null })
   }, [])
 
+  const setUser = useCallback((user: CurrentUser) => {
+    setState((current) =>
+      current.session
+        ? { ...current, session: { ...current.session, user } }
+        : current
+    )
+  }, [])
+
   const endSession = useCallback((notice: string | null) => {
     localStorage.removeItem("coordina.activeWorkspaceId")
     setState({ isLoading: false, session: null, notice })
@@ -103,9 +113,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isLoading: state.isLoading,
       notice: state.notice,
       setSession,
+      setUser,
       signOut,
     }),
-    [setSession, signOut, state.isLoading, state.notice, state.session]
+    [setSession, setUser, signOut, state.isLoading, state.notice, state.session]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

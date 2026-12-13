@@ -9,6 +9,7 @@ import {
 
 import { SaasShell } from "@/app/saas-shell"
 import { Card, CardContent } from "@/components/ui/card"
+import { ProfilePage } from "@/features/auth"
 import { ProjectShell, ProjectsPage } from "@/features/projects"
 import { MyWorkPage } from "@/features/work"
 import {
@@ -47,6 +48,7 @@ function WorkspaceAppContent() {
 
   const isProjectsPage = currentPath.startsWith("/app/projects")
   const isSettingsPage = currentPath.startsWith("/app/workspace-settings")
+  const isProfilePage = currentPath === "/app/profile"
   const projectMatch = /^\/app\/projects\/([^/]+)$/.exec(currentPath)
   const isProjectDetailPage = Boolean(projectMatch)
 
@@ -106,6 +108,8 @@ function WorkspaceAppContent() {
         />
       ) : isSettingsPage ? (
         <WorkspaceSettingsPage />
+      ) : isProfilePage ? (
+        <ProfilePage />
       ) : (
         <MyWorkPage
           onOpenCard={(projectId, cardId) =>

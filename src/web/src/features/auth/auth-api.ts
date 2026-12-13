@@ -1,5 +1,5 @@
 import { apiRequest, ApiError } from "@/lib/api"
-import type { AuthSession } from "@/types/auth"
+import type { AuthSession, CurrentUser } from "@/types/auth"
 
 export { ApiError }
 
@@ -98,5 +98,34 @@ export async function logout(): Promise<void> {
     method: "POST",
     headers: cookieHeaders,
     errorMessage: "Sign out failed.",
+  })
+}
+
+export async function updateProfile(
+  accessToken: string,
+  input: { name: string }
+): Promise<CurrentUser> {
+  return apiRequest<CurrentUser>("/auth/me", {
+    accessToken,
+    method: "PATCH",
+    body: JSON.stringify(input),
+    errorMessage: "Your profile could not be saved.",
+  })
+}
+
+/**
+ * Signs out every other session. The refresh cookie goes along so the API
+ * keeps this one.
+ */
+export async function changePassword(
+  accessToken: string,
+  input: { currentPassword: string; newPassword: string }
+): Promise<void> {
+  await apiRequest<void>("/auth/me/password", {
+    ...withCookie,
+    accessToken,
+    method: "POST",
+    body: JSON.stringify(input),
+    errorMessage: "Your password could not be changed.",
   })
 }

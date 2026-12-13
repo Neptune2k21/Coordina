@@ -10,6 +10,26 @@ export const loginSchema = z.object({
   password: passwordSchema,
 })
 
+const nameSchema = z
+  .string()
+  .trim()
+  .min(2, "Name must be at least 2 characters.")
+
 export const registerSchema = loginSchema.extend({
-  name: z.string().trim().min(2, "Name must be at least 2 characters."),
+  name: nameSchema,
 })
+
+export const profileSchema = z.object({
+  name: nameSchema,
+})
+
+export const passwordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password."),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((values) => values.confirmPassword === values.newPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  })
