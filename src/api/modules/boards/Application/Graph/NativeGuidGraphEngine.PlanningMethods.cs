@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 // The planning functions the C ABI exports, as declared in coordina_graph_engine.h.
-public sealed partial class NativeGuidGraphEngine
+internal sealed partial class NativeGuidGraphEngine
 {
   private static partial class NativeMethods
   {

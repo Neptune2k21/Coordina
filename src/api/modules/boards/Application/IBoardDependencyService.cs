@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Boards.Contracts;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public interface IBoardDependencyService
+internal interface IBoardDependencyService
 {
   Task<Result<BoardGraphResponse>> GetGraphAsync(
     Guid workspaceId,

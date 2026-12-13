@@ -8,7 +8,7 @@ namespace Coordina.Api.Modules.Boards.Contracts;
 /// later the board's other milestones end up on average, weighted. No change means no plan the request allows would
 /// bring a date in.
 /// </summary>
-public sealed record BoardMilestoneStaffingResponse(
+internal sealed record BoardMilestoneStaffingResponse(
   Guid MilestoneId,
   DateOnly TargetDate,
   DateOnly ForecastDateBefore,
@@ -25,7 +25,7 @@ public sealed record BoardMilestoneStaffingResponse(
 /// takes its likely time, and the card's labels its new assignee has already
 /// completed cards with.
 /// </summary>
-public sealed record BoardMilestoneStaffChangeResponse(
+internal sealed record BoardMilestoneStaffChangeResponse(
   Guid CardId,
   string Title,
   IReadOnlyCollection<BoardCardAssigneeResponse> From,

@@ -1,7 +1,7 @@
 namespace Coordina.Api.Modules.Insights.Domain;
 
 /// <summary>What is worth asking about a milestone; the engine's values.</summary>
-public enum MilestoneQuestionKind
+internal enum MilestoneQuestionKind
 {
   Size = 1,
   Split = 2,

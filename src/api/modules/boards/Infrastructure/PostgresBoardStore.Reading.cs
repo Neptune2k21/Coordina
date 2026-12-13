@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
 // Loading a board and mapping its rows to the domain model.
-public sealed partial class PostgresBoardStore
+internal sealed partial class PostgresBoardStore
 {
   public async Task<ProjectBoard?> FindDefaultForProjectAsync(
     Guid workspaceId,

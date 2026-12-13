@@ -4,7 +4,7 @@ using Coordina.Api.Modules.Work.Application;
 namespace Coordina.Api.Modules.Work;
 
 /// <summary>"My work": the user's next tasks across a workspace, built on the boards' planning.</summary>
-public sealed class WorkModule : IModule
+internal sealed class WorkModule : IModule
 {
   public void AddServices(IServiceCollection services, IConfiguration configuration) =>
     services.AddScoped<IMyWorkService, MyWorkService>();

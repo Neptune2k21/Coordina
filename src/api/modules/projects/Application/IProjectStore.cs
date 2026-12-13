@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Projects.Domain;
 
 namespace Coordina.Api.Modules.Projects.Application;
 
-public interface IProjectStore
+internal interface IProjectStore
 {
   Task<Project> CreateAsync(
     Guid workspaceId,
@@ -53,7 +53,7 @@ public interface IProjectStore
     CancellationToken cancellationToken);
 }
 
-public sealed record ProjectUpdate(
+internal sealed record ProjectUpdate(
   string Name,
   string? Description,
   string? Key,

@@ -5,7 +5,7 @@ namespace Coordina.Api.Modules.Boards.Application.Graph;
 /// shipping by its target to aim for, and the search's budget. Only the
 /// <paramref name="TimeLimit"/> makes the result depend on the machine.
 /// </summary>
-public sealed record GraphScopeOptions<TNode>(
+internal sealed record GraphScopeOptions<TNode>(
   TNode Milestone,
   GraphSimulation Simulation,
   double Goal,
@@ -19,7 +19,7 @@ public sealed record GraphScopeOptions<TNode>(
 /// card that leaves its scope with them, and the milestone's forecast now and
 /// once the cut is applied.
 /// </summary>
-public sealed record GraphScopeCut<TNode>(
+internal sealed record GraphScopeCut<TNode>(
   IReadOnlyList<TNode> Cuts,
   IReadOnlyCollection<GraphDroppedCard<TNode>> Dropped,
   double OnTimeBefore,
@@ -29,5 +29,5 @@ public sealed record GraphScopeCut<TNode>(
   where TNode : notnull;
 
 /// <summary>A card that leaves the scope, and the index in the cuts of the cut that takes it out.</summary>
-public sealed record GraphDroppedCard<TNode>(TNode Node, int Cut)
+internal sealed record GraphDroppedCard<TNode>(TNode Node, int Cut)
   where TNode : notnull;

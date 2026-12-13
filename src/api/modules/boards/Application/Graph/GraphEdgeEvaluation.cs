@@ -1,11 +1,11 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
-public sealed record GraphEdgeEvaluation(GraphEdgeStatus Status)
+internal sealed record GraphEdgeEvaluation(GraphEdgeStatus Status)
 {
   public bool CanAdd => Status == GraphEdgeStatus.Allowed;
 }
 
-public enum GraphEdgeStatus
+internal enum GraphEdgeStatus
 {
   Allowed,
   MissingSource,

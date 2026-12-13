@@ -6,7 +6,7 @@ namespace Coordina.Api.Modules.Projects.Application;
 /// Hands the projects of a member who leaves to the workspace owner the
 /// departure names, so no project is left managed by someone outside it.
 /// </summary>
-public sealed class ProjectOwnerSuccession(
+internal sealed class ProjectOwnerSuccession(
   IProjectStore projects,
   TimeProvider clock) : IWorkspaceDepartureHandler
 {

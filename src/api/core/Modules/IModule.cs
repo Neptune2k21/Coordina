@@ -4,7 +4,7 @@ namespace Coordina.Api.Core.Modules;
 /// Entry point of a feature module. A module registers its own services and
 /// endpoints; the host only lists modules and never wires their internals.
 /// </summary>
-public interface IModule
+internal interface IModule
 {
   void AddServices(IServiceCollection services, IConfiguration configuration);
 

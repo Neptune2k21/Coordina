@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Workspaces.Domain;
 
-public enum WorkspaceRole
+internal enum WorkspaceRole
 {
   Owner = 1,
   Member = 2

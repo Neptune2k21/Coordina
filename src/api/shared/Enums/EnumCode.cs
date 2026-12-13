@@ -8,7 +8,7 @@ namespace Coordina.Api.Shared.Enums;
 /// the database (<c>InProgress</c> ⇄ <c>IN_PROGRESS</c>). Parsing ignores case
 /// and underscores, and rejects numeric or undefined values.
 /// </summary>
-public static class EnumCode
+internal static class EnumCode
 {
   public static string Format<TEnum>(TEnum value)
     where TEnum : struct, Enum =>

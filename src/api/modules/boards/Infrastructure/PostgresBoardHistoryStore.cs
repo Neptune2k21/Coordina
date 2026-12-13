@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class PostgresBoardHistoryStore(CoordinaDbContext dbContext) : IBoardHistoryStore
+internal sealed class PostgresBoardHistoryStore(CoordinaDbContext dbContext) : IBoardHistoryStore
 {
   private static readonly Expression<Func<BoardCardEventEntity, BoardCardEvent>> ToEvent =
     cardEvent => new BoardCardEvent(

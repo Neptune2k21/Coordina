@@ -2,7 +2,7 @@ namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 // The calls that advise: what to do about a milestone, what to ask, what the
 // board probably misses, and what its history has taught.
-public sealed partial class NativeGuidGraphEngine
+internal sealed partial class NativeGuidGraphEngine
 {
   private const int SizeCount = 6;
   private const int LearnedLabelLimit = 32;

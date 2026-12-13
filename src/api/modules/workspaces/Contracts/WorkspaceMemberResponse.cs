@@ -3,7 +3,7 @@ using Coordina.Api.Shared.OpenApi;
 
 namespace Coordina.Api.Modules.Workspaces.Contracts;
 
-public sealed record WorkspaceMemberResponse(
+internal sealed record WorkspaceMemberResponse(
   string UserId,
   string? Name,
   string? Email,

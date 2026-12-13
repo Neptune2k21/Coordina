@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 // The ABI structs of the planning functions, in the header's order.
-public sealed partial class NativeGuidGraphEngine
+internal sealed partial class NativeGuidGraphEngine
 {
   [StructLayout(LayoutKind.Sequential)]
   private readonly record struct NativeGraphAssignee(

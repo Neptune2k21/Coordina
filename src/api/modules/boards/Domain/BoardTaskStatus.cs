@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Domain;
 
-public enum BoardTaskStatus
+internal enum BoardTaskStatus
 {
   Todo,
   InProgress,

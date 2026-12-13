@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
 // Dependencies between cards.
-public sealed partial class PostgresBoardStore
+internal sealed partial class PostgresBoardStore
 {
   public async Task<ProjectBoard?> AddCardDependencyAsync(
     Guid workspaceId,

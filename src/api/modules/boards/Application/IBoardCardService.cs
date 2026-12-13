@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Boards.Contracts;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public interface IBoardCardService
+internal interface IBoardCardService
 {
   Task<Result<BoardResponse>> CreateCardAsync(
     Guid workspaceId,

@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class AuthUserEntity
+internal sealed class AuthUserEntity
 {
   public Guid Id { get; set; }
 

@@ -3,7 +3,7 @@ using Coordina.Api.Shared.OpenApi;
 
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record BoardGraphResponse(
+internal sealed record BoardGraphResponse(
   Guid BoardId,
   bool IsAcyclic,
   [property: EnumCodes<CardSize>] string? MaxSize,
@@ -15,7 +15,7 @@ public sealed record BoardGraphResponse(
   IReadOnlyCollection<BoardGraphCardResponse> NextCards,
   IReadOnlyCollection<BoardGraphPlanItemResponse> PlanItems);
 
-public sealed record BoardCardDependencyAnalysisResponse(
+internal sealed record BoardCardDependencyAnalysisResponse(
   Guid CardId,
   bool IsStructurallyReady,
   bool IsUnblocked,
@@ -28,7 +28,7 @@ public sealed record BoardCardDependencyAnalysisResponse(
   IReadOnlyCollection<BoardGraphCardResponse> ImpactedDependents,
   IReadOnlyCollection<BoardGraphCardResponse> DirectlyUnlockedDependents);
 
-public sealed record BoardGraphPlanItemResponse(
+internal sealed record BoardGraphPlanItemResponse(
   BoardGraphCardResponse Card,
   int Score,
   bool IsActionable,
@@ -41,7 +41,7 @@ public sealed record BoardGraphPlanItemResponse(
   bool IsShortestAlternative,
   IReadOnlyCollection<string> Reasons);
 
-public sealed record BoardGraphCardResponse(
+internal sealed record BoardGraphCardResponse(
   Guid Id,
   Guid ListId,
   string Title,

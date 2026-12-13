@@ -9,7 +9,7 @@ namespace Coordina.Api.Modules.Auth.Infrastructure;
 /// 256 random bits per token. Only their SHA-256 is stored: the token itself
 /// has enough entropy that a slow hash would add nothing.
 /// </summary>
-public sealed class RandomRefreshTokenIssuer(AuthOptions options, TimeProvider clock)
+internal sealed class RandomRefreshTokenIssuer(AuthOptions options, TimeProvider clock)
   : IRefreshTokenIssuer
 {
   public IssuedRefreshToken Issue()

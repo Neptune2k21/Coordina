@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
-public sealed record GraphBoardAnalysis<TNode>(
+internal sealed record GraphBoardAnalysis<TNode>(
   bool IsAcyclic,
   IReadOnlyCollection<TNode> ReadyNodes,
   IReadOnlyCollection<TNode> DependencyOrder,

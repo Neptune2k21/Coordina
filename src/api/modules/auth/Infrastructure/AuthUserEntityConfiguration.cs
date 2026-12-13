@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class AuthUserEntityConfiguration : IEntityTypeConfiguration<AuthUserEntity>
+internal sealed class AuthUserEntityConfiguration : IEntityTypeConfiguration<AuthUserEntity>
 {
   public void Configure(EntityTypeBuilder<AuthUserEntity> builder)
   {

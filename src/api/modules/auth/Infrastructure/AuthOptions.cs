@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class AuthOptions
+internal sealed class AuthOptions
 {
   public const string SectionName = "Auth";
 

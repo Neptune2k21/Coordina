@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Work.Contracts;
 
 namespace Coordina.Api.Modules.Work.Application;
 
-public interface IMyWorkService
+internal interface IMyWorkService
 {
   Task<Result<MyWorkResponse>> GetAsync(
     Guid workspaceId,

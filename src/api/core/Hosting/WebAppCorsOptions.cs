@@ -6,7 +6,7 @@ namespace Coordina.Api.Core.Hosting;
 /// environment variables). Only these origins may call the API from a browser
 /// and send the refresh cookie.
 /// </summary>
-public sealed class WebAppCorsOptions
+internal sealed class WebAppCorsOptions
 {
   public const string SectionName = "Cors";
 

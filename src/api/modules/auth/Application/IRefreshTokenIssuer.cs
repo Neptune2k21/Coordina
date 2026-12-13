@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Auth.Application;
 
-public interface IRefreshTokenIssuer
+internal interface IRefreshTokenIssuer
 {
   IssuedRefreshToken Issue();
 
@@ -9,7 +9,7 @@ public interface IRefreshTokenIssuer
 }
 
 /// <param name="Token">The secret given to the browser, never stored.</param>
-public sealed record IssuedRefreshToken(
+internal sealed record IssuedRefreshToken(
   string Token,
   string Hash,
   DateTimeOffset ExpiresAt);

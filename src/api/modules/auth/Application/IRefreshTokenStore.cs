@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Auth.Domain;
 
 namespace Coordina.Api.Modules.Auth.Application;
 
-public interface IRefreshTokenStore
+internal interface IRefreshTokenStore
 {
   Task AddAsync(RefreshToken token, CancellationToken cancellationToken);
 

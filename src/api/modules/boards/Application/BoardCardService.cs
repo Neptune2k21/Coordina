@@ -9,7 +9,7 @@ using Coordina.Api.Shared.Text;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public sealed class BoardCardService(
+internal sealed class BoardCardService(
   IBoardStore boards,
   IWorkspaceStore workspaces,
   IProjectAccessGuard projectAccess,

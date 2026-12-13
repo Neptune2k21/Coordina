@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Auth.Application;
 
-public interface IPasswordHasher
+internal interface IPasswordHasher
 {
   string Hash(string password);
 

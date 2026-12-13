@@ -7,7 +7,7 @@ using Coordina.Api.Shared.Validation;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public sealed class BoardCollaborationService(
+internal sealed class BoardCollaborationService(
   IBoardStore boards,
   IProjectAccessGuard projectAccess,
   TimeProvider clock) : IBoardCollaborationService

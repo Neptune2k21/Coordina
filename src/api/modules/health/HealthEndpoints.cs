@@ -3,7 +3,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Coordina.Api.Modules.Health;
 
-public static class HealthEndpoints
+internal static class HealthEndpoints
 {
   /// <summary>Tag of the checks that must pass before the API takes traffic.</summary>
   public const string ReadinessTag = "ready";

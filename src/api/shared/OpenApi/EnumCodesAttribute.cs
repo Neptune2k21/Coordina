@@ -8,13 +8,13 @@ namespace Coordina.Api.Shared.OpenApi;
 /// <c>string</c>. Use the generic form: <c>[property: EnumCodes&lt;BoardTaskStatus&gt;]</c>.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter)]
-public abstract class EnumCodesAttribute : Attribute
+internal abstract class EnumCodesAttribute : Attribute
 {
   public abstract IReadOnlyList<string> Codes { get; }
 }
 
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter)]
-public sealed class EnumCodesAttribute<TEnum> : EnumCodesAttribute
+internal sealed class EnumCodesAttribute<TEnum> : EnumCodesAttribute
   where TEnum : struct, Enum
 {
   public override IReadOnlyList<string> Codes { get; } =

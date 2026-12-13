@@ -7,7 +7,7 @@ namespace Coordina.Api.Modules.Boards.Application.Graph;
 /// one holds the calls, the Marshalling file the ABI structs and their
 /// conversions, and the NativeMethods file the imported functions.
 /// </summary>
-public sealed partial class NativeGuidGraphEngine : IGraphEngine<Guid>
+internal sealed partial class NativeGuidGraphEngine : IGraphEngine<Guid>
 {
   public GraphEdgeEvaluation EvaluateEdge(
     IReadOnlyCollection<Guid> nodes,

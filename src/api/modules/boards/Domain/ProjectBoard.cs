@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Domain;
 
-public sealed record ProjectBoard(
+internal sealed record ProjectBoard(
   Guid Id,
   Guid ProjectId,
   Guid WorkspaceId,

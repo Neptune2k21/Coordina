@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Domain;
 
-public sealed record ProjectBoardCard(
+internal sealed record ProjectBoardCard(
   Guid Id,
   Guid BoardId,
   Guid ListId,
@@ -24,12 +24,12 @@ public sealed record ProjectBoardCard(
   IReadOnlyCollection<ProjectBoardCardSubtask> Subtasks,
   IReadOnlyCollection<ProjectBoardCardDependency> Dependencies);
 
-public sealed record ProjectBoardCardUser(
+internal sealed record ProjectBoardCardUser(
   Guid UserId,
   string? Name,
   string? Email);
 
-public sealed record ProjectBoardCardComment(
+internal sealed record ProjectBoardCardComment(
   Guid Id,
   Guid CardId,
   ProjectBoardCardUser Author,
@@ -37,7 +37,7 @@ public sealed record ProjectBoardCardComment(
   DateTimeOffset CreatedAt,
   DateTimeOffset? EditedAt);
 
-public sealed record ProjectBoardCardSubtask(
+internal sealed record ProjectBoardCardSubtask(
   Guid Id,
   Guid CardId,
   string Title,
@@ -48,7 +48,7 @@ public sealed record ProjectBoardCardSubtask(
   DateTimeOffset CreatedAt,
   DateTimeOffset UpdatedAt);
 
-public sealed record ProjectBoardCardDependency(
+internal sealed record ProjectBoardCardDependency(
   Guid CardId,
   string Title,
   bool IsCompleted);

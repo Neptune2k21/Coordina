@@ -5,7 +5,7 @@ namespace Coordina.Api.Modules.Boards.Domain;
 /// codes, ids or dates, depending on the kind: a status change goes from one
 /// task status to another, a dependency is added <em>to</em> a card id.
 /// </summary>
-public sealed record BoardCardEvent(
+internal sealed record BoardCardEvent(
   long Id,
   Guid CardId,
   BoardCardEventKind Kind,
@@ -13,7 +13,7 @@ public sealed record BoardCardEvent(
   string? To,
   DateTimeOffset OccurredAt);
 
-public enum BoardCardEventKind
+internal enum BoardCardEventKind
 {
   Created,
   StatusChanged,

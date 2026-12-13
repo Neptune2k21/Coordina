@@ -6,7 +6,7 @@ namespace Coordina.Api.Core.Results;
 /// Outcome of a use case without a payload. An error converts implicitly,
 /// so services can simply <c>return Error.NotFound();</c>.
 /// </summary>
-public class Result
+internal class Result
 {
   private static readonly Result SuccessResult = new(null);
 
@@ -35,7 +35,7 @@ public class Result
 }
 
 /// <summary>Outcome of a use case that produces a value on success.</summary>
-public sealed class Result<T> : Result
+internal sealed class Result<T> : Result
 {
   private readonly T? _value;
 

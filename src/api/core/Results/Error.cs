@@ -4,7 +4,7 @@ namespace Coordina.Api.Core.Results;
 /// Expected failure of a use case. Modules return it instead of throwing so
 /// endpoints can translate it into a consistent HTTP response.
 /// </summary>
-public sealed class Error
+internal sealed class Error
 {
   private static readonly IReadOnlyDictionary<string, string[]> NoFields =
     new Dictionary<string, string[]>();

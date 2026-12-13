@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 // The ABI structs, their conversions and the buffers native calls write to.
-public sealed partial class NativeGuidGraphEngine
+internal sealed partial class NativeGuidGraphEngine
 {
   private delegate UIntPtr NativeRead<TNative>(TNative[] output, UIntPtr capacity);
 

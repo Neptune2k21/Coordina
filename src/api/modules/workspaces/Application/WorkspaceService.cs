@@ -8,7 +8,7 @@ using Coordina.Api.Shared.Validation;
 
 namespace Coordina.Api.Modules.Workspaces.Application;
 
-public sealed class WorkspaceService(
+internal sealed class WorkspaceService(
   IWorkspaceStore workspaces,
   IEnumerable<IWorkspaceDepartureHandler> departureHandlers,
   TimeProvider clock) : IWorkspaceService

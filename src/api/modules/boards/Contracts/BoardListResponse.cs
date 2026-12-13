@@ -3,7 +3,7 @@ using Coordina.Api.Shared.OpenApi;
 
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record BoardListResponse(
+internal sealed record BoardListResponse(
   Guid Id,
   Guid BoardId,
   string Title,

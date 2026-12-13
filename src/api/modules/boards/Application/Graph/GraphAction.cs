@@ -1,14 +1,14 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 /// <summary>Mirrors <c>coordina_graph_action_kind</c>.</summary>
-public enum GraphActionKind
+internal enum GraphActionKind
 {
   CutCard = 1,
   AssignCard = 2,
   AddPerson = 3
 }
 
-public sealed record GraphActionOptions<TNode>(
+internal sealed record GraphActionOptions<TNode>(
   TNode Milestone,
   GraphSimulation Simulation,
   int ScreenRunCount,
@@ -20,7 +20,7 @@ public sealed record GraphActionOptions<TNode>(
 /// node and person are those of the card to cut or assign; the value lost is
 /// what a cut gives up, by the priorities of the cards that leave.
 /// </summary>
-public sealed record GraphAction<TNode>(
+internal sealed record GraphAction<TNode>(
   GraphActionKind Kind,
   TNode Node,
   int Person,

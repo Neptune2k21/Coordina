@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Projects.Domain;
 
-public enum ProjectStatus
+internal enum ProjectStatus
 {
   Active,
   Archived,

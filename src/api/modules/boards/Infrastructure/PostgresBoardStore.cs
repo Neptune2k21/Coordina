@@ -12,7 +12,7 @@ namespace Coordina.Api.Modules.Boards.Infrastructure;
 /// (PostgresBoardStore.Cards.cs and so on); this one holds the board itself
 /// and the helpers the areas share.
 /// </summary>
-public sealed partial class PostgresBoardStore : IBoardStore
+internal sealed partial class PostgresBoardStore : IBoardStore
 {
   private readonly CoordinaDbContext _dbContext;
 

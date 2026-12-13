@@ -6,7 +6,7 @@ using Coordina.Api.Modules.Work.Contracts;
 
 namespace Coordina.Api.Modules.Work;
 
-public static class WorkEndpoints
+internal static class WorkEndpoints
 {
   public static IEndpointRouteBuilder MapWorkEndpoints(this IEndpointRouteBuilder app)
   {

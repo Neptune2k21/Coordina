@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class JwtAccessTokenIssuer(
+internal sealed class JwtAccessTokenIssuer(
   AuthOptions options,
   TimeProvider clock) : IAccessTokenIssuer
 {

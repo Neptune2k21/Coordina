@@ -1,3 +1,3 @@
 namespace Coordina.Api.Modules.Workspaces.Contracts;
 
-public sealed record JoinWorkspaceRequest(string InviteCode);
+internal sealed record JoinWorkspaceRequest(string InviteCode);

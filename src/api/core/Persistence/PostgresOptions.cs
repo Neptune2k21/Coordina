@@ -2,7 +2,7 @@ using Npgsql;
 
 namespace Coordina.Api.Core.Persistence;
 
-public sealed class PostgresOptions
+internal sealed class PostgresOptions
 {
   public string Host { get; init; } = string.Empty;
 

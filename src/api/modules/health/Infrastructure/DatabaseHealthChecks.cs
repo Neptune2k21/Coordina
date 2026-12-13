@@ -2,7 +2,7 @@ using Coordina.Api.Core.Persistence;
 
 namespace Coordina.Api.Modules.Health.Infrastructure;
 
-public static class DatabaseHealthChecks
+internal static class DatabaseHealthChecks
 {
   /// <summary>Unhealthy while PostgreSQL refuses connections.</summary>
   public static IHealthChecksBuilder AddDatabaseCheck(

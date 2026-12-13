@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Auth.Contracts;
 
-public sealed record RegisterRequest(
+internal sealed record RegisterRequest(
   string Name,
   string Email,
   string Password);

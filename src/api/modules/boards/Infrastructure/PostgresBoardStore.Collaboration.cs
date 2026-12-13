@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
 // Comments and subtasks on a card.
-public sealed partial class PostgresBoardStore
+internal sealed partial class PostgresBoardStore
 {
   public async Task<ProjectBoard?> AddCardCommentAsync(
     Guid workspaceId,

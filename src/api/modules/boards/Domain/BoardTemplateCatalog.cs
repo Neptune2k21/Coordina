@@ -4,7 +4,7 @@ namespace Coordina.Api.Modules.Boards.Domain;
 /// The only definition of board templates. The API creates boards from it and
 /// the web app renders its preview from <c>GET /board-templates</c>.
 /// </summary>
-public static class BoardTemplateCatalog
+internal static class BoardTemplateCatalog
 {
   private static readonly BoardTemplateDefinition Basic = new(
     BoardTemplate.Basic,
@@ -226,18 +226,18 @@ public static class BoardTemplateCatalog
     All.FirstOrDefault(definition => definition.Id == template)?.Lists ?? [];
 }
 
-public sealed record BoardTemplateDefinition(
+internal sealed record BoardTemplateDefinition(
   BoardTemplate Id,
   string Name,
   string Summary,
   IReadOnlyCollection<BoardListTemplate> Lists);
 
-public sealed record BoardListTemplate(
+internal sealed record BoardListTemplate(
   string Title,
   BoardTaskStatus TaskStatus,
   IReadOnlyCollection<BoardCardTemplate> Cards);
 
-public sealed record BoardCardTemplate(
+internal sealed record BoardCardTemplate(
   string Key,
   string Title,
   string Description,

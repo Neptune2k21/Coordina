@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class PostgresUserStore(CoordinaDbContext dbContext) : IUserStore
+internal sealed class PostgresUserStore(CoordinaDbContext dbContext) : IUserStore
 {
   private DbSet<AuthUserEntity> AuthUsers => dbContext.Set<AuthUserEntity>();
 

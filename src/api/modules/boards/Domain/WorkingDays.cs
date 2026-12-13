@@ -4,7 +4,7 @@ namespace Coordina.Api.Modules.Boards.Domain;
 /// Turns the working days a forecast counts into dates: Monday to Friday, and
 /// a day's work ends on that day, so one working day from today is today.
 /// </summary>
-public static class WorkingDays
+internal static class WorkingDays
 {
   /// <summary>The focus hours a person works in a day, as the graph engine plans them.</summary>
   public const double FocusHoursPerDay = 6;

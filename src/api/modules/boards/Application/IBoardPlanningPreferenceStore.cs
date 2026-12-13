@@ -1,7 +1,7 @@
 namespace Coordina.Api.Modules.Boards.Application;
 
 /// <summary>Each user's saved planning preferences for a board.</summary>
-public interface IBoardPlanningPreferenceStore
+internal interface IBoardPlanningPreferenceStore
 {
   Task<BoardPlanningPreferences?> FindAsync(
     Guid boardId,

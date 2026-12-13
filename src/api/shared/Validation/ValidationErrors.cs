@@ -7,7 +7,7 @@ namespace Coordina.Api.Shared.Validation;
 /// Collects field errors with the wording used across the API, then turns them
 /// into a validation <see cref="Error"/>.
 /// </summary>
-public sealed class ValidationErrors
+internal sealed class ValidationErrors
 {
   private readonly Dictionary<string, List<string>> _errors = new(StringComparer.Ordinal);
 

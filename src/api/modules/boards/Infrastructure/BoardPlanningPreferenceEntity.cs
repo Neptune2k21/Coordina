@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Boards.Domain;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardPlanningPreferenceEntity
+internal sealed class BoardPlanningPreferenceEntity
 {
   public Guid BoardId { get; set; }
   public Guid UserId { get; set; }

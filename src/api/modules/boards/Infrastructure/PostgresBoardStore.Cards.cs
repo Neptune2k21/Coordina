@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
 // Creating, changing, moving and deleting cards.
-public sealed partial class PostgresBoardStore
+internal sealed partial class PostgresBoardStore
 {
   public async Task<ProjectBoardCard?> FindCardAsync(
     Guid workspaceId,

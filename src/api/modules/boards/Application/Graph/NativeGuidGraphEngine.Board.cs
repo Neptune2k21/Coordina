@@ -1,7 +1,7 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 // Passing a board to the planning functions.
-public sealed partial class NativeGuidGraphEngine
+internal sealed partial class NativeGuidGraphEngine
 {
   // Runs a planning function with the board's arrays and the output buffers
   // pinned; the call gets the buffers' addresses.

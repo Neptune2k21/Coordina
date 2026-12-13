@@ -6,7 +6,7 @@ namespace Coordina.Api.Modules.Boards.Application;
 /// What happened on boards, and what their forecasts said. Card events are
 /// written by the database itself, whichever way a card changes.
 /// </summary>
-public interface IBoardHistoryStore
+internal interface IBoardHistoryStore
 {
   /// <summary>Every change of the cards' task status, oldest first.</summary>
   Task<IReadOnlyList<BoardCardEvent>> ListStatusEventsAsync(
@@ -41,4 +41,4 @@ public interface IBoardHistoryStore
     CancellationToken cancellationToken);
 }
 
-public sealed record BoardKey(Guid WorkspaceId, Guid ProjectId, Guid BoardId);
+internal sealed record BoardKey(Guid WorkspaceId, Guid ProjectId, Guid BoardId);

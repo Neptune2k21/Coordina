@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record CreateBoardCardRequest(
+internal sealed record CreateBoardCardRequest(
   string? Title,
   string? Description,
   string? Priority,

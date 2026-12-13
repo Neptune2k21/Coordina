@@ -9,7 +9,7 @@ using Coordina.Api.Shared.Validation;
 
 namespace Coordina.Api.Modules.Projects.Application;
 
-public sealed class ProjectService(
+internal sealed class ProjectService(
   IProjectStore projects,
   IWorkspaceStore workspaces,
   IProjectAccessGuard projectAccess,

@@ -4,7 +4,7 @@ using Coordina.Api.Modules.Workspaces.Application;
 
 namespace Coordina.Api.Modules.Projects.Application;
 
-public sealed class ProjectAccessGuard(
+internal sealed class ProjectAccessGuard(
   IProjectStore projects,
   IWorkspaceStore workspaces) : IProjectAccessGuard
 {

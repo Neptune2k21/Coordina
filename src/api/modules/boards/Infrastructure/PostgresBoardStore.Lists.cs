@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
 // Creating, changing and deleting lists, and the positions they share.
-public sealed partial class PostgresBoardStore
+internal sealed partial class PostgresBoardStore
 {
   // Positions are MAX + 1, so allocating one must not interleave with another write.
   public Task<ProjectBoard?> CreateListAsync(

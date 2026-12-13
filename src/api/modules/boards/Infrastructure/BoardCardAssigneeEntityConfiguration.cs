@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardCardAssigneeEntityConfiguration
+internal sealed class BoardCardAssigneeEntityConfiguration
   : IEntityTypeConfiguration<BoardCardAssigneeEntity>
 {
   public void Configure(EntityTypeBuilder<BoardCardAssigneeEntity> builder)

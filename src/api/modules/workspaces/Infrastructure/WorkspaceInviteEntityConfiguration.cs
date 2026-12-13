@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coordina.Api.Modules.Workspaces.Infrastructure;
 
-public sealed class WorkspaceInviteEntityConfiguration
+internal sealed class WorkspaceInviteEntityConfiguration
   : IEntityTypeConfiguration<WorkspaceInviteEntity>
 {
   public void Configure(EntityTypeBuilder<WorkspaceInviteEntity> builder)

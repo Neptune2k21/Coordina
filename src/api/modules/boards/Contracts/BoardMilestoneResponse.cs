@@ -11,7 +11,7 @@ namespace Coordina.Api.Modules.Boards.Contracts;
 /// <paramref name="OnTime"/> the chance of being done by the target, from 0 to
 /// 1. A completed milestone has no forecast.
 /// </summary>
-public sealed record BoardMilestoneResponse(
+internal sealed record BoardMilestoneResponse(
   Guid CardId,
   string Title,
   DateOnly TargetDate,
@@ -33,7 +33,7 @@ public sealed record BoardMilestoneResponse(
 /// date (-1 to 1): squared, the share of the date's spread that sizing it
 /// better or splitting it can remove.
 /// </summary>
-public sealed record BoardMilestoneDriverResponse(
+internal sealed record BoardMilestoneDriverResponse(
   Guid CardId,
   string Title,
   double Criticality,

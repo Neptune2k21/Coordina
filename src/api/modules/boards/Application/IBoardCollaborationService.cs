@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Boards.Contracts;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public interface IBoardCollaborationService
+internal interface IBoardCollaborationService
 {
   Task<Result<BoardResponse>> AddCardCommentAsync(
     Guid workspaceId,

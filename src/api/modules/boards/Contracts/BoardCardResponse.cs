@@ -3,7 +3,7 @@ using Coordina.Api.Shared.OpenApi;
 
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record BoardCardResponse(
+internal sealed record BoardCardResponse(
   Guid Id,
   Guid BoardId,
   Guid ListId,
@@ -25,12 +25,12 @@ public sealed record BoardCardResponse(
   IReadOnlyCollection<BoardCardSubtaskResponse> Subtasks,
   IReadOnlyCollection<BoardCardDependencyResponse> Dependencies);
 
-public sealed record BoardCardUserResponse(
+internal sealed record BoardCardUserResponse(
   Guid UserId,
   string? Name,
   string? Email);
 
-public sealed record BoardCardCommentResponse(
+internal sealed record BoardCardCommentResponse(
   Guid Id,
   Guid CardId,
   BoardCardUserResponse Author,
@@ -38,7 +38,7 @@ public sealed record BoardCardCommentResponse(
   DateTimeOffset CreatedAt,
   DateTimeOffset? EditedAt);
 
-public sealed record BoardCardSubtaskResponse(
+internal sealed record BoardCardSubtaskResponse(
   Guid Id,
   Guid CardId,
   string Title,
@@ -49,7 +49,7 @@ public sealed record BoardCardSubtaskResponse(
   DateTimeOffset CreatedAt,
   DateTimeOffset UpdatedAt);
 
-public sealed record BoardCardDependencyResponse(
+internal sealed record BoardCardDependencyResponse(
   Guid CardId,
   string Title,
   bool IsCompleted);

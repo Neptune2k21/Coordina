@@ -24,3 +24,12 @@ dotnet_diagnostic.CA1716.severity = none
 
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# The API is an application: its types are internal, so analyzers can report
+# dead code. Only Program stays public, for WebApplicationFactory.
+[src/api/**/*.cs]
+dotnet_diagnostic.CA1515.severity = warning
+
+# dotnet ef generates migrations as public classes.
+[src/api/core/Persistence/Migrations/*.cs]
+dotnet_diagnostic.CA1515.severity = none

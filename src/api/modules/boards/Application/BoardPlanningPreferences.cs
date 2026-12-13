@@ -6,7 +6,7 @@ using Coordina.Api.Shared.Validation;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public sealed partial record BoardPlanningPreferences(
+internal sealed partial record BoardPlanningPreferences(
   Guid UserId,
   CardSize? MaxSize,
   string? Context,

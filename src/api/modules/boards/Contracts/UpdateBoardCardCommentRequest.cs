@@ -1,3 +1,3 @@
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record UpdateBoardCardCommentRequest(string? Body);
+internal sealed record UpdateBoardCardCommentRequest(string? Body);

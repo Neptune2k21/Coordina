@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardForecastSnapshotEntityConfiguration
+internal sealed class BoardForecastSnapshotEntityConfiguration
   : IEntityTypeConfiguration<BoardForecastSnapshotEntity>
 {
   public void Configure(EntityTypeBuilder<BoardForecastSnapshotEntity> builder)

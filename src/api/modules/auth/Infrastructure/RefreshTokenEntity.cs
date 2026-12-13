@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class RefreshTokenEntity
+internal sealed class RefreshTokenEntity
 {
   public Guid Id { get; set; }
 

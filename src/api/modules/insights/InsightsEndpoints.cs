@@ -12,7 +12,7 @@ namespace Coordina.Api.Modules.Insights;
 /// so an assistant can chain them: read the plan, ask, try changes, then make
 /// them through the endpoints that write.
 /// </summary>
-public static class InsightsEndpoints
+internal static class InsightsEndpoints
 {
   private const int DefaultEventLimit = 100;
 

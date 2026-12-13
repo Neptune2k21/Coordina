@@ -9,7 +9,7 @@ namespace Coordina.Api.Modules.Insights.Contracts;
 /// made to be read by a person or an assistant: the dates, who is expected to
 /// take which card when, and what the forecast assumes.
 /// </summary>
-public sealed record BoardPlanResponse(
+internal sealed record BoardPlanResponse(
   Guid BoardId,
   DateOnly Today,
   IReadOnlyCollection<BoardMilestoneResponse> Milestones,
@@ -21,7 +21,7 @@ public sealed record BoardPlanResponse(
 /// expected to take it (nobody in particular when null) and the days it starts
 /// and ends if every card takes its median time.
 /// </summary>
-public sealed record BoardPlannedCardResponse(
+internal sealed record BoardPlannedCardResponse(
   Guid CardId,
   string Title,
   int Order,
@@ -37,7 +37,7 @@ public sealed record BoardPlannedCardResponse(
 /// gives to cards in a working day, how many completed cards the durations were
 /// learned from, and how many new cards each completed one has uncovered.
 /// </summary>
-public sealed record BoardPlanAssumptionsResponse(
+internal sealed record BoardPlanAssumptionsResponse(
   int RunCount,
   double FocusHoursPerDay,
   int LearnedFromCards,
@@ -50,7 +50,7 @@ public sealed record BoardPlanAssumptionsResponse(
 /// worth by their priorities (high 4, medium 2, otherwise 1). Adding a person
 /// names neither.
 /// </summary>
-public sealed record BoardMilestoneActionResponse(
+internal sealed record BoardMilestoneActionResponse(
   [property: EnumCodes<MilestoneActionKind>] string Kind,
   Guid? CardId,
   string? Title,
@@ -67,7 +67,7 @@ public sealed record BoardMilestoneActionResponse(
 /// What to ask the team, most worth asking first, and the days between the
 /// milestone's 50% and 85% dates as things are.
 /// </summary>
-public sealed record BoardMilestoneQuestionsResponse(
+internal sealed record BoardMilestoneQuestionsResponse(
   Guid MilestoneId,
   double MarginDays,
   IReadOnlyCollection<BoardMilestoneQuestionResponse> Questions);
@@ -77,7 +77,7 @@ public sealed record BoardMilestoneQuestionsResponse(
 /// margin. A dependency question names the card it may wait for, how likely
 /// that is, and how many days later the milestone would be.
 /// </summary>
-public sealed record BoardMilestoneQuestionResponse(
+internal sealed record BoardMilestoneQuestionResponse(
   [property: EnumCodes<MilestoneQuestionKind>] string Kind,
   Guid CardId,
   string Title,
@@ -92,7 +92,7 @@ public sealed record BoardMilestoneQuestionResponse(
 /// specifications, each from 0 to 1. They are weighed against the engine's own
 /// guesses; nothing is added to the board.
 /// </summary>
-public sealed record BoardMilestoneQuestionsRequest(
+internal sealed record BoardMilestoneQuestionsRequest(
   IReadOnlyCollection<BoardDependencyHintRequest>? DependencyHints);
 
-public sealed record BoardDependencyHintRequest(Guid CardId, Guid DependsOnCardId, double Probability);
+internal sealed record BoardDependencyHintRequest(Guid CardId, Guid DependsOnCardId, double Probability);

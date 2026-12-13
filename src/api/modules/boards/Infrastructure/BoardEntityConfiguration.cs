@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardEntityConfiguration
+internal sealed class BoardEntityConfiguration
   : IEntityTypeConfiguration<BoardEntity>
 {
   public void Configure(EntityTypeBuilder<BoardEntity> builder)

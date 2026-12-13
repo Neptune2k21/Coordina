@@ -5,7 +5,7 @@ using Coordina.Api.Modules.Workspaces.Contracts;
 
 namespace Coordina.Api.Modules.Workspaces;
 
-public static class WorkspacesEndpoints
+internal static class WorkspacesEndpoints
 {
   public static IEndpointRouteBuilder MapWorkspacesEndpoints(
     this IEndpointRouteBuilder app)

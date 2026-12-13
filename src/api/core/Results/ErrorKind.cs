@@ -1,6 +1,6 @@
 namespace Coordina.Api.Core.Results;
 
-public enum ErrorKind
+internal enum ErrorKind
 {
   Validation,
   Unauthorized,

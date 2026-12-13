@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Auth.Application;
 
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class Pbkdf2PasswordHasher : IPasswordHasher
+internal sealed class Pbkdf2PasswordHasher : IPasswordHasher
 {
   private const int SaltSize = 16;
   private const int KeySize = 32;

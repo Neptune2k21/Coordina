@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class PostgresBoardPlanningPreferenceStore(CoordinaDbContext dbContext)
+internal sealed class PostgresBoardPlanningPreferenceStore(CoordinaDbContext dbContext)
   : IBoardPlanningPreferenceStore
 {
   public async Task<BoardPlanningPreferences?> FindAsync(
