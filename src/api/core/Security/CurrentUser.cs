@@ -8,7 +8,7 @@ namespace Coordina.Api.Core.Security;
 /// <c>RequireAuthorization()</c> can take a <see cref="CurrentUser"/> instead of
 /// parsing claims themselves.
 /// </summary>
-public sealed record CurrentUser(Guid Id)
+internal sealed record CurrentUser(Guid Id)
 {
   public static ValueTask<CurrentUser?> BindAsync(
     HttpContext context,

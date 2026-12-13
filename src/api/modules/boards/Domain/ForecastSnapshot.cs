@@ -4,7 +4,7 @@ namespace Coordina.Api.Modules.Boards.Domain;
 /// What a milestone's forecast said one day: kept so that, once the milestone
 /// is done, anyone can check whether its dates were right.
 /// </summary>
-public sealed record ForecastSnapshot(
+internal sealed record ForecastSnapshot(
   Guid MilestoneId,
   DateOnly TakenOn,
   DateOnly TargetDate,

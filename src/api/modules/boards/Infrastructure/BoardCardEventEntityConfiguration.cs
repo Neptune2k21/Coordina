@@ -9,7 +9,7 @@ namespace Coordina.Api.Modules.Boards.Infrastructure;
 /// The rows are written by triggers (see the AddBoardHistory migration), so
 /// that no write can skip them. An event outlives its card, not its board.
 /// </summary>
-public sealed class BoardCardEventEntityConfiguration
+internal sealed class BoardCardEventEntityConfiguration
   : IEntityTypeConfiguration<BoardCardEventEntity>
 {
   public void Configure(EntityTypeBuilder<BoardCardEventEntity> builder)

@@ -5,7 +5,7 @@ namespace Coordina.Api.Modules.Auth.Domain;
 /// out sessions. Tokens of one sign-in share a family; rotating a token
 /// revokes it and records the token that replaced it.
 /// </summary>
-public sealed record RefreshToken(
+internal sealed record RefreshToken(
   Guid Id,
   Guid UserId,
   Guid FamilyId,

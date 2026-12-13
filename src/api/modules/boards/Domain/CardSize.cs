@@ -5,7 +5,7 @@ namespace Coordina.Api.Modules.Boards.Domain;
 /// owns what each size means in time (src/graph-engine/src/planning/card_size.cpp),
 /// and the values match its <c>coordina_graph_size</c>.
 /// </summary>
-public enum CardSize
+internal enum CardSize
 {
   Xs = 1,
   S = 2,

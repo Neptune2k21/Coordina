@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coordina.Api.Modules.Workspaces.Infrastructure;
 
-public sealed class WorkspaceMemberEntityConfiguration
+internal sealed class WorkspaceMemberEntityConfiguration
   : IEntityTypeConfiguration<WorkspaceMemberEntity>
 {
   public void Configure(EntityTypeBuilder<WorkspaceMemberEntity> builder)

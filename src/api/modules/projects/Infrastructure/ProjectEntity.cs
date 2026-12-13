@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Projects.Domain;
 
 namespace Coordina.Api.Modules.Projects.Infrastructure;
 
-public sealed class ProjectEntity
+internal sealed class ProjectEntity
 {
   public Guid Id { get; set; }
   public required string Name { get; set; }

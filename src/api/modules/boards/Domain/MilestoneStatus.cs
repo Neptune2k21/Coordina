@@ -1,7 +1,7 @@
 namespace Coordina.Api.Modules.Boards.Domain;
 
 /// <summary>Where a milestone stands against its date.</summary>
-public enum MilestoneStatus
+internal enum MilestoneStatus
 {
   /// <summary>Even the realistic (85%) date is on or before the target.</summary>
   OnTrack,

@@ -5,7 +5,7 @@ using Coordina.Api.Modules.Workspaces.Application;
 
 namespace Coordina.Api.Modules.Projects;
 
-public sealed class ProjectsModule : IModule
+internal sealed class ProjectsModule : IModule
 {
   public void AddServices(
     IServiceCollection services,

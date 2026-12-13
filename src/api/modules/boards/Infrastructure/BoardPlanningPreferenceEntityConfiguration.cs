@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardPlanningPreferenceEntityConfiguration
+internal sealed class BoardPlanningPreferenceEntityConfiguration
   : IEntityTypeConfiguration<BoardPlanningPreferenceEntity>
 {
   public void Configure(EntityTypeBuilder<BoardPlanningPreferenceEntity> builder)

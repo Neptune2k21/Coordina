@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Projects.Infrastructure;
 
 namespace Coordina.Api.Modules.Workspaces.Infrastructure;
 
-public sealed class WorkspaceEntity
+internal sealed class WorkspaceEntity
 {
   public Guid Id { get; set; }
   public required string Name { get; set; }

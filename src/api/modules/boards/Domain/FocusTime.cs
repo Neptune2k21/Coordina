@@ -6,7 +6,7 @@ namespace Coordina.Api.Modules.Boards.Domain;
 /// hours, up to six; a longer one counts each working day by the share of it
 /// that is inside, so a night or a weekend in the middle adds nothing unfair.
 /// </summary>
-public static class FocusTime
+internal static class FocusTime
 {
   private static readonly TimeSpan Day = TimeSpan.FromDays(1);
 

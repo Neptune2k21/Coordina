@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Auth.Contracts;
 
 namespace Coordina.Api.Modules.Auth.Application;
 
-public interface IAuthService
+internal interface IAuthService
 {
   Task<Result<AuthSession>> RegisterAsync(
     RegisterRequest request,

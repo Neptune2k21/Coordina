@@ -5,7 +5,7 @@ namespace Coordina.Api.Modules.Boards.Application.Graph;
 /// that already have assignees may move, and the search's budget. Only the
 /// <paramref name="TimeLimit"/> makes the result depend on the machine.
 /// </summary>
-public sealed record GraphStaffingOptions<TNode>(
+internal sealed record GraphStaffingOptions<TNode>(
   TNode Milestone,
   GraphSimulation Simulation,
   bool AllowReassignment,
@@ -19,7 +19,7 @@ public sealed record GraphStaffingOptions<TNode>(
 /// forecast now and once the changes are applied, and how late the other
 /// milestones are on average before and after.
 /// </summary>
-public sealed record GraphStaffing<TNode>(
+internal sealed record GraphStaffing<TNode>(
   IReadOnlyList<GraphStaffChange<TNode>> Changes,
   double P50DaysBefore,
   double P85DaysBefore,
@@ -33,7 +33,7 @@ public sealed record GraphStaffing<TNode>(
 /// A card and the person who becomes its only assignee, with the working days
 /// from now until it starts, before and after, if every card takes its median time.
 /// </summary>
-public sealed record GraphStaffChange<TNode>(
+internal sealed record GraphStaffChange<TNode>(
   TNode Node,
   int Person,
   double StartDaysBefore,

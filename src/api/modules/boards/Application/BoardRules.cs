@@ -144,7 +144,7 @@ internal static class BoardRules
   /// ahead: a milestone that slipped past its date stays one until someone
   /// moves or clears it.
   /// </summary>
-  public readonly record struct MilestoneDateChange(DateOnly? Date, DateOnly? Saved)
+  internal readonly record struct MilestoneDateChange(DateOnly? Date, DateOnly? Saved)
   {
     public bool IsMovedBefore(DateOnly today) => Date != Saved && Date < today;
   }

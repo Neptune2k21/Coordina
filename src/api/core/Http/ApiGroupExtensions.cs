@@ -1,6 +1,6 @@
 namespace Coordina.Api.Core.Http;
 
-public static class ApiGroupExtensions
+internal static class ApiGroupExtensions
 {
   /// <summary>
   /// Maps a group of module endpoints. Groups require an authenticated user

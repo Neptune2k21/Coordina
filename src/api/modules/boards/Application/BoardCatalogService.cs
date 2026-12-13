@@ -6,7 +6,7 @@ using Coordina.Api.Modules.Projects.Application;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public sealed class BoardCatalogService(
+internal sealed class BoardCatalogService(
   IBoardStore boards,
   IProjectAccessGuard projectAccess,
   TimeProvider clock) : IBoardCatalogService

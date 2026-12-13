@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Auth.Domain;
 
 namespace Coordina.Api.Modules.Auth.Application;
 
-public interface IUserStore
+internal interface IUserStore
 {
   Task<UserAccount?> FindByIdAsync(
     Guid userId,

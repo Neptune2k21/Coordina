@@ -13,5 +13,5 @@ public abstract class ApiTest(ApiTestApplicationFactory factory)
 
   protected ApiTestClient Api { get; } = new(factory.CreateClient());
 
-  protected TestDatabase Database => Factory.Database;
+  private protected TestDatabase Database => Factory.Database;
 }

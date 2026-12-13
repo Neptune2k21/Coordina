@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Projects.Contracts;
 
 namespace Coordina.Api.Modules.Projects.Application;
 
-public interface IProjectService
+internal interface IProjectService
 {
   Task<Result<ProjectResponse>> CreateAsync(
     Guid workspaceId,

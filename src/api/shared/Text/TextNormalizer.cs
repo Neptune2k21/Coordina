@@ -1,6 +1,6 @@
 namespace Coordina.Api.Shared.Text;
 
-public static class TextNormalizer
+internal static class TextNormalizer
 {
   /// <summary>Trims the value and maps blank input to <c>null</c>.</summary>
   public static string? TrimToNull(string? value)

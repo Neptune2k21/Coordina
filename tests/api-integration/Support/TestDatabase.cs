@@ -5,7 +5,7 @@ using Npgsql;
 namespace Coordina.Api.Integration.Tests.Support;
 
 /// <summary>A database of its own on the test server, dropped when disposed.</summary>
-public sealed class TestDatabase : IAsyncDisposable
+internal sealed class TestDatabase : IAsyncDisposable
 {
   internal TestDatabase(PostgresOptions options)
   {

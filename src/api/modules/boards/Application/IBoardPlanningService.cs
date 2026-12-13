@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Boards.Contracts;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public interface IBoardPlanningService
+internal interface IBoardPlanningService
 {
   /// <summary>The user's saved preferences for the board, or the defaults.</summary>
   Task<Result<BoardPlanningPreferencesResponse>> GetPreferencesAsync(

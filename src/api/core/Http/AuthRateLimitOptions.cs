@@ -5,7 +5,7 @@ namespace Coordina.Api.Core.Http;
 /// bound from <c>RateLimiting:Auth</c> (<c>RateLimiting__Auth__PermitLimit</c>,
 /// <c>RateLimiting__Auth__WindowSeconds</c> as environment variables).
 /// </summary>
-public sealed class AuthRateLimitOptions
+internal sealed class AuthRateLimitOptions
 {
   public const string SectionName = "RateLimiting:Auth";
 

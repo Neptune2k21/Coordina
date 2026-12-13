@@ -8,7 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Coordina.Api.Modules.Auth;
 
-public sealed class AuthModule : IModule
+internal sealed class AuthModule : IModule
 {
   public void AddServices(
     IServiceCollection services,

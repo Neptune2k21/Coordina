@@ -2,7 +2,7 @@ namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 // The calls that plan a board's milestones: their forecast, what to cut so one
 // ships on time, and who should take which card.
-public sealed partial class NativeGuidGraphEngine
+internal sealed partial class NativeGuidGraphEngine
 {
   private delegate NativeGraphStatus PlanCall(ref NativeGraphBoard board, IntPtr[] buffers);
 

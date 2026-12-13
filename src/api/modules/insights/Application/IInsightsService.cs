@@ -9,7 +9,7 @@ namespace Coordina.Api.Modules.Insights.Application;
 /// to do, what to ask, what a change would do, and what it has learned. None
 /// of it changes the board.
 /// </summary>
-public interface IInsightsService
+internal interface IInsightsService
 {
   Task<Result<BoardPlanResponse>> GetPlanAsync(BoardTarget target, CancellationToken cancellationToken);
 

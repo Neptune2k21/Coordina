@@ -6,7 +6,7 @@ namespace Coordina.Api.Core.Http;
 /// Single translation point from use-case results to HTTP responses, so every
 /// module answers errors with the same status codes and body shapes.
 /// </summary>
-public static class ResultHttpExtensions
+internal static class ResultHttpExtensions
 {
   public static IResult ToOkResult<T>(this Result<T> result)
   {

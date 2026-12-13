@@ -7,7 +7,7 @@ namespace Coordina.Api.Modules.Auth.Infrastructure;
 /// cannot read it, Secure, SameSite=Strict so other sites cannot send it, and
 /// scoped to /auth so no other request carries it.
 /// </summary>
-public static class RefreshTokenCookie
+internal static class RefreshTokenCookie
 {
   public const string Name = "coordina_refresh";
   public const string Path = "/auth";

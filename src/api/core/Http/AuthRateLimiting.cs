@@ -10,7 +10,7 @@ namespace Coordina.Api.Core.Http;
 /// per client IP, against password guessing and sign-up spam. Endpoints opt in
 /// with <c>RequireRateLimiting(AuthRateLimiting.Policy)</c>.
 /// </summary>
-public static class AuthRateLimiting
+internal static class AuthRateLimiting
 {
   public const string Policy = "auth";
 

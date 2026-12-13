@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Workspaces.Domain;
 
 namespace Coordina.Api.Modules.Workspaces.Application;
 
-public interface IWorkspaceStore
+internal interface IWorkspaceStore
 {
   /// <summary>
   /// Runs <paramref name="action"/> as one transaction while no other caller
@@ -82,13 +82,13 @@ public interface IWorkspaceStore
   Task DeleteAsync(Guid workspaceId, CancellationToken cancellationToken);
 }
 
-public enum ConsumeInviteStatus
+internal enum ConsumeInviteStatus
 {
   Consumed,
   Unavailable,
   AlreadyMember
 }
 
-public sealed record ConsumeInviteOutcome(
+internal sealed record ConsumeInviteOutcome(
   ConsumeInviteStatus Status,
   Workspace? Workspace = null);

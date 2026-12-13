@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
-public sealed record GraphWorkItem<TNode>(
+internal sealed record GraphWorkItem<TNode>(
   TNode Node,
   bool IsCompleted,
   int Priority,
@@ -19,7 +19,7 @@ public sealed record GraphWorkItem<TNode>(
   public const int NoDueDate = int.MaxValue;
 }
 
-public enum GraphAssignment
+internal enum GraphAssignment
 {
   Unassigned = 0,
   Requester = 1,
@@ -27,7 +27,7 @@ public enum GraphAssignment
 }
 
 /// <summary>Mirrors <c>coordina_graph_size</c>; None means unsized, or no limit in options.</summary>
-public enum GraphSize
+internal enum GraphSize
 {
   None = 0,
   Xs = 1,
@@ -38,7 +38,7 @@ public enum GraphSize
   Xxl = 6
 }
 
-public sealed record GraphPlanningOptions(
+internal sealed record GraphPlanningOptions(
   GraphSize MaxSize = GraphSize.None,
   bool PreferAssigned = true,
   bool IncludeUnassigned = true)

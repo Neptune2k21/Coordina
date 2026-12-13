@@ -1,6 +1,6 @@
 namespace Coordina.Api.Core.Configuration;
 
-public static class EnvFile
+internal static class EnvFile
 {
   /// <summary>
   /// Loads the nearest file, for local runs. A variable the process already

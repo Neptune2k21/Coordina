@@ -6,7 +6,7 @@ namespace Coordina.Api.Modules.Workspaces.Application;
 /// departure's transaction, so a failure keeps the member and their data
 /// together.
 /// </summary>
-public interface IWorkspaceDepartureHandler
+internal interface IWorkspaceDepartureHandler
 {
   Task HandleAsync(WorkspaceDeparture departure, CancellationToken cancellationToken);
 }

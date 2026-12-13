@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
-public interface IGraphEngine<TNode>
+internal interface IGraphEngine<TNode>
   where TNode : notnull
 {
   GraphEdgeEvaluation EvaluateEdge(

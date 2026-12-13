@@ -3,18 +3,18 @@ using Coordina.Api.Shared.OpenApi;
 
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record BoardTemplateResponse(
+internal sealed record BoardTemplateResponse(
   [property: EnumCodes<BoardTemplate>] string Id,
   string Name,
   string Summary,
   IReadOnlyCollection<BoardTemplateListResponse> Lists);
 
-public sealed record BoardTemplateListResponse(
+internal sealed record BoardTemplateListResponse(
   string Title,
   [property: EnumCodes<BoardTaskStatus>] string TaskStatus,
   IReadOnlyCollection<BoardTemplateCardResponse> Cards);
 
-public sealed record BoardTemplateCardResponse(
+internal sealed record BoardTemplateCardResponse(
   string Key,
   string Title,
   string Description,

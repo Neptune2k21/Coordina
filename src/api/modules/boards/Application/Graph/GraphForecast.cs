@@ -1,7 +1,7 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
 /// <summary>When a board's milestones ship, and the plan that says so.</summary>
-public sealed record GraphForecast<TNode>(
+internal sealed record GraphForecast<TNode>(
   IReadOnlyList<GraphMilestoneForecast<TNode>> Milestones,
   IReadOnlyList<GraphPlannedCard<TNode>> Plan)
   where TNode : notnull;
@@ -12,7 +12,7 @@ public sealed record GraphForecast<TNode>(
 /// it is on average; and its 50% date with as many people as it takes, which
 /// no staffing beats.
 /// </summary>
-public sealed record GraphMilestoneForecast<TNode>(
+internal sealed record GraphMilestoneForecast<TNode>(
   TNode Node,
   double P10Days,
   double P50Days,
@@ -30,12 +30,12 @@ public sealed record GraphMilestoneForecast<TNode>(
 /// How a card weighs on the milestone's date: the share of runs where it drives
 /// the date (0 to 1), and how closely its own uncertainty moves it (-1 to 1).
 /// </summary>
-public sealed record GraphCardForecast<TNode>(TNode Node, double Criticality, double Sensitivity)
+internal sealed record GraphCardForecast<TNode>(TNode Node, double Criticality, double Sensitivity)
   where TNode : notnull;
 
 /// <summary>
 /// Who is expected to take a card (null when nobody in particular) and when,
 /// in working days from now, if every card takes its median time.
 /// </summary>
-public sealed record GraphPlannedCard<TNode>(TNode Node, int? Person, double StartDays, double FinishDays)
+internal sealed record GraphPlannedCard<TNode>(TNode Node, int? Person, double StartDays, double FinishDays)
   where TNode : notnull;

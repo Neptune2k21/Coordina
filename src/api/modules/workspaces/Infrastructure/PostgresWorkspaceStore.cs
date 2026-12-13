@@ -7,7 +7,7 @@ using Npgsql;
 
 namespace Coordina.Api.Modules.Workspaces.Infrastructure;
 
-public sealed class PostgresWorkspaceStore(CoordinaDbContext dbContext)
+internal sealed class PostgresWorkspaceStore(CoordinaDbContext dbContext)
   : IWorkspaceStore
 {
   private DbSet<AuthUserEntity> AuthUsers => dbContext.Set<AuthUserEntity>();

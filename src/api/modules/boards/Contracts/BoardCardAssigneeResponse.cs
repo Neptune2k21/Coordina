@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record BoardCardAssigneeResponse(
+internal sealed record BoardCardAssigneeResponse(
   Guid UserId,
   string? Name,
   string? Email);

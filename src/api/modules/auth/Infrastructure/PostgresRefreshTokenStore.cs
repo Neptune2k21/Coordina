@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
-public sealed class PostgresRefreshTokenStore(CoordinaDbContext dbContext) : IRefreshTokenStore
+internal sealed class PostgresRefreshTokenStore(CoordinaDbContext dbContext) : IRefreshTokenStore
 {
   private DbSet<RefreshTokenEntity> Tokens => dbContext.Set<RefreshTokenEntity>();
 

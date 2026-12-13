@@ -7,7 +7,7 @@ using Coordina.Api.Modules.Workspaces.Application;
 
 namespace Coordina.Api.Modules.Boards;
 
-public sealed class BoardsModule : IModule
+internal sealed class BoardsModule : IModule
 {
   /// <summary>Whether the server records the forecasts of the day; on by default.</summary>
   public const string SnapshotSetting = "Forecasts:RecordDaily";

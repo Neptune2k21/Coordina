@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Domain;
 
-public enum BoardCardPriority
+internal enum BoardCardPriority
 {
   Low,
   Medium,

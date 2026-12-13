@@ -5,7 +5,7 @@ using Coordina.Api.Modules.Projects.Contracts;
 
 namespace Coordina.Api.Modules.Projects;
 
-public static class ProjectsEndpoints
+internal static class ProjectsEndpoints
 {
   public static IEndpointRouteBuilder MapProjectsEndpoints(
     this IEndpointRouteBuilder app)

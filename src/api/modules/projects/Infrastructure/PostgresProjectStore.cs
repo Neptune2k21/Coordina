@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coordina.Api.Modules.Projects.Infrastructure;
 
-public sealed class PostgresProjectStore(CoordinaDbContext dbContext)
+internal sealed class PostgresProjectStore(CoordinaDbContext dbContext)
   : IProjectStore
 {
   private DbSet<AuthUserEntity> AuthUsers => dbContext.Set<AuthUserEntity>();

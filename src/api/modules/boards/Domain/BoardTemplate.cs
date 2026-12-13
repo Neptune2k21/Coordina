@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Domain;
 
-public enum BoardTemplate
+internal enum BoardTemplate
 {
   Basic,
   AgileScrum,

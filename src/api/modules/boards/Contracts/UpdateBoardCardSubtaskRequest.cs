@@ -1,5 +1,5 @@
 namespace Coordina.Api.Modules.Boards.Contracts;
 
-public sealed record UpdateBoardCardSubtaskRequest(
+internal sealed record UpdateBoardCardSubtaskRequest(
   string? Title,
   bool? IsCompleted);

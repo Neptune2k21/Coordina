@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Boards.Domain;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public interface IBoardStore
+internal interface IBoardStore
 {
   /// <summary>
   /// Runs <paramref name="action"/> as one transaction while no other caller
@@ -219,7 +219,7 @@ public interface IBoardStore
     CancellationToken cancellationToken);
 }
 
-public sealed record BoardCardMutation(
+internal sealed record BoardCardMutation(
   string Title,
   string? Description,
   BoardCardPriority? Priority,
@@ -232,9 +232,9 @@ public sealed record BoardCardMutation(
   DateTimeOffset? CompletedAt,
   Guid? CompletedByUserId);
 
-public sealed record BoardCardReassignment(Guid CardId, Guid UserId);
+internal sealed record BoardCardReassignment(Guid CardId, Guid UserId);
 
-public sealed record BoardCardCompletion(
+internal sealed record BoardCardCompletion(
   bool IsCompleted,
   DateTimeOffset? CompletedAt,
   Guid? CompletedByUserId)
@@ -247,7 +247,7 @@ public sealed record BoardCardCompletion(
 /// to the list's cards whose completion differs from it, as moving them into
 /// a list with the new status would.
 /// </summary>
-public sealed record BoardListUpdate(
+internal sealed record BoardListUpdate(
   string Title,
   BoardTaskStatus TaskStatus,
   int Position,
@@ -258,16 +258,16 @@ public sealed record BoardListUpdate(
 /// target list, and <see cref="Completion"/> is given to those whose
 /// completion differs from it.
 /// </summary>
-public sealed record BoardCardTransfer(
+internal sealed record BoardCardTransfer(
   Guid TargetListId,
   BoardCardCompletion Completion);
 
-public sealed record BoardListSeed(
+internal sealed record BoardListSeed(
   string Title,
   BoardTaskStatus TaskStatus,
   IReadOnlyCollection<BoardCardSeed> Cards);
 
-public sealed record BoardCardSeed(
+internal sealed record BoardCardSeed(
   Guid Id,
   string Title,
   string? Description,

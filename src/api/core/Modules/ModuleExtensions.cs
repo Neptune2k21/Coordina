@@ -1,6 +1,6 @@
 namespace Coordina.Api.Core.Modules;
 
-public static class ModuleExtensions
+internal static class ModuleExtensions
 {
   public static IServiceCollection AddModules(
     this IServiceCollection services,

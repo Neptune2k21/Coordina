@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Boards.Domain;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardCardEventEntity
+internal sealed class BoardCardEventEntity
 {
   public long Id { get; set; }
   public Guid BoardId { get; set; }

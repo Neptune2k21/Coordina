@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Workspaces.Infrastructure;
 
-public sealed class WorkspaceInviteEntity
+internal sealed class WorkspaceInviteEntity
 {
   public Guid Id { get; set; }
   public Guid WorkspaceId { get; set; }

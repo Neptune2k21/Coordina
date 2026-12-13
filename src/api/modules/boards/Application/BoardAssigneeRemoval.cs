@@ -6,7 +6,7 @@ namespace Coordina.Api.Modules.Boards.Application;
 /// Unassigns a member who leaves the workspace from its cards, so no card
 /// waits on someone who can no longer open the board.
 /// </summary>
-public sealed class BoardAssigneeRemoval(IBoardStore boards) : IWorkspaceDepartureHandler
+internal sealed class BoardAssigneeRemoval(IBoardStore boards) : IWorkspaceDepartureHandler
 {
   public Task HandleAsync(WorkspaceDeparture departure, CancellationToken cancellationToken)
   {

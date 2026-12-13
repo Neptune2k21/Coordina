@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coordina.Api.Modules.Projects.Infrastructure;
 
-public sealed class ProjectEntityConfiguration
+internal sealed class ProjectEntityConfiguration
   : IEntityTypeConfiguration<ProjectEntity>
 {
   public void Configure(EntityTypeBuilder<ProjectEntity> builder)

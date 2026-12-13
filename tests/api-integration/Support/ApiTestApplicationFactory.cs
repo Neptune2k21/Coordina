@@ -17,7 +17,7 @@ public sealed class ApiTestApplicationFactory : WebApplicationFactory<Program>, 
 
   private TestDatabase? _database;
 
-  public TestDatabase Database => _database
+  internal TestDatabase Database => _database
     ?? throw new InvalidOperationException("The test database is not initialized.");
 
   public async Task InitializeAsync() =>

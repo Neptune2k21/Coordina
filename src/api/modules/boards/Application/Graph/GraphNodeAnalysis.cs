@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
-public sealed record GraphNodeAnalysis<TNode>(
+internal sealed record GraphNodeAnalysis<TNode>(
   TNode Node,
   int DependencyCount,
   int DependentCount,

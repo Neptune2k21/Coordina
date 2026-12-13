@@ -5,7 +5,7 @@ using Coordina.Api.Shared.Enums;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public sealed class BoardPlanningService(
+internal sealed class BoardPlanningService(
   IBoardStore boards,
   IBoardPlanningPreferenceStore preferences,
   IProjectAccessGuard projectAccess,

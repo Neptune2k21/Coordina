@@ -7,7 +7,7 @@ namespace Coordina.Api.Core.Persistence;
 /// <see cref="IEntityTypeConfiguration{TEntity}"/> classes; stores reach their
 /// tables with <c>Set&lt;TEntity&gt;()</c>, so the core never references modules.
 /// </summary>
-public sealed class CoordinaDbContext(DbContextOptions<CoordinaDbContext> options)
+internal sealed class CoordinaDbContext(DbContextOptions<CoordinaDbContext> options)
   : DbContext(options)
 {
   protected override void OnModelCreating(ModelBuilder modelBuilder)

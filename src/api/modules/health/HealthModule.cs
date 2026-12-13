@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Health.Infrastructure;
 
 namespace Coordina.Api.Modules.Health;
 
-public sealed class HealthModule : IModule
+internal sealed class HealthModule : IModule
 {
   public void AddServices(IServiceCollection services, IConfiguration configuration) =>
     services

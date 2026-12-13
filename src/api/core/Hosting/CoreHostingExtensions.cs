@@ -7,7 +7,7 @@ using Scalar.AspNetCore;
 namespace Coordina.Api.Core.Hosting;
 
 /// <summary>Cross-cutting services and middleware shared by every module.</summary>
-public static class CoreHostingExtensions
+internal static class CoreHostingExtensions
 {
   public const string TestingEnvironment = "Testing";
   private const string WebAppCorsPolicy = "WebApp";

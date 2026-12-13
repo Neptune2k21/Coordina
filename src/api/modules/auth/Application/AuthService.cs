@@ -6,7 +6,7 @@ using Coordina.Api.Shared.Validation;
 
 namespace Coordina.Api.Modules.Auth.Application;
 
-public sealed class AuthService(
+internal sealed class AuthService(
   IUserStore users,
   IPasswordHasher passwordHasher,
   IAccessTokenIssuer accessTokenIssuer,

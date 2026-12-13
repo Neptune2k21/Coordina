@@ -4,7 +4,7 @@ using Coordina.Api.Modules.Workspaces.Domain;
 
 namespace Coordina.Api.Modules.Projects.Application;
 
-public sealed record ProjectAccess(WorkspaceRole Role, Project Project)
+internal sealed record ProjectAccess(WorkspaceRole Role, Project Project)
 {
   public const string ReadOnlyMessage = "Completed projects are read-only.";
 
@@ -15,7 +15,7 @@ public sealed record ProjectAccess(WorkspaceRole Role, Project Project)
 /// <summary>
 /// Access rules other modules reuse for content that lives inside a project.
 /// </summary>
-public interface IProjectAccessGuard
+internal interface IProjectAccessGuard
 {
   /// <summary>
   /// Grants access when the user belongs to the workspace and the project

@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Boards.Contracts;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public interface IBoardMilestoneStaffingService
+internal interface IBoardMilestoneStaffingService
 {
   /// <summary>Proposes who should take which card so a milestone ships soonest.</summary>
   Task<Result<BoardMilestoneStaffingResponse>> ProposeAsync(

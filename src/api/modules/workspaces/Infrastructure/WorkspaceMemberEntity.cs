@@ -2,7 +2,7 @@ using Coordina.Api.Modules.Workspaces.Domain;
 
 namespace Coordina.Api.Modules.Workspaces.Infrastructure;
 
-public sealed class WorkspaceMemberEntity
+internal sealed class WorkspaceMemberEntity
 {
   public Guid Id { get; set; }
   public Guid WorkspaceId { get; set; }

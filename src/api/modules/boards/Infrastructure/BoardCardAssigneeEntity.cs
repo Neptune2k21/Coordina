@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardCardAssigneeEntity
+internal sealed class BoardCardAssigneeEntity
 {
   public Guid Id { get; set; }
   public Guid CardId { get; set; }

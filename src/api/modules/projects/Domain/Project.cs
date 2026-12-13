@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Projects.Domain;
 
-public sealed record Project(
+internal sealed record Project(
   Guid Id,
   string Name,
   string? Description,

@@ -14,7 +14,7 @@ namespace Coordina.Api.Integration.Tests.Support;
 /// its databases directly: each one is a copy of a template that is migrated
 /// once, so a new database costs milliseconds.
 /// </summary>
-public static class TestDatabaseServer
+internal static class TestDatabaseServer
 {
   private const string AdminDatabase = "coordina_test";
   private const int TemplateLock = 31;

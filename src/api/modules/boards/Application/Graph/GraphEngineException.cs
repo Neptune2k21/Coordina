@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Application.Graph;
 
-public sealed class GraphEngineException : Exception
+internal sealed class GraphEngineException : Exception
 {
   public GraphEngineException()
   {

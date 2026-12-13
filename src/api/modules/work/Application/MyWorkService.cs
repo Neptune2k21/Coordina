@@ -15,7 +15,7 @@ namespace Coordina.Api.Modules.Work.Application;
 /// saved preferences for that board, so a card keeps its score and reasons;
 /// this service only chooses which cards to show and in which section.
 /// </summary>
-public sealed class MyWorkService(
+internal sealed class MyWorkService(
   IProjectService projects,
   IBoardStore boards,
   IBoardPlanningPreferenceStore preferences,

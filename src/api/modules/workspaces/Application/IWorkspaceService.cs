@@ -3,7 +3,7 @@ using Coordina.Api.Modules.Workspaces.Contracts;
 
 namespace Coordina.Api.Modules.Workspaces.Application;
 
-public interface IWorkspaceService
+internal interface IWorkspaceService
 {
   Task<Result<WorkspaceResponse>> CreateAsync(
     CreateWorkspaceRequest request,

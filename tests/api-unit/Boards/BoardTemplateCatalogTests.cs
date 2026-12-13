@@ -6,8 +6,9 @@ public sealed class BoardTemplateCatalogTests
 {
   private const int WipLimit = 5;
 
-  public static TheoryData<BoardTemplate> Templates =>
-    new(BoardTemplateCatalog.All.Select(template => template.Id));
+  // Theories are public, so they take the internal enum by name.
+  public static TheoryData<string> Templates =>
+    new(BoardTemplateCatalog.All.Select(template => template.Id.ToString()));
 
   [Fact]
   public void Catalog_CoversEveryTemplateExceptCustomAndBlank()
@@ -20,8 +21,9 @@ public sealed class BoardTemplateCatalogTests
 
   [Theory]
   [MemberData(nameof(Templates))]
-  public void Template_HasAListForEveryStatus(BoardTemplate template)
+  public void Template_HasAListForEveryStatus(string templateName)
   {
+    var template = Enum.Parse<BoardTemplate>(templateName);
     var statuses = BoardTemplateCatalog.GetLists(template)
       .Select(list => list.TaskStatus)
       .ToHashSet();
@@ -31,8 +33,9 @@ public sealed class BoardTemplateCatalogTests
 
   [Theory]
   [MemberData(nameof(Templates))]
-  public void Template_CardKeysAreUniqueAndDependenciesResolve(BoardTemplate template)
+  public void Template_CardKeysAreUniqueAndDependenciesResolve(string templateName)
   {
+    var template = Enum.Parse<BoardTemplate>(templateName);
     var cards = CardsOf(template);
     var keys = cards.Select(card => card.Key).ToArray();
 
@@ -49,8 +52,9 @@ public sealed class BoardTemplateCatalogTests
 
   [Theory]
   [MemberData(nameof(Templates))]
-  public void Template_DependencyGraphIsAcyclic(BoardTemplate template)
+  public void Template_DependencyGraphIsAcyclic(string templateName)
   {
+    var template = Enum.Parse<BoardTemplate>(templateName);
     var remaining = CardsOf(template).ToDictionary(card => card.Key, card => card.DependsOn);
 
     while (remaining.Count > 0)
@@ -73,8 +77,9 @@ public sealed class BoardTemplateCatalogTests
 
   [Theory]
   [MemberData(nameof(Templates))]
-  public void Template_CardsAreNotAheadOfWhatTheyWaitFor(BoardTemplate template)
+  public void Template_CardsAreNotAheadOfWhatTheyWaitFor(string templateName)
   {
+    var template = Enum.Parse<BoardTemplate>(templateName);
     var statusByKey = BoardTemplateCatalog.GetLists(template)
       .SelectMany(list => list.Cards.Select(card => (card.Key, list.TaskStatus)))
       .ToDictionary(item => item.Key, item => item.TaskStatus);
@@ -88,8 +93,9 @@ public sealed class BoardTemplateCatalogTests
 
   [Theory]
   [MemberData(nameof(Templates))]
-  public void Template_ContentIsRealistic(BoardTemplate template)
+  public void Template_ContentIsRealistic(string templateName)
   {
+    var template = Enum.Parse<BoardTemplate>(templateName);
     var cards = CardsOf(template);
 
     Assert.Contains(cards, card => card.DependsOn.Count > 0);
@@ -100,8 +106,9 @@ public sealed class BoardTemplateCatalogTests
 
   [Theory]
   [MemberData(nameof(Templates))]
-  public void Template_ContentRespectsBoardRules(BoardTemplate template)
+  public void Template_ContentRespectsBoardRules(string templateName)
   {
+    var template = Enum.Parse<BoardTemplate>(templateName);
     Assert.All(CardsOf(template), card =>
     {
       Assert.InRange(card.Title.Length, 1, 180);
@@ -123,8 +130,9 @@ public sealed class BoardTemplateCatalogTests
 
   [Theory]
   [MemberData(nameof(Templates))]
-  public void Template_DoneCardsHaveNoDueDate(BoardTemplate template)
+  public void Template_DoneCardsHaveNoDueDate(string templateName)
   {
+    var template = Enum.Parse<BoardTemplate>(templateName);
     var doneCards = BoardTemplateCatalog.GetLists(template)
       .Where(list => list.TaskStatus == BoardTaskStatus.Done)
       .SelectMany(list => list.Cards);

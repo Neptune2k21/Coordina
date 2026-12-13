@@ -1,5 +1,5 @@
 namespace Coordina.Api.Modules.Auth.Contracts;
 
-public sealed record LoginRequest(
+internal sealed record LoginRequest(
   string Email,
   string Password);

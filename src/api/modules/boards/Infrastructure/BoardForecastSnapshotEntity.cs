@@ -1,6 +1,6 @@
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
-public sealed class BoardForecastSnapshotEntity
+internal sealed class BoardForecastSnapshotEntity
 {
   public Guid BoardId { get; set; }
   public Guid MilestoneId { get; set; }

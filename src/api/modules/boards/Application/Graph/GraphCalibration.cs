@@ -4,7 +4,7 @@ namespace Coordina.Api.Modules.Boards.Application.Graph;
 /// What the board's history has taught, and the share of replayed cards that
 /// took no longer than their 50% and 85% durations.
 /// </summary>
-public sealed record GraphCalibration(
+internal sealed record GraphCalibration(
   GraphDurationRatio Team,
   IReadOnlyList<GraphDurationRatio> Sizes,
   IReadOnlyList<GraphDurationRatio> Labels,
@@ -18,4 +18,4 @@ public sealed record GraphCalibration(
 /// a tenth of the chance below low and above high. The key is the size's or
 /// the label's number.
 /// </summary>
-public sealed record GraphDurationRatio(int Key, double Low, double Median, double High, int CardCount);
+internal sealed record GraphDurationRatio(int Key, double Low, double Median, double High, int CardCount);

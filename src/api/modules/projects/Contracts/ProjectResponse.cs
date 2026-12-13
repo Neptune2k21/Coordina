@@ -3,7 +3,7 @@ using Coordina.Api.Shared.OpenApi;
 
 namespace Coordina.Api.Modules.Projects.Contracts;
 
-public sealed record ProjectResponse(
+internal sealed record ProjectResponse(
   Guid Id,
   string Name,
   string? Description,

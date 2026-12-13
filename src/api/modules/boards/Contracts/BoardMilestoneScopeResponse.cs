@@ -6,7 +6,7 @@ namespace Coordina.Api.Modules.Boards.Contracts;
 /// is forecast to be done by. No cut means nothing is worth taking out: the
 /// milestone is on track, or no cut it allows would help.
 /// </summary>
-public sealed record BoardMilestoneScopeResponse(
+internal sealed record BoardMilestoneScopeResponse(
   Guid MilestoneId,
   DateOnly TargetDate,
   double OnTimeBefore,
@@ -19,9 +19,9 @@ public sealed record BoardMilestoneScopeResponse(
 /// A card to take out of the milestone, and the cards that leave with it:
 /// those that depend on it, and those the milestone then no longer needs.
 /// </summary>
-public sealed record BoardMilestoneCutResponse(
+internal sealed record BoardMilestoneCutResponse(
   Guid CardId,
   string Title,
   IReadOnlyCollection<BoardMilestoneCutCardResponse> AlsoRemoved);
 
-public sealed record BoardMilestoneCutCardResponse(Guid CardId, string Title);
+internal sealed record BoardMilestoneCutCardResponse(Guid CardId, string Title);

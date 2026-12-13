@@ -6,7 +6,7 @@ using Coordina.Api.Shared.Validation;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
-public sealed class BoardListService(
+internal sealed class BoardListService(
   IBoardStore boards,
   IProjectAccessGuard projectAccess,
   TimeProvider clock) : IBoardListService
