@@ -73,6 +73,37 @@ describe("AuthProvider", () => {
     expect(JSON.stringify(localStorage)).not.toContain("token-a")
   })
 
+  it("shows a profile change and keeps the access token", async () => {
+    serve({ "/auth/refresh": [{ status: 200, body: session("token-a") }] })
+
+    function Profile() {
+      const { session, setUser } = useAuth()
+
+      return session ? (
+        <button
+          type="button"
+          onClick={() => setUser({ ...session.user, name: "Ada L." })}
+        >
+          {session.user.name} with {session.accessToken}
+        </button>
+      ) : null
+    }
+
+    render(
+      <AuthProvider>
+        <Profile />
+      </AuthProvider>
+    )
+    const button = await screen.findByRole("button", {
+      name: "Ada with token-a",
+    })
+    act(() => button.click())
+
+    expect(
+      screen.getByRole("button", { name: "Ada L. with token-a" })
+    ).toBeInTheDocument()
+  })
+
   it("starts signed out, without a notice, when there is no refresh cookie", async () => {
     serve({ "/auth/refresh": [{ status: 401 }] })
 

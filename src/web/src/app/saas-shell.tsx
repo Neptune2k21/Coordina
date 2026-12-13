@@ -145,7 +145,10 @@ export function SaasShell({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" side="right" className="w-64">
-              <DropdownMenuLabel>Profile</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => onNavigate("/app/profile")}>
+                <UserCircle className="size-4" />
+                Profile
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={signOut}>
                 <SignOut className="size-4" />
@@ -191,6 +194,10 @@ export function SaasShell({
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => onNavigate("/app/profile")}>
+                  <UserCircle className="size-4" />
+                  Profile
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={signOut}>
                   <SignOut className="size-4" />
                   Sign out
