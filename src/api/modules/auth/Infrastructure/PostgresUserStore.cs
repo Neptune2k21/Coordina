@@ -77,6 +77,14 @@ internal sealed class PostgresUserStore(CoordinaDbContext dbContext) : IUserStor
       .Where(user => user.Id == userId)
       .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.Name, name), cancellationToken) == 1;
 
+  public Task UpdatePasswordHashAsync(
+    Guid userId,
+    string passwordHash,
+    CancellationToken cancellationToken) =>
+    AuthUsers
+      .Where(user => user.Id == userId)
+      .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.PasswordHash, passwordHash), cancellationToken);
+
   private static UserAccount ToDomain(AuthUserEntity user)
   {
     return new UserAccount(

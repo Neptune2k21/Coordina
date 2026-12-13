@@ -64,4 +64,13 @@ internal sealed class PostgresRefreshTokenStore(CoordinaDbContext dbContext) : I
     Tokens
       .Where(token => token.FamilyId == familyId && token.RevokedAt == null)
       .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.RevokedAt, revokedAt), cancellationToken);
+
+  public Task RevokeUserFamiliesAsync(
+    Guid userId,
+    Guid? keptFamilyId,
+    DateTimeOffset revokedAt,
+    CancellationToken cancellationToken) =>
+    Tokens
+      .Where(token => token.UserId == userId && token.FamilyId != keptFamilyId && token.RevokedAt == null)
+      .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.RevokedAt, revokedAt), cancellationToken);
 }

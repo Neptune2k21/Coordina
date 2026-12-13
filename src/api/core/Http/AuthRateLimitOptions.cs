@@ -1,7 +1,7 @@
 namespace Coordina.Api.Core.Http;
 
 /// <summary>
-/// How many sign-in and sign-up attempts one client IP may make per window,
+/// How many sign-in, sign-up and password-change attempts one client IP may make per window,
 /// bound from <c>RateLimiting:Auth</c> (<c>RateLimiting__Auth__PermitLimit</c>,
 /// <c>RateLimiting__Auth__WindowSeconds</c> as environment variables).
 /// </summary>

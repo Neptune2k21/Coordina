@@ -293,6 +293,56 @@ export interface paths {
     }
     trace?: never
   }
+  "/auth/me/password": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Change password
+     * @description Replaces the password after checking the current one: a wrong one is a 400 on currentPassword, so the caller stays signed in. Signs out every other session; the one of the refresh cookie, if sent, stays. Their access tokens still work until they expire. Limited per client IP, with login and register.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ChangePasswordRequest"]
+        }
+      }
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+        /** @description Too Many Requests */
+        429: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"]
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/workspaces": {
     parameters: {
       query?: never
@@ -2950,6 +3000,10 @@ export interface components {
     ChangeMemberRoleRequest: {
       /** @enum {string} */
       role: "OWNER" | "MEMBER"
+    }
+    ChangePasswordRequest: {
+      currentPassword: string
+      newPassword: string
     }
     CreateBoardCardCommentRequest: {
       body: null | string

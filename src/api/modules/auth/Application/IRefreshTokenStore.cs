@@ -19,4 +19,11 @@ internal interface IRefreshTokenStore
     CancellationToken cancellationToken);
 
   Task RevokeFamilyAsync(Guid familyId, DateTimeOffset revokedAt, CancellationToken cancellationToken);
+
+  /// <summary>Revokes every sign-in of the user except <paramref name="keptFamilyId"/>, if given.</summary>
+  Task RevokeUserFamiliesAsync(
+    Guid userId,
+    Guid? keptFamilyId,
+    DateTimeOffset revokedAt,
+    CancellationToken cancellationToken);
 }

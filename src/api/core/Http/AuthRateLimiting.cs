@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Coordina.Api.Core.Http;
 
 /// <summary>
-/// Limits the anonymous endpoints that check a password or create an account,
+/// Limits the endpoints that check a password or create an account,
 /// per client IP, against password guessing and sign-up spam. Endpoints opt in
 /// with <c>RequireRateLimiting(AuthRateLimiting.Policy)</c>.
 /// </summary>

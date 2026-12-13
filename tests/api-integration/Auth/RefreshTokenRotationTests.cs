@@ -173,6 +173,13 @@ public sealed class RefreshTokenRotationTests(ApiTestApplicationFactory factory)
 
     public Task RevokeFamilyAsync(Guid familyId, DateTimeOffset revokedAt, CancellationToken cancellationToken) =>
       tokens.RevokeFamilyAsync(familyId, revokedAt, cancellationToken);
+
+    public Task RevokeUserFamiliesAsync(
+      Guid userId,
+      Guid? keptFamilyId,
+      DateTimeOffset revokedAt,
+      CancellationToken cancellationToken) =>
+      tokens.RevokeUserFamiliesAsync(userId, keptFamilyId, revokedAt, cancellationToken);
   }
 
   private sealed class MovableClock(DateTimeOffset start) : TimeProvider

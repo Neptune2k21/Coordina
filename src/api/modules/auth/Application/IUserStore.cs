@@ -21,4 +21,9 @@ internal interface IUserStore
     Guid userId,
     string name,
     CancellationToken cancellationToken);
+
+  Task UpdatePasswordHashAsync(
+    Guid userId,
+    string passwordHash,
+    CancellationToken cancellationToken);
 }

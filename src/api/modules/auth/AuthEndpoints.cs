@@ -47,6 +47,12 @@ internal static class AuthEndpoints
       .Produces<CurrentUserResponse>(StatusCodes.Status200OK)
       .WithSummary("Update current user")
       .WithDescription("Changes the display name. Other members see it at once; the email cannot change.");
+    group.MapPost("/me/password", ChangePassword)
+      .Produces(StatusCodes.Status204NoContent)
+      .ProducesProblem(StatusCodes.Status429TooManyRequests)
+      .RequireRateLimiting(AuthRateLimiting.Policy)
+      .WithSummary("Change password")
+      .WithDescription("Replaces the password after checking the current one: a wrong one is a 400 on currentPassword, so the caller stays signed in. Signs out every other session; the one of the refresh cookie, if sent, stays. Their access tokens still work until they expire. Limited per client IP, with login and register.");
 
     return app;
   }
@@ -139,6 +145,18 @@ internal static class AuthEndpoints
     IAuthService authService,
     CancellationToken cancellationToken) =>
     (await authService.GetProfileAsync(user.Id, cancellationToken)).ToOkResult();
+
+  private static async Task<IResult> ChangePassword(
+    ChangePasswordRequest request,
+    CurrentUser user,
+    HttpRequest httpRequest,
+    IAuthService authService,
+    CancellationToken cancellationToken) =>
+    (await authService.ChangePasswordAsync(
+      user.Id,
+      request,
+      RefreshTokenCookie.Read(httpRequest),
+      cancellationToken)).ToNoContentResult();
 
   private static async Task<IResult> UpdateCurrentUser(
     UpdateProfileRequest request,
