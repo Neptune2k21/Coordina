@@ -87,8 +87,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [persistActiveWorkspaceId]
   )
 
+  // Only a new token reloads the list: a profile change also replaces the
+  // session, and reloading would remount the page the user is on.
+  const accessToken = session?.accessToken
+
   const refresh = useCallback(async () => {
-    if (!session) {
+    if (!accessToken) {
       setWorkspaces([])
       setActiveWorkspaceIdState(null)
       return
@@ -98,7 +102,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setError(null)
 
     try {
-      const nextWorkspaces = await listWorkspaces(session.accessToken)
+      const nextWorkspaces = await listWorkspaces(accessToken)
       setWorkspaces(nextWorkspaces)
       reconcileActiveWorkspace(nextWorkspaces)
     } catch (requestError) {
@@ -110,7 +114,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [reconcileActiveWorkspace, session])
+  }, [accessToken, reconcileActiveWorkspace])
 
   useEffect(() => {
     queueMicrotask(() => void refresh())
