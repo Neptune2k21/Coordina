@@ -10,6 +10,7 @@ import type {
   BoardCardInput,
   BoardCreationInput,
   BoardGraph,
+  BoardLearning,
   BoardMilestone,
   BoardTaskStatus,
   BoardTemplateDefinition,
@@ -204,6 +205,22 @@ export async function getBoardMilestones(
     {
       accessToken,
       errorMessage: "Milestones request failed.",
+    }
+  )
+}
+
+/** How long the team's cards take against what their size says. */
+export async function getBoardLearning(
+  accessToken: string,
+  workspaceId: string,
+  projectId: string,
+  boardId: string
+) {
+  return apiRequest<BoardLearning>(
+    `/workspaces/${workspaceId}/projects/${projectId}/boards/${boardId}/learning`,
+    {
+      accessToken,
+      errorMessage: "Calibration request failed.",
     }
   )
 }

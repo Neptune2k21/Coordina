@@ -11,6 +11,7 @@ import type {
   Board,
   BoardCardDependencyAnalysis,
   BoardGraph,
+  BoardLearning,
   BoardMilestone,
 } from "@/types/task"
 import type { WorkspaceMember } from "@/types/workspace"
@@ -38,6 +39,7 @@ export function useBoardResource({
   const [members, setMembers] = useState<WorkspaceMember[]>([])
   const [boardGraph, setBoardGraph] = useState<BoardGraph | null>(null)
   const [milestones, setMilestones] = useState<BoardMilestone[]>([])
+  const [learning, setLearning] = useState<BoardLearning | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const latestRequest = useRef(0)
   const onErrorRef = useRef(onError)
@@ -166,10 +168,38 @@ export function useBoardResource({
     }
   }, [accessToken, board, projectId, workspaceId])
 
+  // What the forecasts learned is shown with them, and changes as rarely.
+  useEffect(() => {
+    if (!accessToken || !board) {
+      queueMicrotask(() => setLearning(null))
+      return
+    }
+
+    let ignore = false
+
+    boardApi
+      .getBoardLearning(accessToken, workspaceId, projectId, board.id)
+      .then((loaded) => {
+        if (!ignore) {
+          setLearning(loaded)
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setLearning(null)
+        }
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [accessToken, board, projectId, workspaceId])
+
   return {
     board,
     boardGraph,
     isLoading,
+    learning,
     members,
     milestones,
     reload,

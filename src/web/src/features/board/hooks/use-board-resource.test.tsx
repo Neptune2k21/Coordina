@@ -7,7 +7,7 @@ import { useBoardResource } from "@/features/board/hooks/use-board-resource"
 import { makeBoard } from "@/features/board/model/board-test-fixtures"
 import { defaultPlanningPreferences } from "@/features/board/model/planning-preferences"
 import * as workspaces from "@/features/workspaces"
-import type { Board } from "@/types/task"
+import type { Board, BoardLearning } from "@/types/task"
 
 vi.mock("@/features/board/api/board-api")
 vi.mock("@/features/workspaces")
@@ -19,6 +19,15 @@ function deferred<T>() {
   })
 
   return { promise, resolve }
+}
+
+const learning: BoardLearning = {
+  team: { name: null, low: 0.7, median: 1.3, high: 2.2, cardCount: 48 },
+  sizes: [],
+  labels: [],
+  newCardsPerCompletedCard: 0,
+  cards: null,
+  milestones: null,
 }
 
 describe("useBoardResource", () => {
@@ -39,6 +48,7 @@ describe("useBoardResource", () => {
     )
     vi.mocked(workspaces.listWorkspaceMembers).mockResolvedValue([])
     vi.mocked(boardApi.getBoardMilestones).mockResolvedValue([])
+    vi.mocked(boardApi.getBoardLearning).mockResolvedValue(learning)
     const onError = vi.fn()
 
     const { result, rerender } = renderHook(
@@ -75,6 +85,7 @@ describe("useBoardResource", () => {
     )
     vi.mocked(workspaces.listWorkspaceMembers).mockResolvedValue([])
     vi.mocked(boardApi.getBoardMilestones).mockResolvedValue([])
+    vi.mocked(boardApi.getBoardLearning).mockResolvedValue(learning)
 
     const { rerender } = renderHook(
       ({ maxSize }) =>
@@ -95,6 +106,7 @@ describe("useBoardResource", () => {
     expect(boardApi.getDefaultBoard).toHaveBeenCalledTimes(1)
     // Forecasts do not depend on anyone's preferences.
     expect(boardApi.getBoardMilestones).toHaveBeenCalledTimes(1)
+    expect(boardApi.getBoardLearning).toHaveBeenCalledTimes(1)
     expect(vi.mocked(boardApi.getBoardGraph).mock.calls[1][4]).toEqual({
       ...defaultPlanningPreferences,
       maxSize: "S",
