@@ -236,7 +236,7 @@ export interface paths {
     }
     /**
      * Get current user
-     * @description Returns the user attached to the bearer token.
+     * @description Returns the account the bearer token belongs to.
      */
     get: {
       parameters: {
@@ -263,7 +263,34 @@ export interface paths {
     delete?: never
     options?: never
     head?: never
-    patch?: never
+    /**
+     * Update current user
+     * @description Changes the display name. Other members see it at once; the email cannot change.
+     */
+    patch: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["UpdateProfileRequest"]
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["CurrentUserResponse"]
+          }
+        }
+      }
+    }
     trace?: never
   }
   "/workspaces": {
@@ -3088,6 +3115,9 @@ export interface components {
       taskStatus?: "TODO" | "IN_PROGRESS" | "DONE" | null
       /** Format: int32 */
       position?: null | number
+    }
+    UpdateProfileRequest: {
+      name: string
     }
     UpdateProjectRequest: {
       name?: null | string

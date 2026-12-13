@@ -42,7 +42,11 @@ internal static class AuthEndpoints
     group.MapGet("/me", GetCurrentUser)
       .Produces<CurrentUserResponse>(StatusCodes.Status200OK)
       .WithSummary("Get current user")
-      .WithDescription("Returns the account of the bearer token's user.");
+      .WithDescription("Returns the account the bearer token belongs to.");
+    group.MapPatch("/me", UpdateCurrentUser)
+      .Produces<CurrentUserResponse>(StatusCodes.Status200OK)
+      .WithSummary("Update current user")
+      .WithDescription("Changes the display name. Other members see it at once; the email cannot change.");
 
     return app;
   }
@@ -135,4 +139,11 @@ internal static class AuthEndpoints
     IAuthService authService,
     CancellationToken cancellationToken) =>
     (await authService.GetProfileAsync(user.Id, cancellationToken)).ToOkResult();
+
+  private static async Task<IResult> UpdateCurrentUser(
+    UpdateProfileRequest request,
+    CurrentUser user,
+    IAuthService authService,
+    CancellationToken cancellationToken) =>
+    (await authService.UpdateProfileAsync(user.Id, request, cancellationToken)).ToOkResult();
 }

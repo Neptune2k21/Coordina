@@ -50,6 +50,7 @@ until it arrives.
 | `POST /auth/refresh` | Exchange the refresh cookie for a new session |
 | `POST /auth/logout` | Revoke the sign-in and clear the cookie |
 | `GET /auth/me` | Read the current authenticated user |
+| `PATCH /auth/me` | Change the display name |
 
 All workspace, project, task, and board routes require
 `Authorization: Bearer <accessToken>`.

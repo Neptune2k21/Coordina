@@ -14,6 +14,8 @@ internal sealed class AuthService(
   IRefreshTokenStore refreshTokens,
   TimeProvider clock) : IAuthService
 {
+  private const string NameLabel = "Name";
+  private const int NameMinLength = 2;
   private const string DuplicateEmailMessage =
     "An account already exists with this email.";
   private const string LostRefreshRaceMessage =
@@ -30,7 +32,7 @@ internal sealed class AuthService(
     CancellationToken cancellationToken)
   {
     var errors = ValidateLogin(request.Email, request.Password)
-      .Required(nameof(request.Name), request.Name, "Name", minLength: 2);
+      .Required(nameof(request.Name), request.Name, NameLabel, minLength: NameMinLength);
 
     if (errors.HasErrors)
     {
@@ -139,6 +141,30 @@ internal sealed class AuthService(
     return user is null ? Error.Unauthorized() : Result.Success(ToResponse(user));
   }
 
+  public async Task<Result<CurrentUserResponse>> UpdateProfileAsync(
+    Guid userId,
+    UpdateProfileRequest request,
+    CancellationToken cancellationToken)
+  {
+    ArgumentNullException.ThrowIfNull(request);
+
+    var errors = ValidateName(request.Name);
+
+    if (errors.HasErrors)
+    {
+      return errors.ToError();
+    }
+
+    var name = request.Name.Trim();
+
+    if (!await users.UpdateNameAsync(userId, name, cancellationToken))
+    {
+      return Error.Unauthorized();
+    }
+
+    return await GetProfileAsync(userId, cancellationToken);
+  }
+
   public async Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken)
   {
     if (string.IsNullOrEmpty(refreshToken))
@@ -186,6 +212,10 @@ internal sealed class AuthService(
 
   private static CurrentUserResponse ToResponse(UserAccount user) =>
     new(user.Id.ToString(), user.Email, user.Name);
+
+  private static ValidationErrors ValidateName(string? name) =>
+    new ValidationErrors()
+      .Required(nameof(UpdateProfileRequest.Name), name, NameLabel, minLength: NameMinLength);
 
   private static ValidationErrors ValidateLogin(string? email, string? password) =>
     new ValidationErrors()

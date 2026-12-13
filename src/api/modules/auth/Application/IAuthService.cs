@@ -23,6 +23,11 @@ internal interface IAuthService
 
   Task<Result<CurrentUserResponse>> GetProfileAsync(Guid userId, CancellationToken cancellationToken);
 
+  Task<Result<CurrentUserResponse>> UpdateProfileAsync(
+    Guid userId,
+    UpdateProfileRequest request,
+    CancellationToken cancellationToken);
+
   /// <summary>Revokes the sign-in the refresh token belongs to, if any.</summary>
   Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken);
 }
