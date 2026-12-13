@@ -7,6 +7,7 @@ import {
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { BoardCalibrationSummary } from "@/features/board/components/board-calibration-summary"
 import { MilestoneScopeDialog } from "@/features/board/components/milestone-scope-dialog"
 import { MilestoneStaffingDialog } from "@/features/board/components/milestone-staffing-dialog"
 import type { MilestoneScopeActions } from "@/features/board/hooks/use-milestone-scope"
@@ -22,13 +23,15 @@ import {
   milestoneStatusLabels,
   orderMilestones,
 } from "@/features/board/model/milestones"
-import type { BoardMilestone } from "@/types/task"
+import type { BoardLearning, BoardMilestone } from "@/types/task"
 import type { WorkspaceMember } from "@/types/workspace"
 
 const collapsedCount = 3
 
 type BoardMilestoneBannerProps = {
   milestones: BoardMilestone[]
+  // What the forecasts learned; shown under them once it has loaded.
+  learning?: BoardLearning | null
   onSelectCard: (cardId: string) => void
   // Without them the banner only shows the forecasts.
   scopeActions?: MilestoneScopeActions | null
@@ -39,6 +42,7 @@ type BoardMilestoneBannerProps = {
 
 export function BoardMilestoneBanner({
   milestones,
+  learning = null,
   onSelectCard,
   scopeActions = null,
   staffingActions = null,
@@ -80,6 +84,7 @@ export function BoardMilestoneBanner({
             : `Show all ${ordered.length} milestones`}
         </Button>
       ) : null}
+      {learning ? <BoardCalibrationSummary learning={learning} /> : null}
       {scoping && scopeActions ? (
         <MilestoneScopeDialog
           milestone={scoping}
