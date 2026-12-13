@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { BoardMilestoneBanner } from "@/features/board/components/board-milestone-banner"
-import type { BoardMilestone } from "@/types/task"
+import type { BoardLearning, BoardMilestone } from "@/types/task"
 
 const late: BoardMilestone = {
   cardId: "launch",
@@ -44,6 +44,15 @@ const shipped: BoardMilestone = {
   slipDays: null,
   unsizedCardCount: 0,
   drivers: [],
+}
+
+const learning: BoardLearning = {
+  team: { name: null, low: 0.7, median: 1.3, high: 2.2, cardCount: 48 },
+  sizes: [{ name: "M", low: 0.9, median: 1.6, high: 2.4, cardCount: 20 }],
+  labels: [{ name: "backend", low: 1, median: 1.6, high: 2.5, cardCount: 32 }],
+  newCardsPerCompletedCard: 0.2,
+  cards: null,
+  milestones: null,
 }
 
 describe("milestone banner", () => {
@@ -145,5 +154,55 @@ describe("milestone banner", () => {
       allowReassignment: false,
     })
     expect(screen.getByText("Optimize the plan for Launch v1")).toBeTruthy()
+  })
+
+  it("sums up what the forecasts learned, by size and label on demand", () => {
+    render(
+      <BoardMilestoneBanner
+        milestones={[late]}
+        learning={learning}
+        onSelectCard={vi.fn()}
+      />
+    )
+
+    expect(
+      screen.getByText("Learned from 48 cards: cards take 1.3× their size.")
+    ).toBeTruthy()
+    expect(screen.queryByText("backend")).toBeNull()
+
+    fireEvent.click(screen.getByRole("button", { name: "By size and label" }))
+
+    const rows = screen.getByRole("list", {
+      name: "Calibration by size and label",
+    })
+    expect(rows.textContent).toContain("Size M 1.6× (20 cards)")
+    expect(rows.textContent).toContain("backend 1.6× (32 cards)")
+    expect(
+      screen.getByTitle("8 cards in 10 take 1.0× to 2.5× their size")
+    ).toBeTruthy()
+  })
+
+  it("says the default ranges are used when nothing was learned", () => {
+    render(
+      <BoardMilestoneBanner
+        milestones={[late]}
+        learning={{
+          ...learning,
+          team: { ...learning.team, cardCount: 0 },
+          sizes: [],
+          labels: [],
+        }}
+        onSelectCard={vi.fn()}
+      />
+    )
+
+    expect(
+      screen.getByText(
+        "Forecasts use the default size ranges: no card to learn from yet."
+      )
+    ).toBeTruthy()
+    expect(
+      screen.queryByRole("button", { name: "By size and label" })
+    ).toBeNull()
   })
 })

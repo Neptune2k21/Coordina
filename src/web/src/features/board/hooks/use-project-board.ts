@@ -271,6 +271,7 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     isReadOnly,
     members: resource.members,
     metrics,
+    learning: resource.learning,
     milestones: resource.milestones,
     milestoneScope,
     milestoneStaffing,

@@ -72,6 +72,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
     isPlanningPanelOpen,
     isPlanningPanelVisible,
     isReadOnly,
+    learning,
     members,
     metrics,
     milestones,
@@ -216,6 +217,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         />
         <BoardMilestoneBanner
           milestones={milestones}
+          learning={learning}
           onSelectCard={setSelectedCardId}
           scopeActions={milestoneScope}
           staffingActions={milestoneStaffing}
