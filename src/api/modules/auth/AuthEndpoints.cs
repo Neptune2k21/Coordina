@@ -1,6 +1,6 @@
-using System.Security.Claims;
 using Coordina.Api.Core.Http;
 using Coordina.Api.Core.Results;
+using Coordina.Api.Core.Security;
 using Coordina.Api.Modules.Auth.Application;
 using Coordina.Api.Modules.Auth.Contracts;
 using Coordina.Api.Modules.Auth.Infrastructure;
@@ -42,7 +42,7 @@ internal static class AuthEndpoints
     group.MapGet("/me", GetCurrentUser)
       .Produces<CurrentUserResponse>(StatusCodes.Status200OK)
       .WithSummary("Get current user")
-      .WithDescription("Returns the user attached to the bearer token.");
+      .WithDescription("Returns the account of the bearer token's user.");
 
     return app;
   }
@@ -130,19 +130,9 @@ internal static class AuthEndpoints
       $"Send the {RefreshTokenCookie.CsrfHeader} header with requests that use the refresh cookie.",
       statusCode: StatusCodes.Status403Forbidden);
 
-  private static IResult GetCurrentUser(ClaimsPrincipal user)
-  {
-    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-    var email = user.FindFirstValue(ClaimTypes.Email);
-    var name = user.FindFirstValue(ClaimTypes.Name);
-
-    if (string.IsNullOrWhiteSpace(userId)
-      || string.IsNullOrWhiteSpace(email)
-      || string.IsNullOrWhiteSpace(name))
-    {
-      return Results.Unauthorized();
-    }
-
-    return Results.Ok(new CurrentUserResponse(userId, email, name));
-  }
+  private static async Task<IResult> GetCurrentUser(
+    CurrentUser user,
+    IAuthService authService,
+    CancellationToken cancellationToken) =>
+    (await authService.GetProfileAsync(user.Id, cancellationToken)).ToOkResult();
 }

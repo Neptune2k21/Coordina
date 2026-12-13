@@ -130,6 +130,15 @@ internal sealed class AuthService(
       : Result.Success(await StartSessionAsync(user, stored.FamilyId, CancellationToken.None, replacementId));
   }
 
+  public async Task<Result<CurrentUserResponse>> GetProfileAsync(
+    Guid userId,
+    CancellationToken cancellationToken)
+  {
+    var user = await users.FindByIdAsync(userId, cancellationToken);
+
+    return user is null ? Error.Unauthorized() : Result.Success(ToResponse(user));
+  }
+
   public async Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken)
   {
     if (string.IsNullOrEmpty(refreshToken))
@@ -170,10 +179,13 @@ internal sealed class AuthService(
       new AuthResponse(
         access.AccessToken,
         access.ExpiresAt,
-        new CurrentUserResponse(user.Id.ToString(), user.Email, user.Name)),
+        ToResponse(user)),
       refresh.Token,
       refresh.ExpiresAt);
   }
+
+  private static CurrentUserResponse ToResponse(UserAccount user) =>
+    new(user.Id.ToString(), user.Email, user.Name);
 
   private static ValidationErrors ValidateLogin(string? email, string? password) =>
     new ValidationErrors()
