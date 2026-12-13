@@ -2,7 +2,7 @@ using Coordina.Analyzers.Tests.Support;
 
 namespace Coordina.Analyzers.Tests;
 
-/// <summary>The rules every module follows: CQ6002 to CQ6005.</summary>
+/// <summary>The rules every module follows: CQ6002 to CQ6006.</summary>
 public sealed class ModuleConventionAnalyzerTests
 {
   [Fact]
@@ -88,6 +88,57 @@ public sealed class ModuleConventionAnalyzerTests
 
     Assert.Equal(
       ["CQ6004 src/api/modules/boards/Application/BoardStore.cs:5", "CQ6004 src/api/modules/boards/Application/BoardStore.cs:7"],
+      diagnostics);
+  }
+
+  [Fact]
+  public async Task OtherModulesInfrastructure_IsReportedExceptEntitiesFromInfrastructure()
+  {
+    var diagnostics = await AnalyzerHarness.RunAsync<ModuleInfrastructureAnalyzer>(
+      ("src/api/modules/auth/Infrastructure/Users.cs",
+        """
+        namespace Coordina.Api.Modules.Auth.Infrastructure;
+
+        public sealed class AuthUserEntity;
+
+        public sealed class AuthOptions;
+
+        public sealed class UserStore(AuthOptions options)
+        {
+          public AuthOptions Options { get; } = options;
+        }
+        """),
+      ("src/api/modules/boards/Infrastructure/BoardStore.cs",
+        """
+        using Coordina.Api.Modules.Auth.Infrastructure;
+
+        namespace Coordina.Api.Modules.Boards.Infrastructure;
+
+        public sealed class BoardStore(AuthOptions options)
+        {
+          public AuthUserEntity? Creator { get; set; }
+
+          public AuthOptions Options { get; } = options;
+        }
+        """),
+      ("src/api/modules/boards/Application/BoardReader.cs",
+        """
+        using Coordina.Api.Modules.Auth.Infrastructure;
+
+        namespace Coordina.Api.Modules.Boards.Application;
+
+        public sealed class BoardReader
+        {
+          public AuthUserEntity? Creator { get; set; }
+        }
+        """));
+
+    Assert.Equal(
+      [
+        "CQ6006 src/api/modules/boards/Application/BoardReader.cs:7",
+        "CQ6006 src/api/modules/boards/Infrastructure/BoardStore.cs:5",
+        "CQ6006 src/api/modules/boards/Infrastructure/BoardStore.cs:9"
+      ],
       diagnostics);
   }
 

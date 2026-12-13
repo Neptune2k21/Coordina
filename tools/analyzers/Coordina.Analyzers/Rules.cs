@@ -41,6 +41,12 @@ internal static class Rules
     "Return Result, Result<T> and Error from core instead of declaring '{0}'",
     "One result type lets every endpoint map success and errors to HTTP the same way.");
 
+  public static readonly DiagnosticDescriptor ModuleInfrastructure = Create(
+    "CQ6006",
+    "A module's Infrastructure is private, except its entities",
+    "'{0}' is in the {1} module's Infrastructure; go through that module's Application or Contracts instead",
+    "All entities map to the one CoordinaDbContext, so a module's Infrastructure may navigate to or join another module's entities. Stores, options and other Infrastructure services stay private to their module, and code outside Infrastructure never depends on another module's persistence.");
+
   private static DiagnosticDescriptor Create(string id, string title, string message, string description) =>
     new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true, description, HelpLink);
 }
