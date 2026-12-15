@@ -67,6 +67,11 @@ internal interface IWorkspaceStore
     DateTimeOffset consumedAt,
     CancellationToken cancellationToken);
 
+  Task RenameAsync(
+    Guid workspaceId,
+    string name,
+    CancellationToken cancellationToken);
+
   Task<bool> UpdateMemberRoleAsync(
     Guid workspaceId,
     Guid userId,

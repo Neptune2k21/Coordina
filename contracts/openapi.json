@@ -313,6 +313,46 @@
           }
         }
       },
+      "patch": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Rename workspace",
+        "description": "Changes the workspace name, with the same rules as at creation. Only OWNER members can rename.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Workspaces"
@@ -5753,6 +5793,17 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "UpdateWorkspaceRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
           }
         }
       },

@@ -27,6 +27,11 @@ internal static class WorkspacesEndpoints
       .WithSummary("Get workspace")
       .WithDescription("Returns a workspace only when the user belongs to it.");
 
+    group.MapPatch("/{workspaceId:guid}", Rename)
+      .Produces<WorkspaceResponse>(StatusCodes.Status200OK)
+      .WithSummary("Rename workspace")
+      .WithDescription("Changes the workspace name, with the same rules as at creation. Only OWNER members can rename.");
+
     group.MapPost("/join", Join)
       .Produces<WorkspaceResponse>(StatusCodes.Status200OK)
       .WithSummary("Join workspace")
@@ -97,6 +102,22 @@ internal static class WorkspacesEndpoints
   {
     var result = await workspaceService.GetAsync(
       workspaceId,
+      user.Id,
+      cancellationToken);
+
+    return result.ToOkResult();
+  }
+
+  private static async Task<IResult> Rename(
+    Guid workspaceId,
+    UpdateWorkspaceRequest request,
+    CurrentUser user,
+    IWorkspaceService workspaceService,
+    CancellationToken cancellationToken)
+  {
+    var result = await workspaceService.RenameAsync(
+      workspaceId,
+      request,
       user.Id,
       cancellationToken);
 

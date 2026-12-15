@@ -57,6 +57,21 @@ public sealed class WorkspaceEndpointsTests(ApiTestApplicationFactory factory)
   }
 
   [Fact]
+  public async Task DeleteWorkspace_ByOutsider_ReturnsNotFound()
+  {
+    var owner = await Api.RegisterAsync();
+    var outsider = await Api.RegisterAsync();
+    var workspace = await Api.CreateWorkspaceAsync(owner.AccessToken, "Launch Team");
+
+    var response = await Api.SendAsync(
+      HttpMethod.Delete,
+      $"/workspaces/{workspace.Id}",
+      outsider.AccessToken);
+
+    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+  }
+
+  [Fact]
   public async Task DeleteWorkspace_ByOwner_RemovesWorkspace()
   {
     var owner = await Api.RegisterAsync();
