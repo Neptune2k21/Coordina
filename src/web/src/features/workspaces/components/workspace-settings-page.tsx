@@ -8,13 +8,21 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { WorkspaceDeleteSection } from "@/features/workspaces/components/workspace-delete-section"
 import { WorkspaceInvitePanel } from "@/features/workspaces/components/workspace-invite-panel"
 import { WorkspaceJoinForm } from "@/features/workspaces/components/workspace-join-form"
 import { WorkspaceList } from "@/features/workspaces/components/workspace-list"
 import { WorkspaceMembersPanel } from "@/features/workspaces/components/workspace-members-panel"
+import { WorkspaceRenameSection } from "@/features/workspaces/components/workspace-rename-section"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
 
-export function WorkspaceSettingsPage() {
+type WorkspaceSettingsPageProps = {
+  onWorkspaceDeleted: () => void
+}
+
+export function WorkspaceSettingsPage({
+  onWorkspaceDeleted,
+}: WorkspaceSettingsPageProps) {
   const { activeWorkspace } = useWorkspaces()
 
   return (
@@ -32,6 +40,13 @@ export function WorkspaceSettingsPage() {
         </p>
       </section>
 
+      {activeWorkspace?.role === "OWNER" ? (
+        <WorkspaceRenameSection
+          key={activeWorkspace.id}
+          workspace={activeWorkspace}
+        />
+      ) : null}
+
       <div className="grid gap-3 xl:grid-cols-[0.9fr_1.1fr]">
         <WorkspaceInvitePanel />
         <WorkspaceMembersPanel />
@@ -44,7 +59,7 @@ export function WorkspaceSettingsPage() {
             <CardTitle>Workspaces</CardTitle>
           </div>
           <CardDescription>
-            Switch, open, or delete owned workspaces.
+            Switch to another workspace you belong to.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -64,6 +79,14 @@ export function WorkspaceSettingsPage() {
           <WorkspaceJoinForm compact />
         </CardContent>
       </Card>
+
+      {activeWorkspace?.role === "OWNER" ? (
+        <WorkspaceDeleteSection
+          key={activeWorkspace.id}
+          workspace={activeWorkspace}
+          onDeleted={onWorkspaceDeleted}
+        />
+      ) : null}
     </div>
   )
 }

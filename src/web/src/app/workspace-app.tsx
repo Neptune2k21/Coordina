@@ -107,7 +107,7 @@ function WorkspaceAppContent() {
           onOpenProject={(projectId) => navigate(`/app/projects/${projectId}`)}
         />
       ) : isSettingsPage ? (
-        <WorkspaceSettingsPage />
+        <WorkspaceSettingsPage onWorkspaceDeleted={() => navigate("/app")} />
       ) : isProfilePage ? (
         <ProfilePage />
       ) : (
