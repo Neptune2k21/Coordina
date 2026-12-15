@@ -19,6 +19,12 @@ internal interface IWorkspaceService
     Guid userId,
     CancellationToken cancellationToken);
 
+  Task<Result<WorkspaceResponse>> RenameAsync(
+    Guid workspaceId,
+    UpdateWorkspaceRequest request,
+    Guid userId,
+    CancellationToken cancellationToken);
+
   Task<Result<WorkspaceResponse>> JoinAsync(
     JoinWorkspaceRequest request,
     Guid userId,

@@ -18,6 +18,7 @@ import {
   listWorkspaceMembers,
   listWorkspaces,
   removeWorkspaceMember,
+  renameWorkspace,
 } from "@/features/workspaces/workspace-api"
 import type {
   Workspace,
@@ -46,6 +47,7 @@ type WorkspaceContextValue = {
   leave: (workspaceId: string) => Promise<void>
   listMembers: (workspaceId: string) => Promise<WorkspaceMember[]>
   remove: (workspaceId: string) => Promise<void>
+  rename: (workspaceId: string, name: string) => Promise<Workspace>
   removeMember: (workspaceId: string, memberUserId: string) => Promise<void>
   refresh: () => Promise<void>
   setActiveWorkspaceId: (workspaceId: string) => void
@@ -147,6 +149,33 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [persistActiveWorkspaceId, session]
+  )
+
+  const rename = useCallback(
+    async (workspaceId: string, name: string) => {
+      if (!session) {
+        throw new Error("Sign in before renaming a workspace.")
+      }
+
+      setIsMutating(true)
+
+      try {
+        const workspace = await renameWorkspace(
+          session.accessToken,
+          workspaceId,
+          name
+        )
+        setWorkspaces((current) =>
+          current
+            .map((item) => (item.id === workspace.id ? workspace : item))
+            .sort((a, b) => a.name.localeCompare(b.name))
+        )
+        return workspace
+      } finally {
+        setIsMutating(false)
+      }
+    },
+    [session]
   )
 
   const join = useCallback(
@@ -323,6 +352,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       refresh,
       remove,
       removeMember,
+      rename,
       setActiveWorkspaceId,
       workspaces,
     }),
@@ -341,6 +371,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       refresh,
       remove,
       removeMember,
+      rename,
       setActiveWorkspaceId,
       workspaces,
     ]

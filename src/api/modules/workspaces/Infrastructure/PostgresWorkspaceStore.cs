@@ -310,6 +310,14 @@ internal sealed class PostgresWorkspaceStore(CoordinaDbContext dbContext)
     return new ConsumeInviteOutcome(ConsumeInviteStatus.Consumed, workspace);
   }
 
+  public async Task RenameAsync(
+    Guid workspaceId,
+    string name,
+    CancellationToken cancellationToken) =>
+    await Workspaces
+      .Where(workspace => workspace.Id == workspaceId)
+      .ExecuteUpdateAsync(setters => setters.SetProperty(workspace => workspace.Name, name), cancellationToken);
+
   public async Task<bool> UpdateMemberRoleAsync(
     Guid workspaceId,
     Guid userId,

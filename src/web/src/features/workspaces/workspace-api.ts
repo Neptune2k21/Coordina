@@ -29,6 +29,19 @@ export async function createWorkspace(accessToken: string, name: string) {
   })
 }
 
+export async function renameWorkspace(
+  accessToken: string,
+  workspaceId: string,
+  name: string
+) {
+  return apiRequest<Workspace>(`/workspaces/${workspaceId}`, {
+    accessToken,
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+    errorMessage: "The workspace could not be renamed.",
+  })
+}
+
 export async function joinWorkspace(accessToken: string, inviteCode: string) {
   return apiRequest<Workspace>("/workspaces/join", {
     accessToken,

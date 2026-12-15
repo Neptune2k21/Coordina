@@ -470,7 +470,36 @@ export interface paths {
     }
     options?: never
     head?: never
-    patch?: never
+    /**
+     * Rename workspace
+     * @description Changes the workspace name, with the same rules as at creation. Only OWNER members can rename.
+     */
+    patch: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["UpdateWorkspaceRequest"]
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["WorkspaceResponse"]
+          }
+        }
+      }
+    }
     trace?: never
   }
   "/workspaces/join": {
@@ -3183,6 +3212,9 @@ export interface components {
       key?: null | string
       icon?: null | string
       color?: null | string
+    }
+    UpdateWorkspaceRequest: {
+      name: string
     }
     WorkspaceMemberResponse: {
       userId: string

@@ -53,7 +53,7 @@ export function WorkspaceCreateDialog({
       setOpen(false)
     } catch (submitError) {
       if (submitError instanceof ApiError) {
-        setError(submitError.errors?.Name?.[0] ?? submitError.message)
+        setError(submitError.errors?.name?.[0] ?? submitError.message)
         return
       }
 

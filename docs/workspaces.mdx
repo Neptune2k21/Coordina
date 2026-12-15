@@ -12,6 +12,7 @@ collaboration modules should scope data through the active workspace ID.
 GET    /workspaces
 POST   /workspaces              { "name": "Product Team" }
 GET    /workspaces/{workspaceId}
+PATCH  /workspaces/{workspaceId}  { "name": "Release Team" }
 POST   /workspaces/join         { "inviteCode": "A1B2C3D4E5F6" }
 POST   /workspaces/{workspaceId}/invites
 GET    /workspaces/{workspaceId}/members
@@ -30,7 +31,8 @@ DELETE /workspaces/{workspaceId}
 - Invite creation requires workspace ownership.
 - Role changes and member removal require workspace ownership. An owner is
   removed by making them a `MEMBER` first.
-- Workspace deletion requires workspace ownership.
+- Renaming and deleting a workspace require workspace ownership. A new name
+  follows the creation rules: 2 to 80 characters, trimmed.
 - Frontend state is never trusted for authorization.
 
 ## Roles and ownership

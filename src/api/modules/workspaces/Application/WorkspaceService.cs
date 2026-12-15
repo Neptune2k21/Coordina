@@ -26,12 +26,7 @@ internal sealed class WorkspaceService(
     Guid userId,
     CancellationToken cancellationToken)
   {
-    var errors = new ValidationErrors().Required(
-      "name",
-      request.Name,
-      "Workspace name",
-      minLength: 2,
-      maxLength: 80);
+    var errors = ValidateName(request.Name);
 
     if (errors.HasErrors)
     {
@@ -71,6 +66,33 @@ internal sealed class WorkspaceService(
     return workspace is null
       ? Error.NotFound()
       : Result.Success(ToResponse(workspace));
+  }
+
+  public async Task<Result<WorkspaceResponse>> RenameAsync(
+    Guid workspaceId,
+    UpdateWorkspaceRequest request,
+    Guid userId,
+    CancellationToken cancellationToken)
+  {
+    if (await EnsureOwnerAsync(
+      workspaceId,
+      userId,
+      "Only workspace owners can rename a workspace.",
+      cancellationToken) is { } error)
+    {
+      return error;
+    }
+
+    var errors = ValidateName(request.Name);
+
+    if (errors.HasErrors)
+    {
+      return errors.ToError();
+    }
+
+    await workspaces.RenameAsync(workspaceId, request.Name.Trim(), cancellationToken);
+
+    return await GetAsync(workspaceId, userId, cancellationToken);
   }
 
   public async Task<Result<WorkspaceResponse>> JoinAsync(
@@ -374,6 +396,14 @@ internal sealed class WorkspaceService(
       .OrderBy(member => member.JoinedAt)
       .ThenBy(member => member.UserId)
       .ToArray();
+
+  private static ValidationErrors ValidateName(string? name) =>
+    new ValidationErrors().Required(
+      "name",
+      name,
+      "Workspace name",
+      minLength: 2,
+      maxLength: 80);
 
   private static string GenerateInviteCode()
   {
