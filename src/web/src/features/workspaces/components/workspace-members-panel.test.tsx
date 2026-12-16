@@ -15,21 +15,27 @@ vi.mock("@/features/auth", () => ({
   useAuth: () => ({ session: { accessToken: "token", user: { id: "me" } } }),
 }))
 
-const workspace = vi.hoisted(() => ({
-  role: "OWNER",
-  members: [] as WorkspaceMember[],
-  changeMemberRole: vi.fn(),
-  leave: vi.fn(),
-  removeMember: vi.fn(),
-}))
+// The panel reloads its members whenever activeWorkspace or listMembers
+// changes, so the mock keeps both references stable, like the real context.
+const workspace = vi.hoisted(() => {
+  const state = {
+    activeWorkspace: { id: "workspace", role: "OWNER" },
+    members: [] as WorkspaceMember[],
+    changeMemberRole: vi.fn(),
+    leave: vi.fn(),
+    listMembers: () => Promise.resolve(state.members),
+    removeMember: vi.fn(),
+  }
+  return state
+})
 
 vi.mock("@/features/workspaces/workspace-context", () => ({
   useWorkspaces: () => ({
-    activeWorkspace: { id: "workspace", role: workspace.role },
+    activeWorkspace: workspace.activeWorkspace,
     isMutating: false,
     changeMemberRole: workspace.changeMemberRole,
     leave: workspace.leave,
-    listMembers: () => Promise.resolve(workspace.members),
+    listMembers: workspace.listMembers,
     removeMember: workspace.removeMember,
   }),
 }))
@@ -52,7 +58,7 @@ async function renderPanel(
   role: "OWNER" | "MEMBER",
   members: WorkspaceMember[]
 ) {
-  workspace.role = role
+  workspace.activeWorkspace = { id: "workspace", role }
   workspace.members = members
   render(<WorkspaceMembersPanel />)
   await screen.findByText(members[0].name ?? "")
