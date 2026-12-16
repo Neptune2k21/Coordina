@@ -3,7 +3,7 @@
 #   docker build -f docker/api/Dockerfile --target dev .  dotnet watch
 # .dockerignore lists what the build may read.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS source
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS source
 
 WORKDIR /workspace
 
@@ -13,7 +13,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 # Restored before the sources are copied, so a code change reuses this layer.
-COPY Directory.Build.props Directory.Build.targets ./
+COPY global.json Directory.Build.props Directory.Build.targets ./
 COPY src/api/Coordina.Api.csproj src/api/
 COPY tools/analyzers/Coordina.Analyzers/Coordina.Analyzers.csproj tools/analyzers/Coordina.Analyzers/
 

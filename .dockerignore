@@ -4,6 +4,7 @@
 *
 
 !.editorconfig
+!global.json
 !Directory.Build.props
 !Directory.Build.targets
 !src/api
