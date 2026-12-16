@@ -54,7 +54,7 @@ internal sealed partial class PostgresBoardStore : IBoardStore
     // board. Locking the board row would also block unrelated writes, and could
     // deadlock with writes that update a card and then its board. The lock is
     // released when the transaction ends.
-    await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+    await _dbContext.Database.ExecuteSqlAsync(
       $"SELECT pg_advisory_xact_lock(hashtextextended({boardId.ToString()}, 0))",
       cancellationToken);
 

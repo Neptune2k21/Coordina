@@ -1,4 +1,9 @@
 <Project>
+  <!-- CMake's generated C++ projects import this file too. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
   <PropertyGroup>
     <AnalysisLevel>latest</AnalysisLevel>
     <AnalysisMode>Recommended</AnalysisMode>
