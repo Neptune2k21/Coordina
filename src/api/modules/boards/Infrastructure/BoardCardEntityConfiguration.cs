@@ -72,7 +72,7 @@ internal sealed class BoardCardEntityConfiguration
     builder.Property(card => card.MilestoneDate)
       .HasColumnName("milestone_date");
 
-    builder.Property(card => card.Labels)
+    builder.PrimitiveCollection(card => card.Labels)
       .HasColumnName("labels")
       .HasColumnType("text[]")
       .IsRequired();

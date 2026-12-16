@@ -41,7 +41,7 @@ internal sealed class PostgresBoardPlanningPreferenceStore(CoordinaDbContext dbC
     // Stored as its code, like the max_size column the EF model reads back.
     var maxSize = preferences.MaxSize is null ? null : EnumCode.Format(preferences.MaxSize.Value);
 
-    await dbContext.Database.ExecuteSqlInterpolatedAsync(
+    await dbContext.Database.ExecuteSqlAsync(
       $"""
       INSERT INTO board_planning_preferences
         (board_id, user_id, max_size, context, prefer_assigned, include_unassigned, updated_at)

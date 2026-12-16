@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "Coordina.Api | v1",
     "version": "1.0.0"
@@ -5877,25 +5877,25 @@
   },
   "tags": [
     {
-      "name": "System"
-    },
-    {
       "name": "Auth"
-    },
-    {
-      "name": "Workspaces"
-    },
-    {
-      "name": "Projects"
-    },
-    {
-      "name": "Boards"
     },
     {
       "name": "Board insights"
     },
     {
+      "name": "Boards"
+    },
+    {
+      "name": "Projects"
+    },
+    {
+      "name": "System"
+    },
+    {
       "name": "Work"
+    },
+    {
+      "name": "Workspaces"
     }
   ]
 }

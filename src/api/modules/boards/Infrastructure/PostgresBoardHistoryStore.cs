@@ -66,7 +66,7 @@ internal sealed class PostgresBoardHistoryStore(CoordinaDbContext dbContext) : I
 
     foreach (var snapshot in snapshots)
     {
-      await dbContext.Database.ExecuteSqlInterpolatedAsync(
+      await dbContext.Database.ExecuteSqlAsync(
         $"""
         INSERT INTO board_forecast_snapshots
           (board_id, milestone_id, taken_on, target_date, forecast_date, commit_date, on_time, open_card_count)

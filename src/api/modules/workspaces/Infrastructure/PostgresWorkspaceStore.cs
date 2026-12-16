@@ -32,7 +32,7 @@ internal sealed class PostgresWorkspaceStore(CoordinaDbContext dbContext)
       ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
       : null;
 
-    await dbContext.Database.ExecuteSqlInterpolatedAsync(
+    await dbContext.Database.ExecuteSqlAsync(
       $"SELECT pg_advisory_xact_lock(hashtextextended({workspaceId.ToString()}, 1))",
       cancellationToken);
 
