@@ -15,14 +15,18 @@ updates:
       nuget-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # tools/analyzers runs inside the compiler, so it must not reference a
-      # Roslyn newer than the oldest SDK that builds the API (Roslyn 5.0 ships
-      # with SDK 10.0.1xx). CI installs the newest SDK and would not notice.
-      # Raise it by hand, with the SDK floor; the quality tool, which only uses
-      # Roslyn as a library, follows on the same occasion.
-      - dependency-name: Microsoft.CodeAnalysis.CSharp
+      - dependency-name: Microsoft.CodeAnalysis.*
+      - dependency-name: Microsoft.AspNetCore.*
         update-types: ["version-update:semver-major"]
-      - dependency-name: Microsoft.CodeAnalysis.Analyzers
+      - dependency-name: Microsoft.EntityFrameworkCore*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Microsoft.Extensions.*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Npgsql*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Microsoft.Bcl.Cryptography
+        update-types: ["version-update:semver-major"]
+      - dependency-name: dotnet-ef
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
@@ -61,3 +65,6 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      - dependency-name: dotnet/*
+        update-types: ["version-update:semver-major"]
