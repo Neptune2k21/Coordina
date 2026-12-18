@@ -1,0 +1,101 @@
+---
+title: "Interface"
+description: "The Feutre design language: tokens, words and principles every screen follows."
+---
+
+Coordina's interface is called **Feutre**: calm, human and alive. A softly lit
+ground, frosted panels, springs instead of fades, and a forecast drawn as dots,
+where every dot is a possible future.
+
+## Principles
+
+1. **One name per thing, one place per setting.** If two words or two places
+   compete, remove one.
+2. **Everything saves itself, everything can be undone.** No "Save" button.
+   Every reversible action offers Undo in its toast.
+3. **Every action shows its consequence**, with real names and numbers: "Done.
+   Private beta is now 86% on time".
+4. **Forecast first.** Every project opens on its milestone.
+5. **Show little, reveal on demand.** A card shows at most four facts besides
+   its title; the rest lives in its panel.
+6. **No developer word on screen.** No enum, no "API", no "tenant", no
+   abbreviation such as "deps".
+7. **Navigation never changes shape.** The same sidebar on every screen.
+
+## Tokens
+
+Tokens live in `src/web/src/styles/tokens.css` (colors and shadows, per theme)
+and in the `@theme` block of `src/web/src/index.css` (fonts, radii, easings and
+the type scale). Components use them through Tailwind: `bg-surface`,
+`text-ink`, `rounded-md`, `ease-spring`, `text-title-2`, `font-display`.
+Shadows and durations use CSS variables: `shadow-(--shadow-1)`,
+`duration-(--dur-state)`.
+
+| Role | Tokens |
+| --- | --- |
+| Ground and surfaces | `bg`, `surface`, `surface-2`, `glass`, `tray` |
+| Text | `ink`, `ink-2`, `muted` |
+| Brand, done, on time | `moss`, `moss-hi`, `moss-soft`, `on-moss` |
+| Probability and risk only | `prob`, `prob-soft` |
+| States | `warn`, `warn-soft`, `danger`, `danger-soft` |
+| Edges | `line` (decorative), `line-control` (anything people operate) |
+
+- Every text color holds 4.5:1 on the grounds it is used on, and control
+  borders and the focus ring hold 3:1, in both themes. `src/styles/tokens.test.ts`
+  checks every pair.
+- Never use Tailwind's palette colors (`zinc-*`, `teal-*`) or raw hex values in
+  components.
+- `prob` is reserved for probability. Never use it as a second brand color.
+
+### Type
+
+| Style | Use |
+| --- | --- |
+| `figure` | The forecast chance only, once per view |
+| `display` | Marketing and empty-state headlines |
+| `title-1`, `title-2`, `title-3` | Page, panel and section titles |
+| `body-lg`, `body`, `body-strong` | Ledes, text, card titles |
+| `label`, `caption` | Field labels and tags, hints |
+| `data`, `data-sm` | Dates and counts, chart axes |
+
+Titles use Bricolage Grotesque (`font-display`), text uses Atkinson Hyperlegible
+Next, data uses Fragment Mono (`font-mono`).
+
+### Motion
+
+Three speeds: `--dur-press` (140 ms) for press and release, `--dur-state`
+(260 ms) for state changes, `--dur-move` (520 ms) for anything that travels.
+Use `ease-spring` for presses and toasts, `ease-spring-soft` for travel and
+`ease-out` for color and opacity. Under reduced motion every duration
+collapses.
+
+## Words
+
+- The interface is in English, in sentence case. No exclamation marks, no
+  emoji, no "Oops".
+- Buttons are verbs that name their object: "New card", "Cut 2 late cards".
+  The way out of a dialog says what is kept ("Keep it"), not "Cancel".
+- Say the result and its consequence: "Done. Private beta is now 86% on time".
+- Errors say what to change: "Add the domain, for example ada@coordina.dev."
+- Dates read "Jan 17", in the interface's language; add the year only when it
+  is not the current one. Chances read "73% chance to ship by Jan 17".
+- Sizes are words, never hours or story points: XS "Under an hour", S "A few
+  hours", M "About a day", L "A few days", XL "About a week", XXL "More than a
+  week, so split it".
+- Avoid sprint, velocity and story points.
+
+### Glossary
+
+| Use | Instead of |
+| --- | --- |
+| Card | task, item |
+| Subtask | checklist item |
+| Project | board, board structure (the board is a view of the project) |
+| Workspace | team workspace, tenant |
+| Waiting on / Unblocks | deps, blocker, downstream, impact |
+| Critical path | main path |
+| Done | completed, closed, shipped (list names stay free) |
+| At risk | only for a milestone's forecast |
+| Due soon, Waiting | "at risk" as a board filter |
+| Plan | insights |
+| Owner, Member | OWNER, MEMBER |

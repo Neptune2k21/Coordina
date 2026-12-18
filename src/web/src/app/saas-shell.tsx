@@ -55,7 +55,7 @@ export function SaasShell({
       />
 
       <aside
-        className={`relative hidden h-svh min-h-0 border-r border-zinc-950/[0.08] bg-white/72 text-sidebar-foreground shadow-[18px_0_60px_rgba(24,24,27,0.04)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.045] ${
+        className={`text-sidebar-foreground relative hidden h-svh min-h-0 border-r border-zinc-950/[0.08] bg-white/72 shadow-[18px_0_60px_rgba(24,24,27,0.04)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.045] ${
           isProjectDetailPage ? "lg:hidden" : "lg:flex lg:flex-col"
         }`}
       >

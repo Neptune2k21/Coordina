@@ -15,6 +15,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // The contrast test reads the real tokens; other stylesheets stay empty.
+    css: { include: [/styles\/tokens\.css/] },
     exclude: ["e2e/**", "node_modules/**", "dist/**"],
     setupFiles: "./src/setup-tests.ts",
   },
