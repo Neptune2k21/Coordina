@@ -16,6 +16,7 @@ import { ProjectCreateDialog } from "@/features/projects/components/project-crea
 import { ProjectEditDialog } from "@/features/projects/components/project-edit-dialog"
 import { ProjectsSkeleton } from "@/features/projects/components/projects-skeleton"
 import { useProjects } from "@/features/projects/use-projects"
+import { roleLabel } from "@/features/workspaces"
 
 export function ProjectsPage({
   onOpenProject,
@@ -111,7 +112,7 @@ export function ProjectsPage({
               </Button>
               <div className="flex items-center gap-2 rounded-md border border-zinc-950/10 bg-zinc-50 px-3 py-2 text-xs font-medium text-muted-foreground dark:border-white/10 dark:bg-white/[0.06]">
                 <ShieldCheck className="size-4 text-teal-600 dark:text-teal-300" />
-                {activeWorkspace?.role ?? "MEMBER"}
+                {roleLabel(activeWorkspace?.role ?? "MEMBER")}
               </div>
             </div>
           </div>

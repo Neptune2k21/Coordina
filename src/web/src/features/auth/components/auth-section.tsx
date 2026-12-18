@@ -15,13 +15,26 @@ import { AuthForm } from "@/features/auth/components/auth-form"
 const workspaceSignals = [
   "Plan launches with your team",
   "Track decisions beside the work",
-  "Keep delivery moving in one view",
+  "See when the work will really be done",
 ] as const
+
+const panelCopy = {
+  login: {
+    eyebrow: "Work already in motion",
+    title: "Welcome back to Coordina",
+    body: "Pick up your projects, launch dates and decisions exactly where your team left them.",
+  },
+  register: {
+    eyebrow: "Plan with real dates",
+    title: "Start with Coordina",
+    body: "Organize your team's work and see when it will really be done.",
+  },
+} as const
 
 const previewCards = [
   {
-    title: "Sprint planning",
-    meta: "12 tasks",
+    title: "Website relaunch",
+    meta: "12 cards",
     icon: Kanban,
   },
   {
@@ -84,14 +97,13 @@ export function AuthSection() {
 
           <div className="relative max-w-2xl">
             <p className="text-sm font-semibold tracking-[0.18em] text-teal-200 uppercase">
-              Work already in motion
+              {panelCopy[mode].eyebrow}
             </p>
             <h1 className="mt-5 max-w-xl text-6xl leading-[0.95] font-semibold tracking-normal">
-              Welcome back to Coordina
+              {panelCopy[mode].title}
             </h1>
             <p className="mt-6 max-w-lg text-base leading-8 text-white/68">
-              Pick up sprint plans, launch dates and decisions exactly where
-              your team left them.
+              {panelCopy[mode].body}
             </p>
             <div className="mt-8 grid max-w-xl gap-3">
               {workspaceSignals.map((signal) => (
@@ -162,12 +174,10 @@ export function AuthSection() {
           <div className="max-w-430px mx-auto flex w-full flex-1 flex-col justify-center py-10">
             <div className="mb-8">
               <p className="text-sm font-medium text-muted-foreground">
-                {mode === "login"
-                  ? "Sign in to continue"
-                  : "Create your workspace account"}
+                {mode === "login" ? "Sign in to continue" : "New to Coordina"}
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-normal">
-                {mode === "login" ? "Welcome back" : "Start with Coordina"}
+                {mode === "login" ? "Welcome back" : "Create your account"}
               </h2>
             </div>
             {notice && mode === "login" ? (

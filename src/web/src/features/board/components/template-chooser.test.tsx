@@ -68,38 +68,40 @@ describe("TemplateChooser", () => {
     expect(await screen.findByText("Bug Tracking")).toBeTruthy()
     expect(screen.getByText("From the API.")).toBeTruthy()
     expect(screen.getByText("Reported")).toBeTruthy()
-    expect(screen.getByText("Fix the crash")).toBeTruthy()
-    expect(screen.getByText("2 example cards, 1 dependency")).toBeTruthy()
+    expect(screen.getByText("2 empty lists")).toBeTruthy()
     expect(boardApi.getBoardTemplates).toHaveBeenCalledWith("token")
   })
 
-  it("creates a board with example cards by default", async () => {
+  it("creates lists only by default, so a real project gets no sample cards", async () => {
     const onCreate = vi.fn()
     render(<TemplateChooser isCreating={false} onCreate={onCreate} />)
 
-    fireEvent.click(await screen.findByText("Bug Tracking"))
-
-    expect(onCreate).toHaveBeenCalledWith({
-      template: "BUG_TRACKING",
-      includeExampleCards: true,
-    })
-  })
-
-  it("previews and creates lists only when example cards are off", async () => {
-    const onCreate = vi.fn()
-    render(<TemplateChooser isCreating={false} onCreate={onCreate} />)
-    await screen.findByText("Bug Tracking")
-
-    fireEvent.click(screen.getByLabelText(/include example cards/i))
-
+    expect(await screen.findByText("Bug Tracking")).toBeTruthy()
     expect(screen.queryByText("Fix the crash")).toBeNull()
-    expect(screen.getByText("2 empty lists")).toBeTruthy()
 
     fireEvent.click(screen.getByText("Bug Tracking"))
 
     expect(onCreate).toHaveBeenCalledWith({
       template: "BUG_TRACKING",
       includeExampleCards: false,
+    })
+  })
+
+  it("previews and creates example cards when asked", async () => {
+    const onCreate = vi.fn()
+    render(<TemplateChooser isCreating={false} onCreate={onCreate} />)
+    await screen.findByText("Bug Tracking")
+
+    fireEvent.click(screen.getByLabelText(/include example cards/i))
+
+    expect(screen.getByText("Fix the crash")).toBeTruthy()
+    expect(screen.getByText("2 example cards, 1 dependency")).toBeTruthy()
+
+    fireEvent.click(screen.getByText("Bug Tracking"))
+
+    expect(onCreate).toHaveBeenCalledWith({
+      template: "BUG_TRACKING",
+      includeExampleCards: true,
     })
   })
 

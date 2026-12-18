@@ -71,9 +71,7 @@ describe("AuthSection", () => {
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "Password123!" },
     })
-    fireEvent.click(
-      screen.getByRole("button", { name: /create workspace account/i })
-    )
+    fireEvent.click(screen.getByRole("button", { name: /^create account$/i }))
 
     await waitFor(() => {
       expect(window.location.pathname).toBe("/app")

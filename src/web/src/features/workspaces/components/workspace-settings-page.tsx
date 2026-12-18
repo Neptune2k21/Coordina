@@ -36,7 +36,8 @@ export function WorkspaceSettingsPage({
           {activeWorkspace?.name}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-600 sm:text-base dark:text-zinc-300">
-          Gérez les accès, invitations et workspaces sans polluer le dashboard.
+          Manage who has access, invite people and switch between your
+          workspaces.
         </p>
       </section>
 
@@ -70,9 +71,7 @@ export function WorkspaceSettingsPage({
       <Card className="bg-white/82 shadow-[0_24px_70px_rgba(24,24,27,0.08)] backdrop-blur-xl dark:bg-white/[0.055]">
         <CardHeader>
           <CardTitle>Join another workspace</CardTitle>
-          <CardDescription>
-            Joining creates a MEMBER role for your account.
-          </CardDescription>
+          <CardDescription>You join as a member.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           <Separator />

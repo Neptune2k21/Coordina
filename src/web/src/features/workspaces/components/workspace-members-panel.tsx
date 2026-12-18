@@ -15,6 +15,7 @@ import { ApiError } from "@/lib/api"
 import { useAuth } from "@/features/auth"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
 import type { WorkspaceMember, WorkspaceRole } from "@/types/workspace"
+import { roleLabel } from "@/features/workspaces/role-label"
 
 const lastOwnerHint =
   "You are the last owner. Make another member an owner before you leave or step down."
@@ -175,7 +176,7 @@ export function WorkspaceMembersPanel() {
                     {member.role === "OWNER" ? (
                       <Crown className="size-3.5" weight="fill" />
                     ) : null}
-                    {member.role}
+                    {roleLabel(member.role)}
                   </span>
                   {viewerIsOwner && member.userId !== session?.user.id ? (
                     <Button

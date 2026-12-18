@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input"
 import { ApiError } from "@/lib/api"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
 import type { WorkspaceInvite } from "@/types/workspace"
+import { uiLocale } from "@/lib/locale"
 
 export function WorkspaceInvitePanel() {
   const { activeWorkspace, createInvite, isMutating } = useWorkspaces()
@@ -65,8 +66,8 @@ export function WorkspaceInvitePanel() {
           <CardTitle>Invite a member</CardTitle>
         </div>
         <CardDescription className="text-white/62 dark:text-zinc-500">
-          Generate a one-time code. The first signed-in user to redeem it joins
-          as MEMBER.
+          Generate a one-time code. The first person to redeem it joins as a
+          member.
         </CardDescription>
       </CardHeader>
       <CardContent className="relative grid gap-3">
@@ -96,7 +97,7 @@ export function WorkspaceInvitePanel() {
         {invite ? (
           <p className="text-xs text-white/55 dark:text-zinc-500">
             Expires{" "}
-            {new Intl.DateTimeFormat("en-US", {
+            {new Intl.DateTimeFormat(uiLocale, {
               dateStyle: "medium",
               timeStyle: "short",
             }).format(new Date(invite.expiresAt))}
