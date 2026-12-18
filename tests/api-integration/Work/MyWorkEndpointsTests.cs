@@ -105,7 +105,23 @@ public sealed class MyWorkEndpointsTests(ApiTestApplicationFactory factory)
 
     var response = await Api.SendAsync(HttpMethod.Get, "/me/work", user.AccessToken);
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "workspaceId");
+  }
+
+  [Fact]
+  public async Task Next_ShowsTwentyCards_AndCountsTheRest()
+  {
+    var scope = await BoardScope.CreateAsync(Api);
+
+    for (var index = 1; index <= 22; index++)
+    {
+      await scope.AddCardAsync(scope.FirstList.Id, $"Card {index}");
+    }
+
+    var work = await GetWorkAsync(scope);
+
+    Assert.Equal(20, work.Next.Count);
+    Assert.Equal(22, work.NextTotal);
   }
 
   private Task<MyWorkResponse> GetWorkAsync(BoardScope scope) =>

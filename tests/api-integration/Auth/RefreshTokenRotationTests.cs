@@ -76,6 +76,26 @@ public sealed class RefreshTokenRotationTests(ApiTestApplicationFactory factory)
     Assert.True((await RefreshAsync(second.RefreshToken)).IsSuccess);
   }
 
+  // Both requests read the token before either revoked it: only one can
+  // revoke it, and the other must not take the sign-in down with it.
+  [Fact]
+  public async Task Refresh_ThatLosesTheRaceToRevokeTheToken_IsAConflict_AndTheWinnersTokenWorks()
+  {
+    var first = await SignInAsync();
+    await using var dbContext = factory.Database.CreateDbContext();
+    var tokens = new PostgresRefreshTokenStore(dbContext);
+    var readBeforeTheWinner = await tokens.FindByHashAsync(
+      new RandomRefreshTokenIssuer(Options, _clock).Hash(first.RefreshToken),
+      CancellationToken.None);
+    var winner = Success(await RefreshAsync(first.RefreshToken));
+
+    var loser = await CreateService(dbContext, new StaleReadTokenStore(tokens, readBeforeTheWinner!))
+      .RefreshAsync(first.RefreshToken, CancellationToken.None);
+
+    Assert.Equal(ErrorKind.Conflict, loser.Error?.Kind);
+    Assert.True((await RefreshAsync(winner.RefreshToken)).IsSuccess);
+  }
+
   [Fact]
   public async Task Logout_RevokesEveryTokenOfTheSignIn()
   {
@@ -170,6 +190,34 @@ public sealed class RefreshTokenRotationTests(ApiTestApplicationFactory factory)
 
       return revoked;
     }
+
+    public Task RevokeFamilyAsync(Guid familyId, DateTimeOffset revokedAt, CancellationToken cancellationToken) =>
+      tokens.RevokeFamilyAsync(familyId, revokedAt, cancellationToken);
+
+    public Task RevokeUserFamiliesAsync(
+      Guid userId,
+      Guid? keptFamilyId,
+      DateTimeOffset revokedAt,
+      CancellationToken cancellationToken) =>
+      tokens.RevokeUserFamiliesAsync(userId, keptFamilyId, revokedAt, cancellationToken);
+  }
+
+  /// <summary>Answers lookups with the token as it was read before another request rotated it.</summary>
+  private sealed class StaleReadTokenStore(IRefreshTokenStore tokens, RefreshToken staleRead)
+    : IRefreshTokenStore
+  {
+    public Task AddAsync(RefreshToken token, CancellationToken cancellationToken) =>
+      tokens.AddAsync(token, cancellationToken);
+
+    public Task<RefreshToken?> FindByHashAsync(string tokenHash, CancellationToken cancellationToken) =>
+      Task.FromResult<RefreshToken?>(staleRead);
+
+    public Task<bool> TryRevokeAsync(
+      Guid tokenId,
+      DateTimeOffset revokedAt,
+      Guid? replacedById,
+      CancellationToken cancellationToken) =>
+      tokens.TryRevokeAsync(tokenId, revokedAt, replacedById, cancellationToken);
 
     public Task RevokeFamilyAsync(Guid familyId, DateTimeOffset revokedAt, CancellationToken cancellationToken) =>
       tokens.RevokeFamilyAsync(familyId, revokedAt, cancellationToken);

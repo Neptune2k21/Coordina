@@ -106,7 +106,7 @@ public sealed class BoardInsightEndpointsTests(ApiTestApplicationFactory factory
         }
       });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "DependencyHints");
   }
 
   [Fact]
@@ -158,9 +158,8 @@ public sealed class BoardInsightEndpointsTests(ApiTestApplicationFactory factory
     var nothing = await release.Scope.SendAsync(HttpMethod.Post, "/what-if", new { });
 
     Assert.Equal(HttpStatusCode.Conflict, loop.StatusCode);
-    Assert.Equal(HttpStatusCode.BadRequest, nonsense.StatusCode);
-    Assert.Contains("Changes[0]", await nonsense.Content.ReadAsStringAsync(), StringComparison.Ordinal);
-    Assert.Equal(HttpStatusCode.BadRequest, nothing.StatusCode);
+    await ApiAssert.ValidationErrorAsync(nonsense, "Changes[0]");
+    await ApiAssert.ValidationErrorAsync(nothing, "Changes");
   }
 
   [Fact]
@@ -252,6 +251,63 @@ public sealed class BoardInsightEndpointsTests(ApiTestApplicationFactory factory
   }
 
   // Each unit of value given up has to bring two points of chance.
+  [Theory]
+  [InlineData(200, true)]
+  [InlineData(201, false)]
+  public async Task Questions_TakeUpTo200Hints(int count, bool withinLimit)
+  {
+    var release = await ReleaseAsync();
+    var hints = Enumerable.Repeat(
+      new { cardId = release.Review.Id, dependsOnCardId = release.Api.Id, probability = 0.5 },
+      count);
+
+    using var response = await release.Scope.SendAsync(
+      HttpMethod.Post,
+      $"/milestones/{release.Launch.Id}/questions",
+      new { dependencyHints = hints });
+
+    await ApiAssert.WithinLimitAsync(response, withinLimit, "DependencyHints");
+  }
+
+  [Fact]
+  public async Task Questions_WithAHintAboutACardOffTheBoard_AreRejected()
+  {
+    var release = await ReleaseAsync();
+
+    using var response = await release.Scope.SendAsync(
+      HttpMethod.Post,
+      $"/milestones/{release.Launch.Id}/questions",
+      new { dependencyHints = new[] { new { cardId = release.Review.Id, dependsOnCardId = Guid.NewGuid(), probability = 0.5 } } });
+
+    await ApiAssert.ValidationErrorAsync(response, "DependencyHints");
+  }
+
+  [Theory]
+  [InlineData(100, true)]
+  [InlineData(101, false)]
+  public async Task WhatIf_TakesUpTo100Changes(int count, bool withinLimit)
+  {
+    var release = await ReleaseAsync();
+    var changes = Enumerable.Repeat<object>(new { kind = "COMPLETE", cardId = release.Docs.Id }, count).ToArray();
+
+    using var response = await release.Scope.SendAsync(HttpMethod.Post, "/what-if", Changes(changes));
+
+    await ApiAssert.WithinLimitAsync(response, withinLimit, "Changes");
+  }
+
+  [Theory]
+  [InlineData(20, true)]
+  [InlineData(21, false)]
+  public async Task WhatIf_AddsUpTo20People(int count, bool withinLimit)
+  {
+    var release = await ReleaseAsync();
+
+    using var response = await release.Scope.SendAsync(
+      HttpMethod.Post, "/what-if", Changes(new { kind = "ADD_PEOPLE", count }));
+
+    await ApiAssert.WithinLimitAsync(response, withinLimit, "Changes[0]");
+  }
+
   private static double NetChance(BoardMilestoneActionResponse action) =>
     Math.Round(action.OnTimeAfter - (0.02 * action.ValueLost), 9);
 

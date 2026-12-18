@@ -152,7 +152,23 @@ public sealed class WorkspaceEndpointsTests(ApiTestApplicationFactory factory)
       member.AccessToken,
       new { inviteCode = workspace.Id });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "InviteCode");
+  }
+
+  [Fact]
+  public async Task Join_AWorkspaceTheyAlreadyBelongTo_IsAConflict_AndLeavesTheInviteForSomeoneElse()
+  {
+    var owner = await Api.RegisterAsync();
+    var newcomer = await Api.RegisterAsync();
+    var workspace = await Api.CreateWorkspaceAsync(owner.AccessToken, "Invite Only");
+    var invite = await Api.CreateInviteAsync(owner.AccessToken, workspace.Id);
+
+    using var again = await Api.SendAsync(
+      HttpMethod.Post, "/workspaces/join", owner.AccessToken, new { inviteCode = invite.Code });
+    var joined = await Api.JoinWorkspaceAsync(newcomer.AccessToken, invite.Code);
+
+    Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+    Assert.Equal(workspace.Id, joined.Id);
   }
 
   [Fact]

@@ -122,16 +122,41 @@ public sealed class AuthEndpointsTests(ApiTestApplicationFactory factory)
   }
 
   [Fact]
-  public async Task Register_WithInvalidPayload_ReturnsValidationProblem()
+  public async Task Register_WithInvalidPayload_ReportsEveryField()
   {
-    var response = await Api.Http.PostAsJsonAsync("/auth/register", new
+    using var response = await Api.Http.PostAsJsonAsync("/auth/register", new
     {
       name = "",
       email = "not-an-email",
       password = "short"
     });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "Name", "Email", "Password");
+  }
+
+  [Theory]
+  [InlineData("name", "Name", "A", false)]
+  [InlineData("name", "Name", " Al ", true)]
+  [InlineData("password", "Password", "Passwor", false)]
+  [InlineData("password", "Password", "Password", true)]
+  [InlineData("password", "Password", "        ", false)]
+  public async Task Register_KeepsNameAndPasswordAboveTheirMinimum(
+    string property,
+    string field,
+    string value,
+    bool withinLimit)
+  {
+    var input = new Dictionary<string, string>
+    {
+      ["name"] = "Ada",
+      ["email"] = ApiTestClient.UniqueEmail(),
+      ["password"] = ApiTestClient.Password,
+      [property] = value
+    };
+
+    using var response = await Api.Http.PostAsJsonAsync("/auth/register", input);
+
+    await ApiAssert.WithinLimitAsync(response, withinLimit, field);
   }
 
   private async Task<AuthResponse> RegisterAsync(string email)

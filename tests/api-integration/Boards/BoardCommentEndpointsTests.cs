@@ -59,7 +59,7 @@ public sealed class BoardCommentEndpointsTests(ApiTestApplicationFactory factory
 
     using var response = await scope.SendAsync(HttpMethod.Patch, CommentPath(cardId, commentId), new { body = "   " });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "Body");
   }
 
   [Fact]

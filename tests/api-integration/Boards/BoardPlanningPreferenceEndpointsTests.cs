@@ -52,7 +52,7 @@ public sealed class BoardPlanningPreferenceEndpointsTests(ApiTestApplicationFact
 
     var response = await scope.SendAsync(HttpMethod.Put, PreferencesPath, new { maxSize });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "MaxSize");
   }
 
   [Fact]

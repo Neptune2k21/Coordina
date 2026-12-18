@@ -53,6 +53,17 @@ public sealed class ProfileEndpointsTests(ApiTestApplicationFactory factory)
   }
 
   [Fact]
+  public async Task UpdateName_OfTwoCharacters_IsAccepted()
+  {
+    var user = await Api.RegisterAsync("Ada");
+
+    var updated = await Api.SendForAsync<CurrentUserResponse>(
+      HttpMethod.Patch, "/auth/me", user.AccessToken, new { name = " Al " });
+
+    Assert.Equal("Al", updated.Name);
+  }
+
+  [Fact]
   public async Task UpdateName_WithoutAToken_IsUnauthorized()
   {
     using var response = await Api.Http.PatchAsJsonAsync("/auth/me", new { name = "Ada" });

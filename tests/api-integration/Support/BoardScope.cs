@@ -40,6 +40,9 @@ public sealed class BoardScope
   /// <summary>The first list of the board as it was created.</summary>
   public BoardListResponse FirstList => Board.Lists.OrderBy(list => list.Position).First();
 
+  /// <summary>The list of the board as it was created that has this title.</summary>
+  public BoardListResponse List(string title) => Board.Lists.Single(list => list.Title == title);
+
   /// <summary>Creates the owner, workspace, project and board, with the default lists for CUSTOM.</summary>
   public static async Task<BoardScope> CreateAsync(
     ApiTestClient api,
@@ -95,4 +98,18 @@ public sealed class BoardScope
 
   public Task<BoardResponse> AddDependencyAsync(string cardId, string dependsOnCardId) =>
     SendForAsync<BoardResponse>(HttpMethod.Post, $"/cards/{cardId}/dependencies", new { dependsOnCardId });
+
+  public async Task<BoardCardSubtaskResponse> AddSubtaskAsync(string cardId, string title)
+  {
+    var board = await SendForAsync<BoardResponse>(HttpMethod.Post, $"/cards/{cardId}/subtasks", new { title });
+
+    return board.Card(cardId).Subtasks.OrderBy(subtask => subtask.Position).Last();
+  }
+
+  public async Task<BoardCardCommentResponse> AddCommentAsync(string cardId, string body)
+  {
+    var board = await SendForAsync<BoardResponse>(HttpMethod.Post, $"/cards/{cardId}/comments", new { body });
+
+    return board.Card(cardId).Comments.OrderBy(comment => comment.CreatedAt).Last();
+  }
 }

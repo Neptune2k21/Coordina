@@ -114,7 +114,7 @@ public sealed class BoardHistoryTests(ApiTestApplicationFactory factory) : ApiTe
     Assert.Equal(3, first.Events.Count);
     Assert.NotNull(first.NextAfter);
     Assert.Equal(all.Take(6), first.Events.Concat(second.Events));
-    Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+    await ApiAssert.ValidationErrorAsync(refused, "limit");
   }
 
   [Fact]
