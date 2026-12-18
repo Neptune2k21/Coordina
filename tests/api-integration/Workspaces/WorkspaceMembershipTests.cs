@@ -232,6 +232,41 @@ public sealed class WorkspaceMembershipTests(ApiTestApplicationFactory factory)
     Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
   }
 
+  [Fact]
+  public async Task Remove_Themselves_IsRejected_AndTheyStayOwner()
+  {
+    var (owner, workspace) = await CreateWorkspaceAsync();
+
+    using var response = await Api.SendAsync(HttpMethod.Delete, MemberPath(workspace, owner), owner.AccessToken);
+
+    await ApiAssert.ValidationErrorAsync(response, "memberUserId");
+    Assert.Equal("OWNER", (await GetWorkspaceAsync(workspace, owner)).Role);
+  }
+
+  [Fact]
+  public async Task Remove_SomeoneOutsideTheWorkspace_IsNotFound()
+  {
+    var (owner, workspace) = await CreateWorkspaceAsync();
+    var outsider = await Api.RegisterAsync("Outsider");
+
+    using var response = await Api.SendAsync(HttpMethod.Delete, MemberPath(workspace, outsider), owner.AccessToken);
+
+    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+  }
+
+  [Fact]
+  public async Task Remove_ByAMember_IsForbidden_AndKeepsTheOtherMember()
+  {
+    var (owner, workspace) = await CreateWorkspaceAsync();
+    var member = await Api.AddMemberAsync(owner.AccessToken, workspace.Id);
+    var other = await Api.AddMemberAsync(owner.AccessToken, workspace.Id, "Other");
+
+    using var response = await Api.SendAsync(HttpMethod.Delete, MemberPath(workspace, other), member.AccessToken);
+
+    Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    Assert.Equal("MEMBER", (await GetWorkspaceAsync(workspace, other)).Role);
+  }
+
   private async Task<(AuthResponse Owner, WorkspaceResponse Workspace)> CreateWorkspaceAsync()
   {
     var owner = await Api.RegisterAsync("Owner");

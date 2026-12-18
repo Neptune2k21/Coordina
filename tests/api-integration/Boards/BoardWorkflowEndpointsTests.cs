@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Coordina.Api.Integration.Tests.Support;
 
 namespace Coordina.Api.Integration.Tests.Boards;
@@ -16,9 +15,7 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
     string template,
     string[] expectedStatuses)
   {
-    var scope = await CreateScopeAsync();
-
-    var board = await CreateBoardAsync(scope, template, null);
+    var board = (await BoardScope.CreateAsync(Api, template)).Board;
 
     Assert.Equal(expectedStatuses, StatusesOf(board));
     Assert.All(
@@ -34,9 +31,7 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
     string[] titles,
     string[] expectedStatuses)
   {
-    var scope = await CreateScopeAsync();
-
-    var board = await CreateBoardAsync(scope, "CUSTOM", titles);
+    var board = (await BoardScope.CreateAsync(Api, "CUSTOM", titles)).Board;
 
     Assert.Equal(expectedStatuses, StatusesOf(board));
   }
@@ -44,14 +39,9 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task CreateList_WithoutStatus_DefaultsToTodo()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "CUSTOM", ["Open", "Closed"]);
+    var scope = await BoardScope.CreateAsync(Api, "CUSTOM", ["Open", "Closed"]);
 
-    var updated = await SendForBoardAsync(
-      scope,
-      HttpMethod.Post,
-      $"{BoardPath(scope, board)}/lists",
-      new { title = "Later" });
+    var updated = await scope.SendForAsync<BoardResponse>(HttpMethod.Post, "/lists", new { title = "Later" });
 
     Assert.Equal("TODO", updated.Lists.Single(list => list.Title == "Later").TaskStatus);
   }
@@ -59,14 +49,10 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task CreateList_WithStatus_UsesIt()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "CUSTOM", ["Open", "Closed"]);
+    var scope = await BoardScope.CreateAsync(Api, "CUSTOM", ["Open", "Closed"]);
 
-    var updated = await SendForBoardAsync(
-      scope,
-      HttpMethod.Post,
-      $"{BoardPath(scope, board)}/lists",
-      new { title = "Doing", taskStatus = "in_progress" });
+    var updated = await scope.SendForAsync<BoardResponse>(
+      HttpMethod.Post, "/lists", new { title = "Doing", taskStatus = "in_progress" });
 
     Assert.Equal(
       "IN_PROGRESS",
@@ -76,46 +62,63 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task CreateList_WithUnknownStatus_ReturnsValidationProblem()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "CUSTOM", ["Open", "Closed"]);
+    var scope = await BoardScope.CreateAsync(Api, "CUSTOM", ["Open", "Closed"]);
 
-    var response = await Api.SendAsync(
-      HttpMethod.Post,
-      $"{BoardPath(scope, board)}/lists",
-      scope.AccessToken,
-      new { title = "Doing", taskStatus = "BLOCKED" });
+    using var response = await scope.SendAsync(
+      HttpMethod.Post, "/lists", new { title = "Doing", taskStatus = "BLOCKED" });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "TaskStatus");
   }
 
   [Fact]
   public async Task RenameList_DoesNotChangeTaskStatus()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BASIC", null);
-    var doneList = board.Lists.Single(list => list.TaskStatus == "DONE");
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
+    var doneList = ListWithStatus(scope.Board, "DONE");
 
-    var renamed = await SendForBoardAsync(
-      scope,
-      HttpMethod.Patch,
-      $"{BoardPath(scope, board)}/lists/{doneList.Id}",
-      new { title = "Backlog" });
+    var renamed = await scope.SendForAsync<BoardResponse>(
+      HttpMethod.Patch, $"/lists/{doneList.Id}", new { title = "Backlog" });
 
-    var list = renamed.Lists.Single(item => item.Id == doneList.Id);
+    var list = renamed.List(doneList.Id);
     Assert.Equal("Backlog", list.Title);
     Assert.Equal("DONE", list.TaskStatus);
   }
 
   [Fact]
+  public async Task DeleteList_MovingItsCardsToAListThatDoesNotExist_IsNotFound_AndKeepsTheCards()
+  {
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
+    var doing = ListWithStatus(scope.Board, "IN_PROGRESS");
+    await scope.AddCardAsync(doing.Id, "Keep me");
+    var before = (await scope.GetBoardAsync()).List(doing.Id).Cards.Select(card => card.Id).ToArray();
+
+    using var response = await scope.SendAsync(HttpMethod.Delete, $"/lists/{doing.Id}?moveCardsTo={Guid.NewGuid()}");
+
+    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    Assert.Equal(before, (await scope.GetBoardAsync()).List(doing.Id).Cards.Select(card => card.Id));
+  }
+
+  [Fact]
+  public async Task DeleteList_WithCardsAndNowhereToMoveThem_IsRejected()
+  {
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
+    var doing = ListWithStatus(scope.Board, "IN_PROGRESS");
+    await scope.AddCardAsync(doing.Id, "Keep me");
+
+    using var nowhere = await scope.SendAsync(HttpMethod.Delete, $"/lists/{doing.Id}");
+    using var itself = await scope.SendAsync(HttpMethod.Delete, $"/lists/{doing.Id}?moveCardsTo={doing.Id}");
+
+    await ApiAssert.ValidationErrorAsync(nowhere, "MoveCardsTo");
+    await ApiAssert.ValidationErrorAsync(itself, "MoveCardsTo");
+  }
+
+  [Fact]
   public async Task CreateCard_InDoneList_IsCompleted()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BASIC", null);
-    var doneList = ListWithStatus(board, "DONE");
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
 
-    var updated = await CreateCardAsync(scope, board, doneList.Id, "Already shipped");
+    var card = await scope.AddCardAsync(ListWithStatus(scope.Board, "DONE").Id, "Already shipped");
 
-    var card = FindCard(updated, "Already shipped");
     Assert.True(card.IsCompleted);
     Assert.NotNull(card.CompletedAt);
   }
@@ -123,14 +126,13 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task MoveCard_IntoDoneList_CompletesCard()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BASIC", null);
-    var created = await CreateCardAsync(scope, board, ListWithStatus(board, "TODO").Id, "Ship");
-    var doneList = ListWithStatus(board, "DONE");
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
+    var created = await scope.AddCardAsync(ListWithStatus(scope.Board, "TODO").Id, "Ship");
+    var doneList = ListWithStatus(scope.Board, "DONE");
 
-    var moved = await MoveCardAsync(scope, board, FindCard(created, "Ship").Id, doneList.Id);
+    var moved = await MoveCardAsync(scope, created.Id, doneList.Id);
 
-    var card = FindCard(moved, "Ship");
+    var card = moved.Card(created.Id);
     Assert.Equal(doneList.Id, card.ListId);
     Assert.True(card.IsCompleted);
     Assert.NotNull(card.CompletedAt);
@@ -139,14 +141,13 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task MoveCard_OutOfDoneList_ReopensCard()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BASIC", null);
-    var created = await CreateCardAsync(scope, board, ListWithStatus(board, "DONE").Id, "Regressed");
-    var activeList = ListWithStatus(board, "IN_PROGRESS");
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
+    var created = await scope.AddCardAsync(ListWithStatus(scope.Board, "DONE").Id, "Regressed");
+    var activeList = ListWithStatus(scope.Board, "IN_PROGRESS");
 
-    var moved = await MoveCardAsync(scope, board, FindCard(created, "Regressed").Id, activeList.Id);
+    var moved = await MoveCardAsync(scope, created.Id, activeList.Id);
 
-    var card = FindCard(moved, "Regressed");
+    var card = moved.Card(created.Id);
     Assert.Equal(activeList.Id, card.ListId);
     Assert.False(card.IsCompleted);
     Assert.Null(card.CompletedAt);
@@ -155,30 +156,26 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task CompleteCard_MovesToFirstDoneList()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BUG_TRACKING", null);
-    var created = await CreateCardAsync(scope, board, ListWithStatus(board, "TODO").Id, "Fix crash");
-    var card = FindCard(created, "Fix crash");
+    var scope = await BoardScope.CreateAsync(Api, "BUG_TRACKING");
+    var card = await scope.AddCardAsync(ListWithStatus(scope.Board, "TODO").Id, "Fix crash");
 
-    var completed = await UpdateCardAsync(scope, board, card.Id, new { isCompleted = true });
+    var completed = await scope.UpdateCardAsync(card.Id, new { isCompleted = true });
 
-    var updated = FindCard(completed, "Fix crash");
-    Assert.Equal(ListWithStatus(board, "DONE").Id, updated.ListId);
+    var updated = completed.Card(card.Id);
+    Assert.Equal(ListWithStatus(scope.Board, "DONE").Id, updated.ListId);
     Assert.True(updated.IsCompleted);
   }
 
   [Fact]
   public async Task ReopenCard_MovesToFirstTodoList()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "AGILE_SCRUM", null);
-    var created = await CreateCardAsync(scope, board, ListWithStatus(board, "DONE").Id, "Reopen me");
-    var card = FindCard(created, "Reopen me");
+    var scope = await BoardScope.CreateAsync(Api, "AGILE_SCRUM");
+    var card = await scope.AddCardAsync(ListWithStatus(scope.Board, "DONE").Id, "Reopen me");
 
-    var reopened = await UpdateCardAsync(scope, board, card.Id, new { isCompleted = false });
+    var reopened = await scope.UpdateCardAsync(card.Id, new { isCompleted = false });
 
-    var updated = FindCard(reopened, "Reopen me");
-    var backlog = board.Lists.Single(list => list.Title == "Backlog");
+    var updated = reopened.Card(card.Id);
+    var backlog = scope.Board.Lists.Single(list => list.Title == "Backlog");
     Assert.Equal(backlog.Id, updated.ListId);
     Assert.False(updated.IsCompleted);
   }
@@ -186,39 +183,46 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task CompleteCard_WithoutDoneList_ReturnsConflictAndPreservesCard()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "CUSTOM", ["Only"]);
-    var created = await CreateCardAsync(scope, board, board.Lists.Single().Id, "Stuck");
-    var card = FindCard(created, "Stuck");
+    var scope = await BoardScope.CreateAsync(Api, "CUSTOM", ["Only"]);
+    var card = await scope.AddCardAsync(scope.FirstList.Id, "Stuck");
 
-    var response = await Api.SendAsync(
-      HttpMethod.Patch,
-      $"{BoardPath(scope, board)}/cards/{card.Id}",
-      scope.AccessToken,
-      new { isCompleted = true, title = "Renamed while stuck" });
+    using var response = await scope.SendAsync(
+      HttpMethod.Patch, $"/cards/{card.Id}", new { isCompleted = true, title = "Renamed while stuck" });
 
     Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-    var reloaded = await Api.SendForAsync<BoardResponse>(
-      HttpMethod.Get,
-      $"/workspaces/{scope.WorkspaceId}/projects/{scope.ProjectId}/board",
-      scope.AccessToken);
-    var unchanged = FindCard(reloaded, "Stuck");
+    var unchanged = (await scope.GetBoardAsync()).Card(card.Id);
+    Assert.Equal("Stuck", unchanged.Title);
     Assert.False(unchanged.IsCompleted);
     Assert.Equal(card.ListId, unchanged.ListId);
+  }
+
+  // Only a blank board can lack a TODO list: every other board starts with
+  // one, and its last TODO list cannot be removed.
+  [Fact]
+  public async Task ReopenCard_WithoutTodoList_ReturnsConflictAndPreservesCard()
+  {
+    var scope = await BoardScope.CreateAsync(Api, "BLANK");
+    var shipped = await scope.SendForAsync<BoardResponse>(
+      HttpMethod.Post, "/lists", new { title = "Shipped", taskStatus = "DONE" });
+    var card = await scope.AddCardAsync(shipped.Lists.Single().Id, "Shipped already");
+
+    using var response = await scope.SendAsync(HttpMethod.Patch, $"/cards/{card.Id}", new { isCompleted = false });
+
+    Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    Assert.True((await scope.GetBoardAsync()).Card(card.Id).IsCompleted);
   }
 
   [Fact]
   public async Task UpdateCard_WithoutCompletionChange_StaysInList()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BASIC", null);
-    var activeList = ListWithStatus(board, "IN_PROGRESS");
-    var created = await CreateCardAsync(scope, board, activeList.Id, "Polish");
-    var card = FindCard(created, "Polish");
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
+    var activeList = ListWithStatus(scope.Board, "IN_PROGRESS");
+    var card = await scope.AddCardAsync(activeList.Id, "Polish");
 
-    var updated = await UpdateCardAsync(scope, board, card.Id, new { title = "Polish UI" });
+    var updated = await scope.UpdateCardAsync(card.Id, new { title = "Polish UI" });
 
-    var renamed = FindCard(updated, "Polish UI");
+    var renamed = updated.Card(card.Id);
+    Assert.Equal("Polish UI", renamed.Title);
     Assert.Equal(activeList.Id, renamed.ListId);
     Assert.False(renamed.IsCompleted);
   }
@@ -226,28 +230,18 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [Fact]
   public async Task CardSize_CanBeSetKeptAndCleared()
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BASIC", null);
-    var created = await SendForBoardAsync(
-      scope,
-      HttpMethod.Post,
-      $"{BoardPath(scope, board)}/lists/{ListWithStatus(board, "TODO").Id}/cards",
-      new { title = "Size me", size = "xs" });
-    var card = FindCard(created, "Size me");
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
+    var card = await scope.AddCardAsync(ListWithStatus(scope.Board, "TODO").Id, new { title = "Size me", size = "xs" });
     Assert.Equal("XS", card.Size);
 
-    var updated = await UpdateCardAsync(scope, board, card.Id, new { size = "XL" });
-    Assert.Equal("XL", FindCard(updated, "Size me").Size);
+    var updated = await scope.UpdateCardAsync(card.Id, new { size = "XL" });
+    Assert.Equal("XL", updated.Card(card.Id).Size);
 
-    var kept = await UpdateCardAsync(scope, board, card.Id, new { title = "Sized" });
-    Assert.Equal("XL", FindCard(kept, "Sized").Size);
+    var kept = await scope.UpdateCardAsync(card.Id, new { title = "Sized" });
+    Assert.Equal("XL", kept.Card(card.Id).Size);
 
-    var cleared = await UpdateCardAsync(
-      scope,
-      board,
-      card.Id,
-      new { clearSize = true });
-    Assert.Null(FindCard(cleared, "Sized").Size);
+    var cleared = await scope.UpdateCardAsync(card.Id, new { clearSize = true });
+    Assert.Null(cleared.Card(card.Id).Size);
   }
 
   [Theory]
@@ -255,16 +249,14 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
   [InlineData("30")]
   public async Task CardSize_Unknown_ReturnsValidationProblem(string size)
   {
-    var scope = await CreateScopeAsync();
-    var board = await CreateBoardAsync(scope, "BASIC", null);
+    var scope = await BoardScope.CreateAsync(Api, "BASIC");
 
-    var response = await Api.SendAsync(
+    using var response = await scope.SendAsync(
       HttpMethod.Post,
-      $"{BoardPath(scope, board)}/lists/{ListWithStatus(board, "TODO").Id}/cards",
-      scope.AccessToken,
+      $"/lists/{ListWithStatus(scope.Board, "TODO").Id}/cards",
       new { title = "Too odd", size });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "Size");
   }
 
   private static string[] StatusesOf(BoardResponse board) =>
@@ -273,90 +265,11 @@ public sealed class BoardWorkflowEndpointsTests(ApiTestApplicationFactory factor
       .Select(list => list.TaskStatus)
       .ToArray();
 
-  private static string BoardPath(TestScope scope, BoardResponse board) =>
-    $"/workspaces/{scope.WorkspaceId}/projects/{scope.ProjectId}/boards/{board.Id}";
-
   private static BoardListResponse ListWithStatus(BoardResponse board, string status) =>
     board.Lists
       .OrderBy(list => list.Position)
       .First(list => list.TaskStatus == status);
 
-  private static BoardCardResponse FindCard(BoardResponse board, string title) =>
-    board.Lists
-      .SelectMany(list => list.Cards)
-      .Single(card => card.Title == title);
-
-  private Task<BoardResponse> CreateCardAsync(
-    TestScope scope,
-    BoardResponse board,
-    string listId,
-    string title)
-  {
-    return SendForBoardAsync(
-      scope,
-      HttpMethod.Post,
-      $"{BoardPath(scope, board)}/lists/{listId}/cards",
-      new { title });
-  }
-
-  private Task<BoardResponse> MoveCardAsync(
-    TestScope scope,
-    BoardResponse board,
-    string cardId,
-    string listId)
-  {
-    return SendForBoardAsync(
-      scope,
-      HttpMethod.Patch,
-      $"{BoardPath(scope, board)}/cards/{cardId}/move",
-      new { listId });
-  }
-
-  private Task<BoardResponse> UpdateCardAsync(
-    TestScope scope,
-    BoardResponse board,
-    string cardId,
-    object body)
-  {
-    return SendForBoardAsync(
-      scope,
-      HttpMethod.Patch,
-      $"{BoardPath(scope, board)}/cards/{cardId}",
-      body);
-  }
-
-  private Task<BoardResponse> SendForBoardAsync(
-    TestScope scope,
-    HttpMethod method,
-    string path,
-    object body)
-  {
-    return Api.SendForAsync<BoardResponse>(method, path, scope.AccessToken, body);
-  }
-
-  private async Task<TestScope> CreateScopeAsync()
-  {
-    var owner = await Api.RegisterAsync("Workflow Tester");
-    var workspace = await Api.CreateWorkspaceAsync(owner.AccessToken, "Workflow Team");
-    var project = await Api.CreateProjectAsync(owner.AccessToken, workspace.Id, "Workflow");
-
-    return new TestScope(owner.AccessToken, workspace.Id, project.Id);
-  }
-
-  private Task<BoardResponse> CreateBoardAsync(
-    TestScope scope,
-    string template,
-    string[]? customListTitles) =>
-    Api.CreateBoardAsync(
-      scope.AccessToken,
-      scope.WorkspaceId,
-      scope.ProjectId,
-      template,
-      customListTitles,
-      "Workflow board");
-
-  private sealed record TestScope(
-    string AccessToken,
-    string WorkspaceId,
-    string ProjectId);
+  private static Task<BoardResponse> MoveCardAsync(BoardScope scope, string cardId, string listId) =>
+    scope.SendForAsync<BoardResponse>(HttpMethod.Patch, $"/cards/{cardId}/move", new { listId });
 }

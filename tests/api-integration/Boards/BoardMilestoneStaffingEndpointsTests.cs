@@ -156,7 +156,7 @@ public sealed class BoardMilestoneStaffingEndpointsTests(ApiTestApplicationFacto
       $"/milestones/{release.Launch.Id}/staffing-proposal",
       new { people = new[] { outsider.User.Id } });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "People");
   }
 
   [Fact]
@@ -175,8 +175,42 @@ public sealed class BoardMilestoneStaffingEndpointsTests(ApiTestApplicationFacto
       $"/milestones/{release.Launch.Id}/staffing",
       new { changes = new[] { new { cardId = done.Id, userId = release.Grace.User.Id } } });
 
-    Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
-    Assert.Equal(HttpStatusCode.BadRequest, toDone.StatusCode);
+    await ApiAssert.ValidationErrorAsync(empty, "Changes");
+    await ApiAssert.ValidationErrorAsync(toDone, "Changes");
+  }
+
+  [Fact]
+  public async Task Apply_ToACardOffTheBoard_IsRejected_AndChangesNothing()
+  {
+    var release = await OverloadedAsync();
+
+    using var response = await release.Scope.SendAsync(
+      HttpMethod.Post,
+      $"/milestones/{release.Launch.Id}/staffing",
+      new
+      {
+        changes = new[]
+        {
+          new { cardId = release.Side.Id, userId = release.Grace.User.Id },
+          new { cardId = Guid.NewGuid().ToString(), userId = release.Grace.User.Id }
+        }
+      });
+
+    await ApiAssert.ValidationErrorAsync(response, "Changes");
+    var side = (await release.Scope.GetBoardAsync()).Card(release.Side.Id);
+    Assert.Equal(release.Ada.User.Id, Assert.Single(side.Assignees).UserId);
+  }
+
+  [Fact]
+  public async Task Proposal_ForACompletedMilestone_HasNothingToPlan()
+  {
+    var release = await OverloadedAsync();
+    await release.Scope.UpdateCardAsync(release.Launch.Id, new { isCompleted = true });
+
+    using var response = await release.Scope.SendAsync(
+      HttpMethod.Post, $"/milestones/{release.Launch.Id}/staffing-proposal", new { });
+
+    await ApiAssert.ValidationErrorAsync(response, "milestoneId");
   }
 
   [Fact]

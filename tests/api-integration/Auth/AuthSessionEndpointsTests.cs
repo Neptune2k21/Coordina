@@ -92,6 +92,29 @@ public sealed class AuthSessionEndpointsTests(ApiTestApplicationFactory factory)
   }
 
   [Fact]
+  public async Task Logout_WithoutTheCsrfHeader_IsForbidden_AndKeepsTheSession()
+  {
+    using var registered = await RegisterAsync();
+    var cookie = CookieOf(registered);
+
+    using var loggedOut = await SendWithCookieAsync("/auth/logout", cookie, withCsrfHeader: false);
+    using var refreshed = await SendWithCookieAsync("/auth/refresh", cookie);
+
+    Assert.Equal(HttpStatusCode.Forbidden, loggedOut.StatusCode);
+    Assert.False(loggedOut.Headers.Contains("Set-Cookie"));
+    Assert.Equal(HttpStatusCode.OK, refreshed.StatusCode);
+  }
+
+  [Fact]
+  public async Task Logout_WithoutACookie_StillClearsIt()
+  {
+    using var loggedOut = await SendWithCookieAsync("/auth/logout", cookie: null);
+
+    Assert.Equal(HttpStatusCode.NoContent, loggedOut.StatusCode);
+    Assert.Contains("expires=Thu, 01 Jan 1970", Assert.Single(loggedOut.Headers.GetValues("Set-Cookie")), StringComparison.OrdinalIgnoreCase);
+  }
+
+  [Fact]
   public async Task Login_WithAWrongPassword_SetsNoCookie()
   {
     using var registered = await RegisterAsync();

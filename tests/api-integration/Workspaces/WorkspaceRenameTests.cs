@@ -42,16 +42,21 @@ public sealed class WorkspaceRenameTests(ApiTestApplicationFactory factory)
     Assert.Equal("Launch Team", after.Name);
   }
 
-  [Fact]
-  public async Task Rename_TooLong_ReturnsBadRequest()
+  [Theory]
+  [InlineData(80, true)]
+  [InlineData(81, false)]
+  public async Task Name_HoldsUpTo80Characters(int length, bool withinLimit)
   {
     var owner = await Api.RegisterAsync();
     var workspace = await Api.CreateWorkspaceAsync(owner.AccessToken, "Launch Team");
 
-    using var response = await Api.SendAsync(
-      HttpMethod.Patch, WorkspacePath(workspace), owner.AccessToken, new { name = new string('a', 81) });
+    using var created = await Api.SendAsync(
+      HttpMethod.Post, "/workspaces", owner.AccessToken, new { name = new string('a', length) });
+    using var renamed = await Api.SendAsync(
+      HttpMethod.Patch, WorkspacePath(workspace), owner.AccessToken, new { name = new string('a', length) });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.WithinLimitAsync(created, withinLimit, "name");
+    await ApiAssert.WithinLimitAsync(renamed, withinLimit, "name");
   }
 
   [Fact]

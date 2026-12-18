@@ -81,7 +81,7 @@ public sealed class BoardListEndpointsTests(ApiTestApplicationFactory factory)
 
     var response = await SendAsync(HttpMethod.Patch, ListPath(board, "Open"), new { position });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "Position");
   }
 
   [Fact]
@@ -91,7 +91,7 @@ public sealed class BoardListEndpointsTests(ApiTestApplicationFactory factory)
 
     var response = await SendAsync(HttpMethod.Patch, ListPath(board, "Open"), new { });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "Title");
   }
 
   [Fact]
@@ -145,9 +145,9 @@ public sealed class BoardListEndpointsTests(ApiTestApplicationFactory factory)
     var intoItself = await SendAsync(HttpMethod.Delete, $"{ListPath(board, "Doing")}?moveCardsTo={doing.Id}");
     var intoUnknown = await SendAsync(HttpMethod.Delete, $"{ListPath(board, "Doing")}?moveCardsTo={Guid.NewGuid()}");
 
-    Assert.Equal(
-      [HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.NotFound],
-      [withoutTarget.StatusCode, intoItself.StatusCode, intoUnknown.StatusCode]);
+    await ApiAssert.ValidationErrorAsync(withoutTarget, "MoveCardsTo");
+    await ApiAssert.ValidationErrorAsync(intoItself, "MoveCardsTo");
+    Assert.Equal(HttpStatusCode.NotFound, intoUnknown.StatusCode);
     Assert.Equal("Keep me", Assert.Single(ListNamed(await GetBoardAsync(), "Doing").Cards).Title);
   }
 

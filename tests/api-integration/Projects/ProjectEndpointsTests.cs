@@ -220,13 +220,14 @@ public sealed class ProjectEndpointsTests(ApiTestApplicationFactory factory)
   }
 
   [Fact]
-  public async Task ProjectOwner_MustBeWorkspaceMember()
+  public async Task ProjectOwner_MustBeWorkspaceMember_WhenCreatingOrHandingOver()
   {
     var owner = await Api.RegisterAsync();
     var outsider = await Api.RegisterAsync();
     var workspace = await Api.CreateWorkspaceAsync(owner.AccessToken, "Owner Guard");
+    var project = await Api.CreateProjectAsync(owner.AccessToken, workspace.Id, "Guarded");
 
-    var response = await Api.SendAsync(
+    using var created = await Api.SendAsync(
       HttpMethod.Post,
       $"/workspaces/{workspace.Id}/projects",
       owner.AccessToken,
@@ -235,8 +236,39 @@ public sealed class ProjectEndpointsTests(ApiTestApplicationFactory factory)
         name = "Invalid owner",
         projectOwnerId = outsider.User.Id
       });
+    using var handedOver = await Api.SendAsync(
+      HttpMethod.Patch,
+      $"/workspaces/{workspace.Id}/projects/{project.Id}",
+      owner.AccessToken,
+      new { projectOwnerId = outsider.User.Id });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(created, "ProjectOwnerId");
+    await ApiAssert.ValidationErrorAsync(handedOver, "ProjectOwnerId");
+    var unchanged = await Api.GetProjectAsync(owner.AccessToken, workspace.Id, project.Id);
+    Assert.Equal(owner.User.Id, unchanged.ProjectOwnerId);
+  }
+
+  [Fact]
+  public async Task Projects_ForNonMember_CannotBeCreatedChangedOrDeleted()
+  {
+    var owner = await Api.RegisterAsync();
+    var outsider = await Api.RegisterAsync();
+    var workspace = await Api.CreateWorkspaceAsync(owner.AccessToken, "Private");
+    var project = await Api.CreateProjectAsync(owner.AccessToken, workspace.Id, "Private project");
+    var projectPath = $"/workspaces/{workspace.Id}/projects/{project.Id}";
+
+    using var created = await Api.SendAsync(
+      HttpMethod.Post, $"/workspaces/{workspace.Id}/projects", outsider.AccessToken, new { name = "Intruder" });
+    using var updated = await Api.SendAsync(HttpMethod.Patch, projectPath, outsider.AccessToken, new { name = "Taken" });
+    using var archived = await Api.SendAsync(HttpMethod.Delete, projectPath, outsider.AccessToken);
+    using var deleted = await Api.SendAsync(HttpMethod.Delete, $"{projectPath}/permanent", outsider.AccessToken);
+
+    Assert.All(
+      new[] { created, updated, archived, deleted },
+      response => Assert.Equal(HttpStatusCode.NotFound, response.StatusCode));
+    var unchanged = await Api.GetProjectAsync(owner.AccessToken, workspace.Id, project.Id);
+    Assert.Equal(("Private project", "ACTIVE"), (unchanged.Name, unchanged.Status));
+    Assert.Single(await Api.ListProjectsAsync(owner.AccessToken, workspace.Id));
   }
 
   [Fact]

@@ -39,8 +39,7 @@ public sealed class BoardMilestoneEndpointsTests(ApiTestApplicationFactory facto
       $"/cards/{card.Id}",
       new { milestoneDate = Today.AddDays(-1) });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    Assert.Contains("MilestoneDate", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    await ApiAssert.ValidationErrorAsync(response, "MilestoneDate");
   }
 
   [Fact]

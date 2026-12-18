@@ -97,7 +97,7 @@ public sealed class BoardMilestoneScopeEndpointsTests(ApiTestApplicationFactory 
       $"/milestones/{release.Launch.Id}/scope-cut",
       new { cardIds = Array.Empty<string>() });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "CardIds");
   }
 
   [Fact]
@@ -112,7 +112,7 @@ public sealed class BoardMilestoneScopeEndpointsTests(ApiTestApplicationFactory 
       $"/milestones/{launch.Id}/scope-proposal",
       new { });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "milestoneId");
   }
 
   [Fact]

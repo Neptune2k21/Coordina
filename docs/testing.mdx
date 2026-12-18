@@ -113,7 +113,11 @@ Test classes derive from `ApiTest`, which provides:
 | `Factory` | The running API, to resolve a service or replace one |
 
 `BoardScope` creates an owner, a workspace, a project and a board in one line.
-A setup request that fails reports its method, URL, status and body. The records
+A setup request that fails reports its method, URL, status and body.
+`ApiAssert.ValidationErrorAsync` checks that a refusal names the field under
+test, since a bare 400 also passes when another rule rejects the request.
+`ApiAssert.WithinLimitAsync` does the same for a limit: the value at the limit
+is stored, one past it is rejected on its field. The records
 in `tests/api-integration/Support/ApiContracts.cs` mirror the JSON the web client
 receives.
 

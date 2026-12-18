@@ -177,7 +177,7 @@ public sealed class BoardCardEndpointsTests(ApiTestApplicationFactory factory)
       $"/lists/{scope.FirstList.Id}/cards",
       new { title = "Invalid assignment", assigneeIds = new[] { outsider.User.Id } });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "AssigneeIds");
   }
 
   [Fact]
@@ -190,7 +190,7 @@ public sealed class BoardCardEndpointsTests(ApiTestApplicationFactory factory)
       $"/lists/{scope.FirstList.Id}/cards",
       new { title = "Past due", dueDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)) });
 
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    await ApiAssert.ValidationErrorAsync(response, "DueDate");
   }
 
   [Fact]
