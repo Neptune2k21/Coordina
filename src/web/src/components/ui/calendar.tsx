@@ -3,6 +3,7 @@ import { useMemo, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { uiLocale } from "@/lib/locale"
 
 type CalendarProps = {
   value?: string | null
@@ -52,7 +53,7 @@ export function Calendar({
           <CaretLeft className="size-3.5" />
         </Button>
         <div className="min-w-0 flex-1 truncate text-center text-xs font-semibold">
-          {visibleMonth.toLocaleDateString(undefined, {
+          {visibleMonth.toLocaleDateString(uiLocale, {
             month: "long",
             year: "numeric",
           })}

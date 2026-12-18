@@ -10,7 +10,7 @@ test("user can register, sign out and sign in", async ({ page }) => {
   await page.getByLabel("Full name").fill("Ada Lovelace")
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Password").fill("Password123!")
-  await page.getByRole("button", { name: /create workspace account/i }).click()
+  await page.getByRole("button", { name: /^create account$/i }).click()
 
   await expect(
     page.getByRole("heading", {

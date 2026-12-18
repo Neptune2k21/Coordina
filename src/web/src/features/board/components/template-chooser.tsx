@@ -28,7 +28,7 @@ export function TemplateChooser({
   onCreate,
 }: TemplateChooserProps) {
   const { templates, status, retry } = useBoardTemplates()
-  const [includeExampleCards, setIncludeExampleCards] = useState(true)
+  const [includeExampleCards, setIncludeExampleCards] = useState(false)
   const [customLists, setCustomLists] = useState("To Do, Doing, Review, Done")
   const exampleCardsId = useId()
   const customListTitles = useMemo(

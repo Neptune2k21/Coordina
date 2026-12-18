@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
+import { roleLabel } from "@/features/workspaces/role-label"
 
 export function WorkspaceList() {
   const { activeWorkspace, setActiveWorkspaceId, workspaces } = useWorkspaces()
@@ -32,7 +33,7 @@ export function WorkspaceList() {
                 <Buildings className="size-4" />
               </span>
               <span className="rounded-full border border-zinc-950/10 bg-white/74 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground dark:border-white/10 dark:bg-white/[0.06]">
-                {workspace.role}
+                {roleLabel(workspace.role)}
               </span>
             </div>
             <CardTitle className="pt-1 text-base">{workspace.name}</CardTitle>

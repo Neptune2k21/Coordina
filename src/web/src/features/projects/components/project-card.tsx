@@ -29,6 +29,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { ProjectIconMark } from "@/features/projects/components/project-personalization"
 import type { Project } from "@/types/project"
+import { uiLocale } from "@/lib/locale"
 
 type ProjectCardProps = {
   isMutating: boolean
@@ -59,14 +60,20 @@ export function ProjectCard({
   const canPermanentlyDelete = isWorkspaceOwner
 
   return (
-    <Card className="bg-white transition-colors hover:bg-zinc-50 dark:bg-white/[0.045] dark:hover:bg-white/[0.07]">
+    <Card className="relative bg-white transition-colors hover:bg-zinc-50 dark:bg-white/[0.045] dark:hover:bg-white/[0.07]">
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <ProjectIconMark icon={project.icon} color={project.color} />
               <CardTitle className="truncate text-base">
-                {project.name}
+                <button
+                  type="button"
+                  className="rounded-sm text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2"
+                  onClick={() => onOpen?.(project.id)}
+                >
+                  {project.name}
+                </button>
               </CardTitle>
             </div>
             <CardDescription className="mt-2 flex flex-wrap items-center gap-2">
@@ -74,11 +81,6 @@ export function ProjectCard({
                 <span className="font-mono">{project.key}</span>
               ) : null}
               <StatusBadge status={project.status} />
-              {project.color ? (
-                <span className="rounded-md border border-zinc-950/10 px-2 py-0.5 text-[11px] dark:border-white/10">
-                  {project.color}
-                </span>
-              ) : null}
             </CardDescription>
           </div>
           <DropdownMenu>
@@ -87,7 +89,7 @@ export function ProjectCard({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-9 shrink-0 rounded-md"
+                className="relative z-10 size-9 shrink-0 rounded-md"
                 aria-label={`${project.name} actions`}
               >
                 {isMutating ? (
@@ -148,7 +150,7 @@ export function ProjectCard({
         <Button
           type="button"
           variant="outline"
-          className="h-9 rounded-md"
+          className="relative z-10 h-9 rounded-md"
           onClick={() => onOpen?.(project.id)}
         >
           <Kanban className="size-4" weight="bold" />
@@ -158,7 +160,7 @@ export function ProjectCard({
           <span>Owner: {project.projectOwnerName ?? "Workspace member"}</span>
           <span>
             Updated{" "}
-            {new Intl.DateTimeFormat(undefined, {
+            {new Intl.DateTimeFormat(uiLocale, {
               dateStyle: "medium",
             }).format(new Date(project.updatedAt))}
           </span>
@@ -166,6 +168,12 @@ export function ProjectCard({
       </CardContent>
     </Card>
   )
+}
+
+const statusLabels: Record<Project["status"], string> = {
+  ACTIVE: "Active",
+  ARCHIVED: "Archived",
+  COMPLETED: "Completed",
 }
 
 function StatusBadge({ status }: { status: Project["status"] }) {
@@ -176,5 +184,5 @@ function StatusBadge({ status }: { status: Project["status"] }) {
         ? "border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-200"
         : "border-zinc-500/20 bg-zinc-500/10 text-zinc-700 dark:text-zinc-200"
 
-  return <Badge className={className}>{status}</Badge>
+  return <Badge className={className}>{statusLabels[status]}</Badge>
 }

@@ -95,7 +95,8 @@ export function AuthForm({ mode, isSubmitting, onSubmit }: AuthFormProps) {
           name="password"
           label="Password"
           type="password"
-          placeholder="At least 8 characters"
+          placeholder={isRegister ? "Choose a password" : "Your password"}
+          description={isRegister ? "At least 8 characters." : undefined}
           autoComplete={isRegister ? "new-password" : "current-password"}
         />
       </FieldGroup>
@@ -114,7 +115,7 @@ export function AuthForm({ mode, isSubmitting, onSubmit }: AuthFormProps) {
         ) : (
           <ShieldCheck className="size-4" weight="bold" />
         )}
-        {isRegister ? "Create workspace account" : "Sign in to Coordina"}
+        {isRegister ? "Create account" : "Sign in to Coordina"}
         <ArrowRight className="size-4" />
       </Button>
     </form>

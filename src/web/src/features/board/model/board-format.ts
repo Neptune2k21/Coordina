@@ -1,5 +1,6 @@
 import { dateFromKey, todayDateKey } from "@/features/board/model/dates"
 import type { BoardCardPriority } from "@/types/task"
+import { uiLocale } from "@/lib/locale"
 
 export function priorityDot(priority: BoardCardPriority | null) {
   return priority === "HIGH"
@@ -65,7 +66,7 @@ export function initials(value?: string | null) {
 }
 
 export function shortDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(uiLocale, {
     month: "short",
     day: "numeric",
   }).format(dateFromKey(value))
@@ -76,7 +77,7 @@ export function userLabel(user: { name: string | null; email: string | null }) {
 }
 
 export function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(uiLocale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value))

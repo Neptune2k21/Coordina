@@ -6,3 +6,4 @@ export {
   WorkspaceProvider,
   useWorkspaces,
 } from "@/features/workspaces/workspace-context"
+export { roleLabel } from "@/features/workspaces/role-label"

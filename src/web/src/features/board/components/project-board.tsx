@@ -134,9 +134,6 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <p className="truncate text-sm font-semibold">{project.name}</p>
-            <Badge className="h-5 rounded-sm px-1.5 font-mono text-[10px]">
-              {board.template}
-            </Badge>
             {isReadOnly ? (
               <Badge className="h-5 rounded-sm bg-zinc-950/5 px-1.5 text-[10px] text-muted-foreground dark:bg-white/10">
                 READ ONLY
