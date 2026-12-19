@@ -88,6 +88,28 @@ public sealed class MyWorkEndpointsTests(ApiTestApplicationFactory factory)
   }
 
   [Fact]
+  public async Task Milestones_ShowTheNextOpenOneOfEachProject_SoonestFirst()
+  {
+    var scope = await BoardScope.CreateAsync(Api);
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+    var shipped = await scope.AddCardAsync(scope.FirstList.Id, "Beta");
+    await scope.UpdateCardAsync(shipped.Id, new { milestoneDate = today.AddDays(5), isCompleted = true });
+    var launch = await scope.AddCardAsync(scope.FirstList.Id, new { title = "Launch", size = "M" });
+    await scope.UpdateCardAsync(launch.Id, new { milestoneDate = today.AddDays(40) });
+    var later = await scope.AddCardAsync(scope.FirstList.Id, "Version 2");
+    await scope.UpdateCardAsync(later.Id, new { milestoneDate = today.AddDays(90) });
+    var other = await AddProjectWithCardAsync(scope, "Other", new { title = "Demo day" });
+    await MarkMilestoneAsync(scope, other, "Demo day", today.AddDays(12));
+    await AddProjectWithCardAsync(scope, "Plain", new { title = "No milestone" });
+
+    var work = await GetWorkAsync(scope);
+
+    Assert.Equal(["Demo day", "Launch"], work.Milestones.Select(entry => entry.Milestone.Title));
+    Assert.Equal(other, work.Milestones.First().Project.Id);
+    Assert.All(work.Milestones, entry => Assert.NotNull(entry.Milestone.ForecastDate));
+  }
+
+  [Fact]
   public async Task Get_ForAWorkspaceTheUserIsNotIn_ReturnsNotFound()
   {
     var scope = await BoardScope.CreateAsync(Api);
@@ -139,6 +161,18 @@ public sealed class MyWorkEndpointsTests(ApiTestApplicationFactory factory)
       card);
 
     return project.Id;
+  }
+
+  private async Task MarkMilestoneAsync(BoardScope scope, string projectId, string title, DateOnly target)
+  {
+    var path = $"/workspaces/{scope.Workspace.Id}/projects/{projectId}";
+    var board = await Api.SendForAsync<BoardResponse>(HttpMethod.Get, $"{path}/board", scope.Owner.AccessToken);
+    var card = board.Lists.SelectMany(list => list.Cards).Single(card => card.Title == title);
+    await Api.SendForAsync<BoardResponse>(
+      HttpMethod.Patch,
+      $"{path}/boards/{board.Id}/cards/{card.Id}",
+      scope.Owner.AccessToken,
+      new { milestoneDate = target });
   }
 
   private static string[] Titles(IEnumerable<MyWorkItemResponse> items) =>

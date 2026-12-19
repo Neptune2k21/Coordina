@@ -4,9 +4,8 @@ import {
   UsersThree,
   WarningCircle,
 } from "@phosphor-icons/react"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 
-import { Tag, type Tone } from "@/components/ui/badge"
 import { Button, IconButton } from "@/components/ui/button"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { BoardCalibrationSummary } from "@/features/board/components/board-calibration-summary"
@@ -19,41 +18,28 @@ import { MilestoneStaffingDialog } from "@/features/board/components/milestone-s
 import type { MilestoneScopeActions } from "@/features/board/hooks/use-milestone-scope"
 import type { MilestoneStaffingActions } from "@/features/board/hooks/use-milestone-staffing"
 import { shortDate } from "@/features/board/model/board-format"
-import { todayDateKey } from "@/features/board/model/dates"
 import {
-  addDays,
-  chanceBy,
-  daysBetween,
-  forecastCurve,
-  forecastDots,
-} from "@/features/board/model/forecast-dots"
+  LikelyDates,
+  MilestoneStatusTag,
+  OnTimeFigure,
+} from "@/features/board/components/milestone-glance"
+import { useMilestoneForecast } from "@/features/board/hooks/use-milestone-forecast"
+import { addDays, chanceBy } from "@/features/board/model/forecast-dots"
 import { canProposeScope } from "@/features/board/model/milestone-scope"
 import { canOptimizeStaffing } from "@/features/board/model/milestone-staffing"
 import {
   describeDriver,
   describeSlip,
   describeUnsized,
-  milestoneStatusLabels,
+  isOnTrack,
   orderMilestones,
+  percent,
 } from "@/features/board/model/milestones"
 import { cn } from "@/lib/utils"
-import type {
-  BoardLearning,
-  BoardMilestone,
-  BoardMilestoneStatus,
-} from "@/types/task"
+import type { BoardLearning, BoardMilestone } from "@/types/task"
 import type { WorkspaceMember } from "@/types/workspace"
 
 const collapsedCount = 3
-const onTrackAt = 0.85
-
-const statusTone: Record<BoardMilestoneStatus, Tone> = {
-  ON_TRACK: "moss",
-  AT_RISK: "prob",
-  LATE: "prob",
-  OVERDUE: "danger",
-  COMPLETED: "moss",
-}
 
 type BoardMilestoneBannerProps = {
   milestones: BoardMilestone[]
@@ -64,23 +50,8 @@ type BoardMilestoneBannerProps = {
   staffingActions?: MilestoneStaffingActions | null
   members?: WorkspaceMember[]
   isReadOnly?: boolean
-}
-
-function useForecast(milestone: BoardMilestone) {
-  return useMemo(() => {
-    const today = todayDateKey()
-    const curve = forecastCurve(milestone, today)
-    return {
-      today,
-      curve,
-      dots: curve ? forecastDots(curve) : [],
-      targetDay: daysBetween(today, milestone.targetDate),
-    }
-  }, [milestone])
-}
-
-function percent(share: number) {
-  return Math.round(share * 100)
+  /** The milestone whose forecast opens first, from a link. */
+  initialOpenId?: string | null
 }
 
 /** The project's milestones on one line each; a click opens the full forecast. */
@@ -93,9 +64,10 @@ export function BoardMilestoneBanner({
   staffingActions = null,
   members = [],
   isReadOnly = false,
+  initialOpenId = null,
 }: BoardMilestoneBannerProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openId, setOpenId] = useState(initialOpenId)
   const [scoping, setScoping] = useState<BoardMilestone | null>(null)
   const [staffing, setStaffing] = useState<BoardMilestone | null>(null)
 
@@ -211,9 +183,8 @@ function MilestoneRow({
   onOpen,
   ...actions
 }: MilestoneActionsProps & { onOpen: () => void }) {
-  const { dots, targetDay } = useForecast(milestone)
+  const { dots, targetDay } = useMilestoneForecast(milestone)
   const unsized = describeUnsized(milestone)
-  const isGood = (milestone.onTime ?? 0) >= onTrackAt
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md border border-line bg-surface px-3.5 py-2 elevation-1">
@@ -227,34 +198,9 @@ function MilestoneRow({
       >
         {milestone.title}
       </button>
-      {milestone.onTime !== null && milestone.status !== "COMPLETED" ? (
-        <span className="text-[14px] whitespace-nowrap text-ink-2">
-          <b
-            className={cn(
-              "font-display text-title-3",
-              isGood ? "text-moss" : "text-prob"
-            )}
-          >
-            {percent(milestone.onTime)}%
-          </b>{" "}
-          by {shortDate(milestone.targetDate)}
-        </span>
-      ) : (
-        <span className="text-caption text-muted">
-          target {shortDate(milestone.targetDate)}
-        </span>
-      )}
-      {milestone.forecastDate ? (
-        <span className="font-mono text-data whitespace-nowrap text-muted">
-          likely {shortDate(milestone.forecastDate)}
-          {milestone.commitDate
-            ? ` · safe bet ${shortDate(milestone.commitDate)}`
-            : ""}
-        </span>
-      ) : null}
-      <Tag tone={statusTone[milestone.status]} dot>
-        {milestoneStatusLabels[milestone.status]}
-      </Tag>
+      <OnTimeFigure milestone={milestone} />
+      <LikelyDates milestone={milestone} />
+      <MilestoneStatusTag milestone={milestone} />
       {unsized ? (
         <span className="inline-flex items-center gap-1 text-caption text-warn">
           <WarningCircle className="size-3.5" weight="fill" />
@@ -288,7 +234,7 @@ function MilestoneForecastSheet({
   onSelectCard: (cardId: string) => void
   onSaveTarget?: (milestone: BoardMilestone, date: string) => Promise<void>
 }) {
-  const { today, curve, dots, targetDay } = useForecast(milestone)
+  const { today, curve, dots, targetDay } = useMilestoneForecast(milestone)
   const [draftDay, setDraftDay] = useState(targetDay)
   const [isSaving, setIsSaving] = useState(false)
   const isMoved = draftDay !== targetDay
@@ -298,7 +244,7 @@ function MilestoneForecastSheet({
       : curve
         ? chanceBy(curve, draftDay)
         : null
-  const isGood = share !== null && share >= onTrackAt
+  const isGood = share !== null && isOnTrack(share)
   const slip = describeSlip(milestone.slipDays ?? null)
   const unsized = describeUnsized(milestone)
   const draftDate = addDays(today, draftDay)

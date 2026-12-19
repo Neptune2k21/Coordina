@@ -345,10 +345,16 @@ public sealed record BoardCardDependencyAnalysisResponse(
 
 public sealed record MyWorkResponse(
   string WorkspaceId,
+  IReadOnlyCollection<MyWorkMilestoneResponse> Milestones,
   IReadOnlyCollection<MyWorkItemResponse> Now,
   IReadOnlyCollection<MyWorkItemResponse> Next,
   int NextTotal,
   IReadOnlyCollection<MyWorkItemResponse> Blocked);
+
+public sealed record MyWorkMilestoneResponse(
+  MyWorkProjectResponse Project,
+  string BoardId,
+  BoardMilestoneResponse Milestone);
 
 public sealed record MyWorkItemResponse(
   MyWorkProjectResponse Project,

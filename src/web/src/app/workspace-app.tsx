@@ -76,6 +76,9 @@ function MyWorkRoute() {
       onOpenCard={(projectId, cardId) =>
         void navigate(`/app/projects/${projectId}?card=${cardId}`)
       }
+      onOpenMilestone={(projectId, cardId) =>
+        void navigate(`/app/projects/${projectId}?forecast=${cardId}`)
+      }
     />
   )
 }

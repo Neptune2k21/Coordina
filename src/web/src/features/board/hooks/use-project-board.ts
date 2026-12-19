@@ -133,6 +133,17 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     }
   }, [accessToken, boardId, project.id, workspace.id])
 
+  // A milestone in My work links to its forecast: ?forecast={cardId}.
+  const [linkedForecastId] = useState(() =>
+    new URLSearchParams(window.location.search).get("forecast")
+  )
+
+  useEffect(() => {
+    if (linkedForecastId) {
+      window.history.replaceState({}, "", window.location.pathname)
+    }
+  }, [linkedForecastId])
+
   // A link from My work opens its card: /app/projects/{id}?card={cardId}.
   useEffect(() => {
     const linkedCardId = new URLSearchParams(window.location.search).get("card")
@@ -277,6 +288,7 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
 
   return {
     board,
+    linkedForecastId,
     boardGraph: resource.boardGraph,
     boardLabels,
     canDeleteAnyComment,

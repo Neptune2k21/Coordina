@@ -5,15 +5,16 @@ import {
   screen,
   within,
 } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { MyWorkPage } from "@/features/work/components/my-work-page"
 import * as workApi from "@/features/work/work-api"
 import { ApiError } from "@/lib/api"
-import type { MyWork, MyWorkItem } from "@/types/work"
+import type { MyWork, MyWorkItem, MyWorkMilestone } from "@/types/work"
 
 vi.mock("@/features/work/work-api")
-vi.mock("@/features/projects", () => ({ ProjectIconMark: () => null }))
+vi.mock("@/features/projects", () => ({ ProjectDot: () => null }))
 vi.mock("@/features/auth", () => ({
   useAuth: () => ({ session: { accessToken: "token" }, signOut: vi.fn() }),
 }))
@@ -64,9 +65,49 @@ function item(title: string, overrides: Partial<MyWorkItem> = {}): MyWorkItem {
   }
 }
 
+function milestone(title: string): MyWorkMilestone {
+  return {
+    project: {
+      id: "project",
+      name: "Launch",
+      key: null,
+      icon: null,
+      color: null,
+    },
+    boardId: "board",
+    milestone: {
+      cardId: `card-${title}`,
+      title,
+      targetDate: "2027-02-01",
+      status: "AT_RISK",
+      forecastDate: "2027-02-04",
+      commitDate: "2027-02-12",
+      bestCaseDate: "2027-01-25",
+      worstCaseDate: "2027-02-20",
+      unlimitedTeamDate: "2027-01-30",
+      onTime: 0.42,
+      slipDays: 3,
+      openCardCount: 6,
+      unsizedCardCount: 0,
+      drivers: [],
+    },
+  }
+}
+
+function renderPage(
+  props: Partial<React.ComponentProps<typeof MyWorkPage>> = {}
+) {
+  return render(
+    <MemoryRouter>
+      <MyWorkPage onOpenCard={vi.fn()} onOpenMilestone={vi.fn()} {...props} />
+    </MemoryRouter>
+  )
+}
+
 function work(overrides: Partial<MyWork> = {}): MyWork {
   return {
     workspaceId: "workspace",
+    milestones: [],
     now: [],
     next: [],
     nextTotal: 0,
@@ -81,7 +122,7 @@ describe("MyWorkPage", () => {
     vi.resetAllMocks()
   })
 
-  it("shows each section with its cards and why they rank there", async () => {
+  it("keeps my cards apart from the ones nobody owns", async () => {
     vi.mocked(workApi.getMyWork).mockResolvedValue(
       work({
         now: [item("Doing it")],
@@ -90,13 +131,18 @@ describe("MyWorkPage", () => {
         blocked: [item("Waiting")],
       })
     )
-    render(<MyWorkPage onOpenCard={vi.fn()} />)
+    renderPage()
 
     const next = await screen.findByRole("region", { name: "Next" })
     expect(within(next).getByText("Ship API")).toBeInTheDocument()
-    expect(within(next).getByText("Unassigned")).toBeInTheDocument()
+    expect(within(next).queryByText("Anyone")).not.toBeInTheDocument()
     expect(
-      within(next).getByText("3 more ready across your boards.")
+      within(next).getByText("3 more ready across your projects.")
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole("region", { name: "Up for grabs" })).getByText(
+        "Anyone"
+      )
     ).toBeInTheDocument()
     expect(
       within(screen.getByRole("region", { name: "Now" })).getByText("Doing it")
@@ -106,8 +152,29 @@ describe("MyWorkPage", () => {
         "Waiting"
       )
     ).toBeInTheDocument()
-    expect(within(next).getAllByText("Ready now")).toHaveLength(2)
+    expect(within(next).getByText(/Ready now/)).toBeInTheDocument()
     expect(workApi.getMyWork).toHaveBeenCalledWith("token", "workspace")
+  })
+
+  it("puts the milestones first and opens their forecast", async () => {
+    vi.mocked(workApi.getMyWork).mockResolvedValue(
+      work({
+        milestones: [milestone("Public beta")],
+        next: [item("Ship API")],
+        nextTotal: 1,
+      })
+    )
+    const onOpenMilestone = vi.fn()
+    renderPage({ onOpenMilestone })
+
+    const milestones = await screen.findByRole("region", { name: "Milestones" })
+    expect(within(milestones).getByText("42%")).toBeInTheDocument()
+    expect(within(milestones).getByText("At risk")).toBeInTheDocument()
+    fireEvent.click(
+      within(milestones).getByRole("button", { name: /Public beta/ })
+    )
+
+    expect(onOpenMilestone).toHaveBeenCalledWith("project", "card-Public beta")
   })
 
   it("opens the card a user picks", async () => {
@@ -115,26 +182,31 @@ describe("MyWorkPage", () => {
       work({ next: [item("Ship API")], nextTotal: 1 })
     )
     const onOpenCard = vi.fn()
-    render(<MyWorkPage onOpenCard={onOpenCard} />)
+    renderPage({ onOpenCard })
 
     fireEvent.click(await screen.findByRole("button", { name: /Ship API/ }))
 
     expect(onOpenCard).toHaveBeenCalledWith("project", "card-Ship API")
   })
 
-  it("explains an empty section", async () => {
+  it("hides empty sections and points to the projects when there is nothing", async () => {
     vi.mocked(workApi.getMyWork).mockResolvedValue(work())
-    render(<MyWorkPage onOpenCard={vi.fn()} />)
+    renderPage()
 
-    expect(await screen.findByText(/Nothing in progress/)).toBeInTheDocument()
-    expect(screen.getByText(/Nothing ready for you/)).toBeInTheDocument()
+    expect(await screen.findByText("Nothing on your plate")).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: /Go to projects/ })
+    ).toHaveAttribute("href", "/app/projects")
+    expect(
+      screen.queryByRole("region", { name: "Now" })
+    ).not.toBeInTheDocument()
   })
 
   it("shows why the work could not be loaded", async () => {
     vi.mocked(workApi.getMyWork).mockRejectedValue(
       new ApiError("Workspace not found.", 404)
     )
-    render(<MyWorkPage onOpenCard={vi.fn()} />)
+    renderPage()
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Workspace not found."

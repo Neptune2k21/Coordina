@@ -3115,6 +3115,12 @@ export interface components {
       isUnassigned: boolean
       plan: components["schemas"]["BoardGraphPlanItemResponse"]
     }
+    MyWorkMilestoneResponse: {
+      project: components["schemas"]["MyWorkProjectResponse"]
+      /** Format: uuid */
+      boardId: string
+      milestone: components["schemas"]["BoardMilestoneResponse"]
+    }
     MyWorkProjectResponse: {
       /** Format: uuid */
       id: string
@@ -3126,6 +3132,7 @@ export interface components {
     MyWorkResponse: {
       /** Format: uuid */
       workspaceId: string
+      milestones: components["schemas"]["MyWorkMilestoneResponse"][]
       now: components["schemas"]["MyWorkItemResponse"][]
       next: components["schemas"]["MyWorkItemResponse"][]
       /** Format: int32 */

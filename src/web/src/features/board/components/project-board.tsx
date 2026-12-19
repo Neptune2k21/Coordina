@@ -80,6 +80,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
     isPlanningPanelVisible,
     isReadOnly,
     learning,
+    linkedForecastId,
     members,
     metrics,
     milestones,
@@ -226,6 +227,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         staffingActions={milestoneStaffing}
         members={members}
         isReadOnly={isReadOnly}
+        initialOpenId={linkedForecastId}
       />
 
       {error ? (
