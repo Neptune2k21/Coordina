@@ -7,10 +7,9 @@ import {
   createProject,
   permanentlyDeleteProject,
   restoreProject,
-  updateProject,
   listProjects,
 } from "@/features/projects/project-api"
-import type { Project, ProjectUpdateInput } from "@/types/project"
+import type { Project } from "@/types/project"
 import { startProjectBoard } from "@/features/board"
 import { autoProjectColor } from "@/features/projects/project-color"
 import { useWorkspaces } from "@/features/workspaces"
@@ -35,13 +34,11 @@ export function useProjects() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
   const [includeArchived, setIncludeArchived] = useState(false)
   const [includeCompleted, setIncludeCompleted] = useState(false)
   const [mutatingProjectId, setMutatingProjectId] = useState<string | null>(
     null
   )
-  const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [confirmAction, setConfirmAction] = useState<ProjectAction | null>(null)
 
   const isWorkspaceOwner = activeWorkspace?.role === "OWNER"
@@ -140,37 +137,6 @@ export function useProjects() {
     }
   }
 
-  async function handleEdit(project: Project, input: ProjectUpdateInput) {
-    if (!session || !activeWorkspaceId) {
-      return
-    }
-
-    setIsSaving(true)
-    setError(null)
-
-    try {
-      const updated = await updateProject(
-        session.accessToken,
-        activeWorkspaceId,
-        project.id,
-        input
-      )
-      setProjects((current) =>
-        current
-          .map((item) => (item.id === updated.id ? updated : item))
-          .filter((item) =>
-            shouldShowProject(item, includeArchived, includeCompleted)
-          )
-          .sort((a, b) => a.name.localeCompare(b.name))
-      )
-    } catch (requestError) {
-      handleRequestError(requestError, "Project could not be updated.")
-      throw requestError
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
   async function runLifecycle(project: Project, type: "archive" | "restore") {
     if (!session || !activeWorkspaceId) {
       return
@@ -237,40 +203,20 @@ export function useProjects() {
     activeWorkspace,
     activeWorkspaceId,
     confirmAction,
-    editingProject,
     error,
     handleConfirmAction,
     handleLifecycle,
     handleCreate,
-    handleEdit,
     includeArchived,
     includeCompleted,
     isCreating,
     isLoading,
-    isSaving,
     isWorkspaceOwner,
     mutatingProjectId,
     projects,
     sessionUserId: session?.user.id ?? null,
     setConfirmAction,
-    setEditingProject,
     setIncludeArchived,
     setIncludeCompleted,
   }
-}
-
-function shouldShowProject(
-  project: Project,
-  includeArchived: boolean,
-  includeCompleted: boolean
-) {
-  if (project.status === "ARCHIVED") {
-    return includeArchived
-  }
-
-  if (project.status === "COMPLETED") {
-    return includeCompleted
-  }
-
-  return true
 }

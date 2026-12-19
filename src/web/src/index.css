@@ -152,6 +152,22 @@
 }
 
 @theme inline {
+  --color-project-slate: var(--project-slate);
+  --color-project-slate-soft: var(--project-slate-soft);
+  --color-project-teal: var(--project-teal);
+  --color-project-teal-soft: var(--project-teal-soft);
+  --color-project-sky: var(--project-sky);
+  --color-project-sky-soft: var(--project-sky-soft);
+  --color-project-indigo: var(--project-indigo);
+  --color-project-indigo-soft: var(--project-indigo-soft);
+  --color-project-rose: var(--project-rose);
+  --color-project-rose-soft: var(--project-rose-soft);
+  --color-project-amber: var(--project-amber);
+  --color-project-amber-soft: var(--project-amber-soft);
+  --color-project-emerald: var(--project-emerald);
+  --color-project-emerald-soft: var(--project-emerald-soft);
+  --color-project-violet: var(--project-violet);
+  --color-project-violet-soft: var(--project-violet-soft);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);

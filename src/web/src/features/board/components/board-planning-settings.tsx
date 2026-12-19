@@ -1,7 +1,8 @@
-import { CircleNotch, FloppyDisk } from "@phosphor-icons/react"
-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { NativeSelect } from "@/components/ui/native-select"
+import { Switch } from "@/components/ui/switch"
 import { usePlanningSettings } from "@/features/board/hooks/use-planning-settings"
 import {
   type CardSize,
@@ -20,7 +21,7 @@ export function BoardPlanningSettings(props: BoardPlanningSettingsProps) {
     usePlanningSettings(props)
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Loading…</p>
+    return <p className="text-body text-muted">Loading…</p>
   }
 
   return (
@@ -33,70 +34,61 @@ export function BoardPlanningSettings(props: BoardPlanningSettingsProps) {
       }}
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-xs font-medium">
-          Focus slot
-          <select
+        <div className="grid gap-1.5">
+          <Label htmlFor="planning-focus-slot">Focus slot</Label>
+          <NativeSelect
+            id="planning-focus-slot"
             value={preferences.maxSize ?? ""}
             onChange={(event) =>
               change({
                 maxSize: (event.target.value || null) as CardSize | null,
               })
             }
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm font-normal shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-white/[0.06]"
           >
             {focusSlotOptions.map((option) => (
               <option key={option.label} value={option.value ?? ""}>
                 {option.label}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-xs font-medium">
-          Context label
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="planning-context">Context label</Label>
           <Input
+            id="planning-context"
             value={preferences.context ?? ""}
             placeholder="frontend"
             onChange={(event) =>
               change({ context: event.target.value || null })
             }
-            className="h-9 rounded-md text-sm font-normal"
           />
-        </label>
+        </div>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={preferences.preferAssigned}
-          onChange={(event) => change({ preferAssigned: event.target.checked })}
-        />
+      <label className="flex items-center justify-between gap-4 text-body">
         Rank the cards assigned to me first
-      </label>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={preferences.includeUnassigned}
-          onChange={(event) =>
-            change({ includeUnassigned: event.target.checked })
-          }
+        <Switch
+          checked={preferences.preferAssigned}
+          onCheckedChange={(preferAssigned) => change({ preferAssigned })}
         />
-        Include unassigned cards
       </label>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <label className="flex items-center justify-between gap-4 text-body">
+        Include unassigned cards
+        <Switch
+          checked={preferences.includeUnassigned}
+          onCheckedChange={(includeUnassigned) => change({ includeUnassigned })}
+        />
+      </label>
+      {error ? (
+        <p role="alert" className="text-caption text-danger">
+          {error}
+        </p>
+      ) : null}
       <div className="flex items-center gap-3">
-        <Button
-          type="submit"
-          disabled={isSaving}
-          className="h-9 rounded-md px-3"
-        >
-          {isSaving ? (
-            <CircleNotch className="size-4 animate-spin" />
-          ) : (
-            <FloppyDisk className="size-4" weight="bold" />
-          )}
+        <Button type="submit" variant="primary" loading={isSaving}>
           Save preferences
         </Button>
         {isSaved ? (
-          <span className="text-xs text-muted-foreground" role="status">
+          <span className="text-caption text-muted" role="status">
             Saved. The board starts with them.
           </span>
         ) : null}

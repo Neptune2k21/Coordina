@@ -53,6 +53,17 @@ function contrast(theme: Map<string, string>, fg: string, ground: string) {
   return (high + 0.05) / (low + 0.05)
 }
 
+const projectHues = [
+  "slate",
+  "teal",
+  "sky",
+  "indigo",
+  "rose",
+  "amber",
+  "emerald",
+  "violet",
+]
+
 const textPairs: Array<[string, string[]]> = [
   ["ink", ["bg", "surface", "surface-2", "glass"]],
   ["ink-2", ["bg", "surface", "surface-2", "glass"]],
@@ -62,6 +73,10 @@ const textPairs: Array<[string, string[]]> = [
   ["warn", ["bg", "surface", "warn-soft"]],
   ["danger", ["bg", "surface", "danger-soft"]],
   ["on-moss", ["moss", "moss-hi"]],
+  ...projectHues.map((hue): [string, string[]] => [
+    `project-${hue}`,
+    ["bg", "surface", `project-${hue}-soft`],
+  ]),
 ]
 
 const markPairs: Array<[string, string[]]> = [

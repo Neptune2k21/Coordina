@@ -1,8 +1,15 @@
-import { CaretUpDown, Check, Gear, Plus } from "@phosphor-icons/react"
+import { CaretUpDown, Check, Gear, Plus, SignIn } from "@phosphor-icons/react"
 import { useState } from "react"
 import { useNavigate } from "react-router"
 
 import { initialsOf } from "@/components/ui/avatar-tone"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { WorkspaceCreateDialog } from "@/features/workspaces/components/workspace-create-dialog"
+import { WorkspaceJoinForm } from "@/features/workspaces/components/workspace-join-form"
 import { roleLabel } from "@/features/workspaces/role-label"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
 import { cn } from "@/lib/utils"
@@ -42,6 +50,7 @@ export function WorkspaceSwitcher() {
   const { activeWorkspace, setActiveWorkspaceId, workspaces } = useWorkspaces()
   const navigate = useNavigate()
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false)
+  const [isJoinOpen, setIsJoinOpen] = useState(false)
   const name = activeWorkspace?.name ?? "Select a workspace"
 
   return (
@@ -95,8 +104,26 @@ export function WorkspaceSwitcher() {
             <Plus />
             Create a workspace
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setIsJoinOpen(true)}>
+            <SignIn />
+            Join with a code
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <Dialog open={isJoinOpen} onOpenChange={setIsJoinOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Join a workspace</DialogTitle>
+            <DialogDescription>
+              Paste the code someone sent you. You join as a member.
+            </DialogDescription>
+          </DialogHeader>
+          <WorkspaceJoinForm
+            id="join-workspace-menu"
+            onJoined={() => setIsJoinOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
       <WorkspaceCreateDialog
         open={isCreateWorkspaceOpen}
         trigger="none"

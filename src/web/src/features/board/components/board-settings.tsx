@@ -31,7 +31,7 @@ export function BoardSettings({ project, workspaceId }: BoardSettingsProps) {
         description="This project has no board yet. Create one from the Board tab, then configure it here."
       >
         {workflow.error ? (
-          <p className="text-sm text-destructive">{workflow.error}</p>
+          <p className="text-caption text-danger">{workflow.error}</p>
         ) : null}
       </SettingsSection>
     )
@@ -44,7 +44,7 @@ export function BoardSettings({ project, workspaceId }: BoardSettingsProps) {
         description="The lists of the board, in order, and the status each stands for. Cards in a Done list are completed. A board keeps at least one To do and one Done list."
       >
         {project.status === "COMPLETED" ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-body text-muted">
             Completed projects are read-only.
           </p>
         ) : null}
@@ -53,7 +53,7 @@ export function BoardSettings({ project, workspaceId }: BoardSettingsProps) {
           isReadOnly={project.status === "COMPLETED"}
         />
         {workflow.error ? (
-          <p className="text-sm text-destructive" role="alert">
+          <p className="text-caption text-danger" role="alert">
             {workflow.error}
           </p>
         ) : null}

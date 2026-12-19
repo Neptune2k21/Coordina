@@ -9,7 +9,6 @@ import { Tooltip } from "@/components/ui/tooltip"
 import { ProjectActionDialog } from "@/features/projects/components/project-action-dialog"
 import { ProjectCard } from "@/features/projects/components/project-card"
 import { ProjectCreateSheet } from "@/features/projects/components/project-create-sheet"
-import { ProjectEditDialog } from "@/features/projects/components/project-edit-dialog"
 import { ProjectsSkeleton } from "@/features/projects/components/projects-skeleton"
 import { useProjects } from "@/features/projects/use-projects"
 import { useShortcut } from "@/lib/shortcuts"
@@ -25,28 +24,26 @@ const statusOf: Record<StatusView, Project["status"]> = {
 
 export function ProjectsPage({
   onOpenProject,
+  onOpenProjectSettings,
 }: {
   onOpenProject?: (projectId: string) => void
+  onOpenProjectSettings?: (projectId: string) => void
 }) {
   const {
     activeWorkspace,
     activeWorkspaceId,
     confirmAction,
-    editingProject,
     error,
     handleConfirmAction,
     handleLifecycle,
     handleCreate,
-    handleEdit,
     isCreating,
     isLoading,
-    isSaving,
     isWorkspaceOwner,
     mutatingProjectId,
     projects,
     sessionUserId,
     setConfirmAction,
-    setEditingProject,
     setIncludeArchived,
     setIncludeCompleted,
   } = useProjects()
@@ -116,7 +113,7 @@ export function ProjectsPage({
               project={project}
               sessionUserId={sessionUserId}
               onArchive={(item) => void handleLifecycle(item, "archive")}
-              onEdit={setEditingProject}
+              onOpenSettings={onOpenProjectSettings}
               onOpen={onOpenProject}
               onPermanentDelete={(item) =>
                 setConfirmAction({ type: "delete", project: item })
@@ -161,17 +158,6 @@ export function ProjectsPage({
         isCreating={isCreating}
         onCreate={handleCreate}
         onCreated={(project) => onOpenProject?.(project.id)}
-      />
-      <ProjectEditDialog
-        isSaving={isSaving}
-        open={editingProject !== null}
-        project={editingProject}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditingProject(null)
-          }
-        }}
-        onSave={handleEdit}
       />
       <ProjectActionDialog
         action={confirmAction}

@@ -89,6 +89,9 @@ function ProjectsRoute() {
   return (
     <ProjectsPage
       onOpenProject={(projectId) => void navigate(`/app/projects/${projectId}`)}
+      onOpenProjectSettings={(projectId) =>
+        void navigate(`/app/projects/${projectId}/settings`)
+      }
     />
   )
 }

@@ -18,7 +18,6 @@ import {
 } from "@phosphor-icons/react"
 import type { ComponentType } from "react"
 
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 type IconComponent = ComponentType<{
@@ -33,12 +32,10 @@ type ProjectIconOption = {
 }
 
 type ProjectColorOption = {
-  background: string
-  border: string
   label: string
+  mark: string
   ring: string
   swatch: string
-  text: string
   value: string
 }
 
@@ -65,74 +62,58 @@ const projectColorOptions = [
   {
     value: "slate",
     label: "Slate",
-    background: "bg-slate-100 dark:bg-slate-400/16",
-    border: "border-slate-200 dark:border-slate-300/20",
-    text: "text-slate-700 dark:text-slate-100",
-    ring: "ring-slate-400/50",
-    swatch: "bg-slate-500",
+    mark: "bg-project-slate-soft text-project-slate",
+    ring: "ring-project-slate",
+    swatch: "bg-project-slate",
   },
   {
     value: "teal",
     label: "Teal",
-    background: "bg-teal-100 dark:bg-teal-400/16",
-    border: "border-teal-200 dark:border-teal-300/20",
-    text: "text-teal-700 dark:text-teal-100",
-    ring: "ring-teal-400/50",
-    swatch: "bg-teal-500",
+    mark: "bg-project-teal-soft text-project-teal",
+    ring: "ring-project-teal",
+    swatch: "bg-project-teal",
   },
   {
     value: "sky",
     label: "Sky",
-    background: "bg-sky-100 dark:bg-sky-400/16",
-    border: "border-sky-200 dark:border-sky-300/20",
-    text: "text-sky-700 dark:text-sky-100",
-    ring: "ring-sky-400/50",
-    swatch: "bg-sky-500",
+    mark: "bg-project-sky-soft text-project-sky",
+    ring: "ring-project-sky",
+    swatch: "bg-project-sky",
   },
   {
     value: "indigo",
     label: "Indigo",
-    background: "bg-indigo-100 dark:bg-indigo-400/16",
-    border: "border-indigo-200 dark:border-indigo-300/20",
-    text: "text-indigo-700 dark:text-indigo-100",
-    ring: "ring-indigo-400/50",
-    swatch: "bg-indigo-500",
+    mark: "bg-project-indigo-soft text-project-indigo",
+    ring: "ring-project-indigo",
+    swatch: "bg-project-indigo",
   },
   {
     value: "rose",
     label: "Rose",
-    background: "bg-rose-100 dark:bg-rose-400/16",
-    border: "border-rose-200 dark:border-rose-300/20",
-    text: "text-rose-700 dark:text-rose-100",
-    ring: "ring-rose-400/50",
-    swatch: "bg-rose-500",
+    mark: "bg-project-rose-soft text-project-rose",
+    ring: "ring-project-rose",
+    swatch: "bg-project-rose",
   },
   {
     value: "amber",
     label: "Amber",
-    background: "bg-amber-100 dark:bg-amber-400/16",
-    border: "border-amber-200 dark:border-amber-300/20",
-    text: "text-amber-700 dark:text-amber-100",
-    ring: "ring-amber-400/50",
-    swatch: "bg-amber-500",
+    mark: "bg-project-amber-soft text-project-amber",
+    ring: "ring-project-amber",
+    swatch: "bg-project-amber",
   },
   {
     value: "emerald",
     label: "Emerald",
-    background: "bg-emerald-100 dark:bg-emerald-400/16",
-    border: "border-emerald-200 dark:border-emerald-300/20",
-    text: "text-emerald-700 dark:text-emerald-100",
-    ring: "ring-emerald-400/50",
-    swatch: "bg-emerald-500",
+    mark: "bg-project-emerald-soft text-project-emerald",
+    ring: "ring-project-emerald",
+    swatch: "bg-project-emerald",
   },
   {
     value: "violet",
     label: "Violet",
-    background: "bg-violet-100 dark:bg-violet-400/16",
-    border: "border-violet-200 dark:border-violet-300/20",
-    text: "text-violet-700 dark:text-violet-100",
-    ring: "ring-violet-400/50",
-    swatch: "bg-violet-500",
+    mark: "bg-project-violet-soft text-project-violet",
+    ring: "ring-project-violet",
+    swatch: "bg-project-violet",
   },
 ] satisfies ProjectColorOption[]
 
@@ -160,10 +141,8 @@ function ProjectIconMark({
   return (
     <span
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-[10px] border text-sm",
-        colorOption
-          ? [colorOption.background, colorOption.border, colorOption.text]
-          : "border-line bg-surface-2 text-ink-2",
+        "grid size-8 shrink-0 place-items-center rounded-[10px] text-sm",
+        colorOption?.mark ?? "bg-surface-2 text-ink-2",
         className
       )}
       title={iconOption.label}
@@ -174,36 +153,44 @@ function ProjectIconMark({
 }
 
 function ProjectIconPicker({
+  color,
   onChange,
   value,
 }: {
+  color?: string | null
   onChange: (icon: string) => void
   value: string
 }) {
+  const selectedMark =
+    getProjectColorOption(color)?.mark ?? "bg-moss-soft text-moss"
+
   return (
-    <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+    <div role="radiogroup" aria-label="Icon" className="flex flex-wrap gap-1.5">
       {projectIconOptions.map((option) => {
         const Icon = option.icon
         const isSelected = value === option.value
 
         return (
-          <Button
+          <button
             key={option.value}
             type="button"
-            variant="outline"
-            size="icon-lg"
+            role="radio"
             aria-label={option.label}
-            aria-pressed={isSelected}
+            aria-checked={isSelected}
             title={option.label}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-11 w-full rounded-2xl bg-white/70 dark:bg-white/[0.06]",
-              isSelected &&
-                "border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-900 dark:border-white dark:bg-white dark:text-zinc-950"
+              "grid size-10 place-items-center rounded-sm transition-[background-color,color,scale] duration-(--dur-state) ease-spring-soft outline-none focus-visible:shadow-(--focus-ring) active:scale-95",
+              isSelected
+                ? selectedMark
+                : "text-muted hover:bg-surface-2 hover:text-ink"
             )}
           >
-            <Icon className="size-4" weight={isSelected ? "bold" : "regular"} />
-          </Button>
+            <Icon
+              className="size-[18px]"
+              weight={isSelected ? "bold" : "regular"}
+            />
+          </button>
         )
       })}
     </div>
@@ -218,7 +205,11 @@ function ProjectColorPicker({
   value: string
 }) {
   return (
-    <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+    <div
+      role="radiogroup"
+      aria-label="Color"
+      className="flex flex-wrap items-center gap-2.5"
+    >
       {projectColorOptions.map((option) => {
         const isSelected = value === option.value
 
@@ -226,25 +217,18 @@ function ProjectColorPicker({
           <button
             key={option.value}
             type="button"
+            role="radio"
             aria-label={option.label}
-            aria-pressed={isSelected}
+            aria-checked={isSelected}
             title={option.label}
             onClick={() => onChange(option.value)}
             className={cn(
-              "flex h-10 items-center justify-center rounded-2xl border transition-all outline-none focus-visible:ring-[3px]",
-              option.background,
-              option.border,
+              "size-7 rounded-full ring-offset-2 ring-offset-surface transition-[scale,box-shadow] duration-(--dur-state) ease-spring-soft outline-none hover:scale-110 focus-visible:shadow-(--focus-ring)",
+              option.swatch,
               option.ring,
-              isSelected && "ring-[3px]"
+              isSelected && "ring-2"
             )}
-          >
-            <span
-              className={cn(
-                "size-3 rounded-full border border-white/80 shadow-sm",
-                option.swatch
-              )}
-            />
-          </button>
+          />
         )
       })}
     </div>

@@ -1,4 +1,4 @@
-import { CircleNotch, Trash } from "@phosphor-icons/react"
+import { Trash } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import { SettingsSection } from "@/components/layout/settings-section"
@@ -54,6 +54,7 @@ export function WorkspaceDeleteSection({
     <SettingsSection
       title="Delete workspace"
       description="Deletes its projects, boards and cards for every member. This cannot be undone."
+      tone="danger"
     >
       <form
         className="grid gap-4"
@@ -70,7 +71,6 @@ export function WorkspaceDeleteSection({
             onChange={(event) => setConfirmation(event.target.value)}
             autoComplete="off"
             spellCheck={false}
-            className="h-11 rounded-md bg-white px-3 text-sm dark:bg-zinc-950/60"
           />
           <FieldDescription>
             Type <strong>{workspace.name}</strong> to confirm.
@@ -80,14 +80,11 @@ export function WorkspaceDeleteSection({
         <div>
           <Button
             type="submit"
-            variant="destructive"
-            disabled={isMutating || !confirmed}
+            variant="danger"
+            loading={isMutating}
+            disabled={!confirmed}
           >
-            {isMutating ? (
-              <CircleNotch className="size-4 animate-spin" />
-            ) : (
-              <Trash className="size-4" />
-            )}
+            <Trash />
             Delete workspace
           </Button>
         </div>

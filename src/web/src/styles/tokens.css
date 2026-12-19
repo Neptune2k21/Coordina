@@ -46,6 +46,23 @@
   --dur-state: 260ms;
   --dur-move: 520ms;
   --glass-blur: blur(24px) saturate(160%);
+  /* Project colours: a project's mark, soft ground and dot. */
+  --project-slate: #525e67;
+  --project-slate-soft: #525e671f;
+  --project-teal: #206a64;
+  --project-teal-soft: #206a641f;
+  --project-sky: #28628c;
+  --project-sky-soft: #28628c1f;
+  --project-indigo: #4b54a0;
+  --project-indigo-soft: #4b54a01f;
+  --project-rose: #9e3f54;
+  --project-rose-soft: #9e3f541f;
+  --project-amber: #7f570f;
+  --project-amber-soft: #7f570f1f;
+  --project-emerald: #276b44;
+  --project-emerald-soft: #276b441f;
+  --project-violet: #6a4c9a;
+  --project-violet-soft: #6a4c9a1f;
 }
 
 .dark {
@@ -83,4 +100,21 @@
   --shadow-moss:
     inset 0 1px 0 #ffffff38, 0 1px 2px #00000066, 0 6px 16px -8px #86c99a80;
   --focus-ring: 0 0 0 2px #0c110e, 0 0 0 4px #86c99a;
+  /* Project colours: a project's mark, soft ground and dot. */
+  --project-slate: #a9b4bd;
+  --project-slate-soft: #a9b4bd2e;
+  --project-teal: #7fcdc4;
+  --project-teal-soft: #7fcdc42e;
+  --project-sky: #8cc2ea;
+  --project-sky-soft: #8cc2ea2e;
+  --project-indigo: #aab1f0;
+  --project-indigo-soft: #aab1f02e;
+  --project-rose: #eea0ae;
+  --project-rose-soft: #eea0ae2e;
+  --project-amber: #e6c07a;
+  --project-amber-soft: #e6c07a2e;
+  --project-emerald: #8fd4a8;
+  --project-emerald-soft: #8fd4a82e;
+  --project-violet: #c5aef0;
+  --project-violet-soft: #c5aef02e;
 }

@@ -3,7 +3,7 @@ import {
   ArrowCounterClockwise,
   CircleNotch,
   DotsThree,
-  PencilSimple,
+  GearSix,
   Trash,
 } from "@phosphor-icons/react"
 
@@ -25,7 +25,7 @@ type ProjectCardProps = {
   isMutating: boolean
   isWorkspaceOwner: boolean
   onArchive: (project: Project) => void
-  onEdit: (project: Project) => void
+  onOpenSettings?: (projectId: string) => void
   onOpen?: (projectId: string) => void
   onPermanentDelete: (project: Project) => void
   onRestore: (project: Project) => void
@@ -42,7 +42,7 @@ export function ProjectCard({
   isMutating,
   isWorkspaceOwner,
   onArchive,
-  onEdit,
+  onOpenSettings,
   onOpen,
   onPermanentDelete,
   onRestore,
@@ -92,9 +92,9 @@ export function ProjectCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {canManage ? (
-                <DropdownMenuItem onSelect={() => onEdit(project)}>
-                  <PencilSimple />
-                  Edit project
+                <DropdownMenuItem onSelect={() => onOpenSettings?.(project.id)}>
+                  <GearSix />
+                  Project settings
                 </DropdownMenuItem>
               ) : null}
               {canManage && project.status !== "ARCHIVED" ? (
