@@ -1,4 +1,4 @@
-import { ArrowRight } from "@phosphor-icons/react"
+import { Plus } from "@phosphor-icons/react"
 import { Link } from "react-router"
 
 import { Tag } from "@/components/ui/badge"
@@ -82,12 +82,12 @@ function MyWorkSections({
     return (
       <EmptyState
         title="Nothing on your plate"
-        body="Cards assigned to you and the milestones of your projects show up here."
+        body="Start a project with a target date: its forecast and your cards show up here."
         action={
           <Button asChild variant="primary">
-            <Link to="/app/projects">
-              Go to projects
-              <ArrowRight />
+            <Link to="/app/projects?new=1">
+              <Plus />
+              New project
             </Link>
           </Button>
         }

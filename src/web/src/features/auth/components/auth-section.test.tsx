@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { AuthProvider } from "@/features/auth/auth-context"
@@ -11,8 +12,8 @@ describe("AuthSection", () => {
     vi.restoreAllMocks()
   })
 
-  it("renders the login form by default", () => {
-    renderAuthSection()
+  it("signs in on its own page", () => {
+    renderAuthSection("login")
 
     expect(
       screen.getByRole("heading", { name: "Welcome back" })
@@ -22,8 +23,23 @@ describe("AuthSection", () => {
     expect(screen.queryByLabelText("Full name")).not.toBeInTheDocument()
   })
 
+  it("signs up on its own page, with the password rule in view", () => {
+    renderAuthSection("register")
+
+    expect(
+      screen.getByRole("heading", { name: "Create your account" })
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText("Full name")).toBeInTheDocument()
+    expect(screen.getByText("At least 8 characters.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /create account/i })).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/login"
+    )
+  })
+
   it("shows client validation errors", async () => {
-    renderAuthSection()
+    renderAuthSection("login")
 
     fireEvent.click(
       screen.getByRole("button", { name: /sign in to coordina/i })
@@ -36,10 +52,12 @@ describe("AuthSection", () => {
   })
 })
 
-function renderAuthSection() {
+function renderAuthSection(mode: "login" | "register") {
   return render(
-    <AuthProvider>
-      <AuthSection />
-    </AuthProvider>
+    <MemoryRouter>
+      <AuthProvider>
+        <AuthSection mode={mode} />
+      </AuthProvider>
+    </MemoryRouter>
   )
 }

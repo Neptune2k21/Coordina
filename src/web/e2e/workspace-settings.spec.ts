@@ -47,7 +47,11 @@ test("a workspace is deleted only once its name is typed", async ({ page }) => {
   await deleteButton.click()
 
   await expect(page).toHaveURL(/\/app$/)
-  await expect(page.getByText("Start a workspace")).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "Name your workspace" })
+  ).toBeVisible()
   await page.reload()
-  await expect(page.getByText("Start a workspace")).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "Name your workspace" })
+  ).toBeVisible()
 })

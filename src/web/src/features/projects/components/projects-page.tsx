@@ -1,5 +1,5 @@
 import { Plus } from "@phosphor-icons/react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -48,7 +48,16 @@ export function ProjectsPage({
     setIncludeCompleted,
   } = useProjects()
   const [view, setView] = useState<StatusView>("active")
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  // The first run lands here with ?new to create the first project at once.
+  const [isCreateOpen, setIsCreateOpen] = useState(() =>
+    new URLSearchParams(window.location.search).has("new")
+  )
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("new")) {
+      window.history.replaceState({}, "", window.location.pathname)
+    }
+  }, [])
   const visible = projects.filter(
     (project) => project.status === statusOf[view]
   )

@@ -2,14 +2,17 @@ import { lazy, Suspense, useEffect } from "react"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 
 import { SignedInOnly, SignedOutOnly } from "@/app/route-guards"
-import { Header } from "@/components/layout/header"
-import { Hero } from "@/components/sections/hero"
 import { AuthProvider, useAuth } from "@/features/auth"
 import { docsBaseUrl } from "@/lib/docs-url"
 
 const AuthSection = lazy(() =>
   import("@/features/auth/components/auth-section").then((module) => ({
     default: module.AuthSection,
+  }))
+)
+const LandingPage = lazy(() =>
+  import("@/app/landing-page").then((module) => ({
+    default: module.LandingPage,
   }))
 )
 const WorkspaceApp = lazy(() =>
@@ -42,8 +45,7 @@ function AppRoutes() {
           path="/"
           element={
             <SignedOutOnly>
-              <Header />
-              <Hero />
+              <LandingPage />
             </SignedOutOnly>
           }
         />
@@ -51,7 +53,15 @@ function AppRoutes() {
           path="/login"
           element={
             <SignedOutOnly>
-              <AuthSection />
+              <AuthSection mode="login" />
+            </SignedOutOnly>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <SignedOutOnly>
+              <AuthSection mode="register" />
             </SignedOutOnly>
           }
         />

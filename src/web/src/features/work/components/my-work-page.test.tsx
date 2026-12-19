@@ -189,14 +189,15 @@ describe("MyWorkPage", () => {
     expect(onOpenCard).toHaveBeenCalledWith("project", "card-Ship API")
   })
 
-  it("hides empty sections and points to the projects when there is nothing", async () => {
+  it("hides empty sections and starts a project when there is nothing", async () => {
     vi.mocked(workApi.getMyWork).mockResolvedValue(work())
     renderPage()
 
     expect(await screen.findByText("Nothing on your plate")).toBeInTheDocument()
-    expect(
-      screen.getByRole("link", { name: /Go to projects/ })
-    ).toHaveAttribute("href", "/app/projects")
+    expect(screen.getByRole("link", { name: /New project/ })).toHaveAttribute(
+      "href",
+      "/app/projects?new=1"
+    )
     expect(
       screen.queryByRole("region", { name: "Now" })
     ).not.toBeInTheDocument()

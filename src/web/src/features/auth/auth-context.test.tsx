@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { AuthProvider, useAuth } from "@/features/auth/auth-context"
@@ -37,14 +38,20 @@ function Screen() {
     return null
   }
 
-  return session ? <p>Signed in with {session.accessToken}</p> : <AuthSection />
+  return session ? (
+    <p>Signed in with {session.accessToken}</p>
+  ) : (
+    <AuthSection mode="login" />
+  )
 }
 
 function renderApp() {
   render(
-    <AuthProvider>
-      <Screen />
-    </AuthProvider>
+    <MemoryRouter>
+      <AuthProvider>
+        <Screen />
+      </AuthProvider>
+    </MemoryRouter>
   )
 }
 

@@ -69,9 +69,17 @@ export function MilestoneStatusTag({
 }: {
   milestone: BoardMilestone
 }) {
+  return <MilestoneStatusTagFor status={milestone.status} />
+}
+
+export function MilestoneStatusTagFor({
+  status,
+}: {
+  status: BoardMilestone["status"]
+}) {
   return (
-    <Tag tone={milestoneStatusTone[milestone.status]} dot>
-      {milestoneStatusLabels[milestone.status]}
+    <Tag tone={milestoneStatusTone[status]} dot>
+      {milestoneStatusLabels[status]}
     </Tag>
   )
 }

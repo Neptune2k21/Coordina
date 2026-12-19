@@ -8,10 +8,15 @@ describe("App", () => {
     render(<App />)
 
     expect(
-      await screen.findByRole("link", { name: "Coordina" })
+      await screen.findByRole("heading", {
+        name: "See when the work will really be done.",
+      })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole("heading", { name: "Coordina" })
+      screen.getByRole("link", { name: "Coordina home" })
     ).toBeInTheDocument()
+    expect(
+      screen.getAllByRole("link", { name: /Create account/ })[0]
+    ).toHaveAttribute("href", "/signup")
   })
 })
