@@ -38,7 +38,12 @@ function SheetContent({
         )}
         {...props}
       >
-        <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-4">
+        <header
+          className={cn(
+            "flex items-start justify-between gap-4 px-6 pt-6",
+            hideTitle ? "pb-1" : "pb-4"
+          )}
+        >
           <div className="min-w-0">
             {kicker ? <p className="text-label text-muted">{kicker}</p> : null}
             <SheetPrimitive.Title

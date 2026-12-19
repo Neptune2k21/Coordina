@@ -22,7 +22,7 @@ export function BoardCalibrationSummary({
   const rows = calibrationRows(learning)
 
   return (
-    <div className="grid gap-1.5 px-1 text-caption text-muted">
+    <div className="grid gap-1.5 px-1 text-caption text-muted max-sm:hidden">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <ChartLine className="size-3.5 shrink-0" />
         <span>{describeCalibration(learning)}</span>

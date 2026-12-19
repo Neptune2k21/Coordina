@@ -55,7 +55,8 @@ function Tabs<V extends string>({
       aria-label={props["aria-label"]}
       data-slot="tabs"
       className={cn(
-        "relative inline-flex w-fit gap-0.5 rounded-full bg-tray p-[3px]",
+        // On a narrow screen the tray scrolls sideways instead of wrapping.
+        "relative inline-flex w-fit max-w-full [scrollbar-width:none] gap-0.5 overflow-x-auto rounded-full bg-tray p-[3px] [&::-webkit-scrollbar]:hidden",
         className
       )}
     >
@@ -80,13 +81,19 @@ function Tabs<V extends string>({
           role="tab"
           aria-selected={tab.value === value}
           tabIndex={tab.value === value ? 0 : -1}
-          onClick={() => onValueChange(tab.value)}
+          onClick={(event) => {
+            onValueChange(tab.value)
+            event.currentTarget.scrollIntoView?.({
+              block: "nearest",
+              inline: "nearest",
+            })
+          }}
           onKeyDown={(event) => {
             if (event.key === "ArrowRight") go(index + 1)
             if (event.key === "ArrowLeft") go(index - 1)
           }}
           className={cn(
-            "relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold text-muted transition-colors duration-(--dur-state) outline-none focus-visible:shadow-(--focus-ring) aria-selected:text-ink",
+            "relative z-10 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold whitespace-nowrap text-muted transition-colors duration-(--dur-state) outline-none focus-visible:shadow-(--focus-ring) aria-selected:text-ink",
             i === index && "text-ink"
           )}
         >

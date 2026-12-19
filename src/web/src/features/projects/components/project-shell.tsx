@@ -139,13 +139,13 @@ export function ProjectShell({ projectId, view, onBack }: ProjectShellProps) {
                 aria-current={view === item.id ? "page" : undefined}
                 className={() =>
                   cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold text-muted transition-[background-color,color,box-shadow] duration-(--dur-state) outline-none hover:text-ink focus-visible:shadow-(--focus-ring)",
+                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold text-muted transition-[background-color,color,box-shadow] duration-(--dur-state) outline-none hover:text-ink focus-visible:shadow-(--focus-ring) max-sm:px-2.5",
                     view === item.id && "bg-surface text-ink elevation-1"
                   )
                 }
               >
                 <Icon className="size-4" />
-                {item.label}
+                <span className="max-sm:sr-only">{item.label}</span>
               </NavLink>
             )
           })}

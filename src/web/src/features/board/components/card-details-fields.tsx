@@ -34,7 +34,7 @@ export function CardTextFields({
   isReadOnly,
 }: Omit<CardDetailsFieldsProps, "members">) {
   return (
-    <div className="-mx-2 -mt-3 grid gap-1">
+    <div className="-mx-2 grid gap-1">
       <textarea
         id="card-title"
         aria-label="Title"

@@ -146,7 +146,7 @@ export function WorkspaceMembersPanel() {
               className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"
             >
               <Avatar name={name} decorative />
-              <div className="grid min-w-0 flex-1">
+              <div className="grid min-w-0 flex-1 basis-44">
                 <p className="flex min-w-0 gap-1 text-body-strong">
                   <span className="truncate">{name}</span>
                   {isMe ? <span className="text-muted">(you)</span> : null}
