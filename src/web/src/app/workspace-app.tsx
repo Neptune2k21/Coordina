@@ -1,5 +1,12 @@
 import { CircleNotch } from "@phosphor-icons/react"
-import { Navigate, Route, Routes, useNavigate, useParams } from "react-router"
+import {
+  Navigate,
+  Route,
+  Routes,
+  useMatch,
+  useNavigate,
+  useParams,
+} from "react-router"
 
 import { AppShell } from "@/app/app-shell"
 import { Panel } from "@/components/ui/panel"
@@ -7,6 +14,7 @@ import { ProfilePage } from "@/features/auth"
 import { ProjectShell, ProjectsPage } from "@/features/projects"
 import { MyWorkPage } from "@/features/work"
 import {
+  WorkspaceJoinPage,
   WorkspaceOnboarding,
   WorkspaceProvider,
   WorkspaceSettingsPage,
@@ -23,6 +31,7 @@ export function WorkspaceApp() {
 
 function WorkspaceAppContent() {
   const { activeWorkspace, error, isLoading, workspaces } = useWorkspaces()
+  const joinLink = useMatch("/app/join/:code")
 
   if (isLoading) {
     return (
@@ -43,6 +52,10 @@ function WorkspaceAppContent() {
         </Panel>
       </main>
     )
+  }
+
+  if (joinLink?.params.code) {
+    return <WorkspaceJoinPage code={joinLink.params.code} />
   }
 
   if (workspaces.length === 0 || !activeWorkspace) {

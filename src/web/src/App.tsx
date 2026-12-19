@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 
-import { SignedInOnly, SignedOutOnly } from "@/app/route-guards"
+import { InviteLink, SignedInOnly, SignedOutOnly } from "@/app/route-guards"
 import { AuthProvider, useAuth } from "@/features/auth"
 import { docsBaseUrl } from "@/lib/docs-url"
 
@@ -65,6 +65,7 @@ function AppRoutes() {
             </SignedOutOnly>
           }
         />
+        <Route path="/join/:code" element={<InviteLink />} />
         <Route path="/docs" element={<DocsRedirect />} />
         <Route
           path="/app/*"

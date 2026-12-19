@@ -1,12 +1,14 @@
-import { Check, Copy, Ticket } from "@phosphor-icons/react"
+import { Check, Copy, LinkSimple } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import { SettingsSection } from "@/components/layout/settings-section"
-import { Button, IconButton } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
 import type { WorkspaceInvite } from "@/types/workspace"
 import { uiLocale } from "@/lib/locale"
+import { inviteLink } from "@/lib/pending-invite"
+import { toast } from "@/lib/toast"
 
 export function WorkspaceInvitePanel() {
   const { activeWorkspace, createInvite, isMutating } = useWorkspaces()
@@ -29,7 +31,7 @@ export function WorkspaceInvitePanel() {
         return
       }
 
-      setError("Invitation code could not be created.")
+      setError("The invite link could not be created.")
     }
   }
 
@@ -38,9 +40,14 @@ export function WorkspaceInvitePanel() {
       return
     }
 
-    await navigator.clipboard.writeText(invite.code)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1400)
+    try {
+      await navigator.clipboard.writeText(inviteLink(invite.code))
+      setCopied(true)
+      toast({ message: "Invite link copied" })
+      window.setTimeout(() => setCopied(false), 1400)
+    } catch {
+      setError("The link could not be copied. Select it and copy it instead.")
+    }
   }
 
   if (activeWorkspace?.role !== "OWNER") {
@@ -50,28 +57,33 @@ export function WorkspaceInvitePanel() {
   return (
     <SettingsSection
       title="Invite people"
-      description="Generate a one-time code. The first person to redeem it joins as a member."
+      description="Send a link. Whoever opens it signs up or signs in, then lands in this workspace as a member."
     >
       {invite ? (
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2">
-            <code className="flex h-11 min-w-0 flex-1 items-center rounded-md border border-line bg-surface-2 px-3.5 font-mono text-data tracking-[0.14em] select-all">
-              {invite.code}
+            <code
+              aria-label="Invite link"
+              className="flex h-11 min-w-0 flex-1 items-center overflow-x-auto rounded-md border border-line bg-surface-2 px-3.5 font-mono text-data whitespace-nowrap select-all"
+            >
+              {inviteLink(invite.code)}
             </code>
-            <IconButton
-              label={copied ? "Copied" : "Copy invitation code"}
-              variant="secondary"
-              icon={copied ? <Check weight="bold" /> : <Copy />}
+            <Button
+              type="button"
+              variant="primary"
               onClick={() => void copyInvite()}
-            />
+            >
+              {copied ? <Check weight="bold" /> : <Copy />}
+              {copied ? "Copied" : "Copy link"}
+            </Button>
           </div>
           <p className="text-caption text-muted">
-            Expires{" "}
+            Works once, for one person, until{" "}
             {new Intl.DateTimeFormat(uiLocale, {
               dateStyle: "medium",
               timeStyle: "short",
             }).format(new Date(invite.expiresAt))}
-            .
+            . Make one link per person.
           </p>
         </div>
       ) : null}
@@ -82,13 +94,13 @@ export function WorkspaceInvitePanel() {
       ) : null}
       <Button
         type="button"
-        variant={invite ? "secondary" : "primary"}
+        variant={invite ? "ghost" : "primary"}
         className="w-fit"
         loading={isMutating}
         onClick={() => void handleCreateInvite()}
       >
-        <Ticket />
-        {invite ? "Generate another code" : "Generate code"}
+        <LinkSimple />
+        {invite ? "Make another link" : "Create an invite link"}
       </Button>
     </SettingsSection>
   )

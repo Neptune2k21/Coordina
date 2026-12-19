@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/logo"
 import { login, register } from "@/features/auth/auth-api"
 import { useAuth } from "@/features/auth/auth-context"
 import { AuthForm } from "@/features/auth/components/auth-form"
+import { pendingInvite } from "@/lib/pending-invite"
 import type { AuthFormValues, AuthMode } from "@/types/auth"
 
 const copy = {
@@ -29,6 +30,7 @@ export function AuthSection({ mode }: { mode: AuthMode }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { notice, setSession } = useAuth()
   const text = copy[mode]
+  const [hasInvite] = useState(() => pendingInvite() !== null)
 
   async function handleSubmit(values: AuthFormValues) {
     setIsSubmitting(true)
@@ -66,6 +68,16 @@ export function AuthSection({ mode }: { mode: AuthMode }) {
             </h1>
             <p className="text-body text-ink-2">{text.body}</p>
           </header>
+          {hasInvite ? (
+            <p
+              role="status"
+              className="rounded-sm bg-moss-soft px-3 py-2 text-body text-moss"
+            >
+              {mode === "register"
+                ? "Create your account and you join your team right after."
+                : "Sign in and you join your team right after."}
+            </p>
+          ) : null}
           {notice && mode === "login" ? (
             <p
               role="status"
