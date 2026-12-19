@@ -227,17 +227,6 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         members={members}
         isReadOnly={isReadOnly}
       />
-      {isPlanningPanelVisible ? (
-        <BoardPlanningPanel
-          graph={boardGraph}
-          labels={boardLabels}
-          metrics={metrics}
-          preferences={planningPreferences}
-          onPreferencesChange={setPlanningPreferences}
-          onSelectCard={setSelectedCardId}
-          wipAlerts={wipAlerts}
-        />
-      ) : null}
 
       {error ? (
         <p role="alert" className="shrink-0 text-body text-danger">
@@ -245,52 +234,66 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         </p>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
-        {filteredBoard?.lists.map((list) => {
-          const sourceList = board.lists.find((item) => item.id === list.id)
-          const totalCardCount = sourceList?.cards.length ?? list.cards.length
-          const wipLimit = isActiveWorkList(list) ? 5 : undefined
+      <div className="flex min-h-0 flex-1 gap-3 max-lg:flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-auto pb-1">
+          {filteredBoard?.lists.map((list) => {
+            const sourceList = board.lists.find((item) => item.id === list.id)
+            const totalCardCount = sourceList?.cards.length ?? list.cards.length
+            const wipLimit = isActiveWorkList(list) ? 5 : undefined
 
-          return (
-            <BoardListColumn
-              key={list.id}
-              criticalCardIds={criticalCardIds}
-              draggingCardId={draggingCardId}
-              isQuickAdding={quickAddListId === list.id}
-              isReadOnly={isReadOnly}
+            return (
+              <BoardListColumn
+                key={list.id}
+                criticalCardIds={criticalCardIds}
+                draggingCardId={draggingCardId}
+                isQuickAdding={quickAddListId === list.id}
+                isReadOnly={isReadOnly}
+                isSaving={isMutating}
+                list={list}
+                totalCardCount={totalCardCount}
+                wipLimit={wipLimit}
+                onCardClick={handleSelectCard}
+                onDragCard={setDraggingCardId}
+                onDropCard={(cardId) => void handleMoveCard(cardId, list.id)}
+                onQuickAdd={(title) => void handleQuickAdd(list, title)}
+                onRename={(title) => void handleRenameList(list, title)}
+                onToggleDone={handleToggleDone}
+                onToggleQuickAdd={() => {
+                  setQuickAddListId(quickAddListId === list.id ? null : list.id)
+                }}
+              />
+            )
+          })}
+          {!isReadOnly && isAddingList ? (
+            <BoardAddListForm
               isSaving={isMutating}
-              list={list}
-              totalCardCount={totalCardCount}
-              wipLimit={wipLimit}
-              onCardClick={handleSelectCard}
-              onDragCard={setDraggingCardId}
-              onDropCard={(cardId) => void handleMoveCard(cardId, list.id)}
-              onQuickAdd={(title) => void handleQuickAdd(list, title)}
-              onRename={(title) => void handleRenameList(list, title)}
-              onToggleDone={handleToggleDone}
-              onToggleQuickAdd={() => {
-                setQuickAddListId(quickAddListId === list.id ? null : list.id)
-              }}
+              onCancel={() => setIsAddingList(false)}
+              onSubmit={(title, taskStatus) =>
+                void handleCreateList(title, taskStatus)
+              }
             />
-          )
-        })}
-        {!isReadOnly && isAddingList ? (
-          <BoardAddListForm
-            isSaving={isMutating}
-            onCancel={() => setIsAddingList(false)}
-            onSubmit={(title, taskStatus) =>
-              void handleCreateList(title, taskStatus)
-            }
+          ) : !isReadOnly ? (
+            <button
+              type="button"
+              className="flex h-12 w-[280px] shrink-0 items-center justify-center gap-2 rounded-lg border border-dashed border-line-control/50 text-[14px] font-semibold text-muted transition-colors duration-(--dur-state) outline-none hover:bg-tray hover:text-ink focus-visible:shadow-(--focus-ring)"
+              onClick={() => setIsAddingList(true)}
+            >
+              <Plus className="size-4" />
+              Add a list
+            </button>
+          ) : null}
+        </div>
+        {isPlanningPanelVisible ? (
+          <BoardPlanningPanel
+            graph={boardGraph}
+            labels={boardLabels}
+            memberCount={members.length}
+            metrics={metrics}
+            preferences={planningPreferences}
+            onPreferencesChange={setPlanningPreferences}
+            onSelectCard={setSelectedCardId}
+            wipAlerts={wipAlerts}
           />
-        ) : !isReadOnly ? (
-          <button
-            type="button"
-            className="flex h-12 w-[280px] shrink-0 items-center justify-center gap-2 rounded-lg border border-dashed border-line-control/50 text-[14px] font-semibold text-muted transition-colors duration-(--dur-state) outline-none hover:bg-tray hover:text-ink focus-visible:shadow-(--focus-ring)"
-            onClick={() => setIsAddingList(true)}
-          >
-            <Plus className="size-4" />
-            Add a list
-          </button>
         ) : null}
       </div>
 

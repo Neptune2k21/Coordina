@@ -25,10 +25,10 @@ test("board health agrees with the planning panel on blocked work", async ({
     await insights.click()
   }
 
-  const health = page.locator("section", { hasText: "Board health" })
+  const plan = page.getByRole("complementary", { name: "Plan" })
 
   await expect(
-    health.getByText(`${waiting} planned items waiting on another task.`)
+    plan.getByText(new RegExp(`^${waiting} cards? waiting on another card\\.$`))
   ).toBeVisible()
-  await expect(health).toContainText(new RegExp(`${waiting}\\s*Blocked`))
+  await expect(plan).toContainText(new RegExp(`${waiting}\\s*blocked`))
 })
