@@ -23,6 +23,7 @@ import {
 } from "@/features/board/model/planning-preferences"
 import { ApiError } from "@/lib/api"
 import { toast } from "@/lib/toast"
+import { shortDate } from "@/features/board/model/board-format"
 import { draftFromCard, toCardInput } from "@/features/board/model/card-draft"
 import type { Project } from "@/types/project"
 import type {
@@ -30,6 +31,7 @@ import type {
   BoardCardInput,
   BoardCardSubtask,
   BoardCreationInput,
+  BoardMilestone,
   BoardList,
   BoardTaskStatus,
 } from "@/types/task"
@@ -204,6 +206,25 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     [mutations]
   )
 
+  async function handleSaveTarget(milestone: BoardMilestone, date: string) {
+    const card = board?.lists
+      .flatMap((list) => list.cards)
+      .find((item) => item.id === milestone.cardId)
+    if (!card) {
+      return
+    }
+
+    const withTarget = (milestoneDate: string) => ({
+      ...toCardInput(draftFromCard(card), card.labels, card.isCompleted),
+      milestoneDate,
+    })
+    await mutations.saveCard(card, withTarget(date))
+    toast({
+      message: `${milestone.title} now targets ${shortDate(date)}`,
+      undo: () => mutations.saveCard(card, withTarget(milestone.targetDate)),
+    })
+  }
+
   async function handleCreateBoard(input: BoardCreationInput) {
     await mutations.createBoard(`${project.name} Board`, input)
   }
@@ -283,6 +304,7 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     handleQuickAdd,
     handleRenameList,
     handleSaveCard,
+    handleSaveTarget,
     handleSelectCard,
     handleToggleDone,
     handleUpdateSubtask,

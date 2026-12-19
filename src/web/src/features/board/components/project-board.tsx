@@ -67,6 +67,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
     handleQuickAdd,
     handleRenameList,
     handleSaveCard,
+    handleSaveTarget,
     handleSelectCard,
     handleToggleDone,
     handleUpdateSubtask,
@@ -220,6 +221,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         milestones={milestones}
         learning={learning}
         onSelectCard={setSelectedCardId}
+        onSaveTarget={handleSaveTarget}
         scopeActions={milestoneScope}
         staffingActions={milestoneStaffing}
         members={members}
