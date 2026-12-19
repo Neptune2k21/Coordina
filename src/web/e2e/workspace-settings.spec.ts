@@ -3,8 +3,11 @@ import { expect, test, type Page } from "@playwright/test"
 import { seedBoard, signIn } from "./support/seeded-board"
 
 async function openWorkspaceSettings(page: Page) {
-  await page.getByRole("button", { name: "Settings", exact: true }).click()
-  await expect(page).toHaveURL(/\/app\/workspace-settings$/)
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Settings" })
+    .click()
+  await expect(page).toHaveURL(/\/app\/settings$/)
 }
 
 test("a renamed workspace keeps its new name after a reload", async ({

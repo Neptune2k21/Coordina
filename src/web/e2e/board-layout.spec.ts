@@ -27,7 +27,9 @@ for (const viewport of [
 
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
     await expect(
-      page.getByRole("button", { name: "Settings" })
+      page
+        .getByRole("navigation", { name: "Project views" })
+        .getByRole("link", { name: "Settings" })
     ).toBeInViewport()
     await expect(
       page.getByRole("button", { name: "Insights" })
@@ -45,7 +47,9 @@ for (const viewport of [
 
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
     await expect(
-      page.getByRole("button", { name: "Settings" })
+      page
+        .getByRole("navigation", { name: "Project views" })
+        .getByRole("link", { name: "Settings" })
     ).toBeInViewport()
   })
 }

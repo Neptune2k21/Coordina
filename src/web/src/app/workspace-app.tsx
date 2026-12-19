@@ -1,14 +1,8 @@
 import { CircleNotch } from "@phosphor-icons/react"
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react"
+import { Navigate, Route, Routes, useNavigate, useParams } from "react-router"
 
-import { SaasShell } from "@/app/saas-shell"
-import { Card, CardContent } from "@/components/ui/card"
+import { AppShell } from "@/app/app-shell"
+import { Panel } from "@/components/ui/panel"
 import { ProfilePage } from "@/features/auth"
 import { ProjectShell, ProjectsPage } from "@/features/projects"
 import { MyWorkPage } from "@/features/work"
@@ -28,65 +22,25 @@ export function WorkspaceApp() {
 }
 
 function WorkspaceAppContent() {
-  const { activeWorkspace, activeWorkspaceId, error, isLoading, workspaces } =
-    useWorkspaces()
-  const [currentPath, setCurrentPath] = useState(window.location.pathname)
-  const previousWorkspaceId = useRef<string | null>(null)
-
-  useEffect(() => {
-    const handlePopState = () => setCurrentPath(window.location.pathname)
-
-    window.addEventListener("popstate", handlePopState)
-    return () => window.removeEventListener("popstate", handlePopState)
-  }, [])
-
-  const navigate = useCallback((path: string) => {
-    window.history.pushState({}, "", path)
-    window.dispatchEvent(new PopStateEvent("popstate"))
-    setCurrentPath(path)
-  }, [])
-
-  const isProjectsPage = currentPath.startsWith("/app/projects")
-  const isSettingsPage = currentPath.startsWith("/app/workspace-settings")
-  const isProfilePage = currentPath === "/app/profile"
-  const projectMatch = /^\/app\/projects\/([^/]+)$/.exec(currentPath)
-  const isProjectDetailPage = Boolean(projectMatch)
-
-  useLayoutEffect(() => {
-    const previous = previousWorkspaceId.current
-    previousWorkspaceId.current = activeWorkspaceId
-
-    if (
-      previous &&
-      activeWorkspaceId &&
-      previous !== activeWorkspaceId &&
-      isProjectDetailPage
-    ) {
-      navigate("/app/projects")
-    }
-  }, [activeWorkspaceId, isProjectDetailPage, navigate])
+  const { activeWorkspace, error, isLoading, workspaces } = useWorkspaces()
 
   if (isLoading) {
     return (
-      <main className="grid min-h-svh place-items-center px-5">
-        <Card>
-          <CardContent className="flex items-center gap-3 p-5 text-sm text-muted-foreground">
-            <CircleNotch className="size-4 animate-spin" />
-            Loading workspaces
-          </CardContent>
-        </Card>
+      <main className="grid min-h-svh place-items-center px-5 ambient">
+        <Panel padding="md" className="flex items-center gap-3 text-ink-2">
+          <CircleNotch className="size-4 animate-spin" aria-hidden />
+          Loading workspaces
+        </Panel>
       </main>
     )
   }
 
   if (error) {
     return (
-      <main className="grid min-h-svh place-items-center px-5">
-        <Card className="max-w-md border-destructive/30 bg-destructive/5">
-          <CardContent className="p-5 text-sm text-destructive">
-            {error}
-          </CardContent>
-        </Card>
+      <main className="grid min-h-svh place-items-center px-5 ambient">
+        <Panel padding="md" className="max-w-md text-danger">
+          {error}
+        </Panel>
       </main>
     )
   }
@@ -96,27 +50,70 @@ function WorkspaceAppContent() {
   }
 
   return (
-    <SaasShell currentPath={currentPath} onNavigate={navigate}>
-      {projectMatch ? (
-        <ProjectShell
-          projectId={projectMatch[1]}
-          onBack={() => navigate("/app/projects")}
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<MyWorkRoute />} />
+        <Route path="projects" element={<ProjectsRoute />} />
+        <Route path="projects/:projectId" element={<ProjectRoute />} />
+        <Route path="projects/:projectId/:view" element={<ProjectRoute />} />
+        <Route path="settings" element={<SettingsRoute />} />
+        <Route
+          path="workspace-settings"
+          element={<Navigate to="/app/settings" replace />}
         />
-      ) : isProjectsPage ? (
-        <ProjectsPage
-          onOpenProject={(projectId) => navigate(`/app/projects/${projectId}`)}
-        />
-      ) : isSettingsPage ? (
-        <WorkspaceSettingsPage onWorkspaceDeleted={() => navigate("/app")} />
-      ) : isProfilePage ? (
-        <ProfilePage />
-      ) : (
-        <MyWorkPage
-          onOpenCard={(projectId, cardId) =>
-            navigate(`/app/projects/${projectId}?card=${cardId}`)
-          }
-        />
-      )}
-    </SaasShell>
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
+      </Route>
+    </Routes>
+  )
+}
+
+function MyWorkRoute() {
+  const navigate = useNavigate()
+
+  return (
+    <MyWorkPage
+      onOpenCard={(projectId, cardId) =>
+        void navigate(`/app/projects/${projectId}?card=${cardId}`)
+      }
+    />
+  )
+}
+
+function ProjectsRoute() {
+  const navigate = useNavigate()
+
+  return (
+    <ProjectsPage
+      onOpenProject={(projectId) => void navigate(`/app/projects/${projectId}`)}
+    />
+  )
+}
+
+function ProjectRoute() {
+  const navigate = useNavigate()
+  const { projectId = "", view } = useParams()
+
+  if (view !== undefined && view !== "settings") {
+    return <Navigate to={`/app/projects/${projectId}`} replace />
+  }
+
+  return (
+    <ProjectShell
+      key={projectId}
+      projectId={projectId}
+      view={view === "settings" ? "settings" : "board"}
+      onBack={() => void navigate("/app/projects")}
+    />
+  )
+}
+
+function SettingsRoute() {
+  const navigate = useNavigate()
+
+  return (
+    <WorkspaceSettingsPage
+      onWorkspaceDeleted={() => void navigate("/app", { replace: true })}
+    />
   )
 }

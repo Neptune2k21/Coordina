@@ -67,8 +67,6 @@ export function AuthSection() {
             })
 
       setSession(nextSession)
-      window.history.pushState({}, "", "/app")
-      window.dispatchEvent(new PopStateEvent("popstate"))
       return nextSession
     } finally {
       setIsSubmitting(false)

@@ -46,16 +46,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let isCurrent = true
 
+    // A sign-in that finishes first wins: a late restore must not undo it.
+    const settle = (session: AuthSession | null) =>
+      isCurrent &&
+      setState((current) =>
+        current.session
+          ? { ...current, isLoading: false }
+          : { isLoading: false, session, notice: null }
+      )
+
     refreshSession()
-      .then(
-        (session) =>
-          isCurrent && setState({ isLoading: false, session, notice: null })
-      )
-      .catch(
-        () =>
-          isCurrent &&
-          setState({ isLoading: false, session: null, notice: null })
-      )
+      .then(settle)
+      .catch(() => settle(null))
 
     return () => {
       isCurrent = false

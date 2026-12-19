@@ -255,4 +255,17 @@ function ProjectColorPicker({
   )
 }
 
-export { ProjectColorPicker, ProjectIconMark, ProjectIconPicker }
+/** The project's color as a small dot, for navigation lists. */
+function ProjectDot({ color }: { color?: string | null }) {
+  return (
+    <i
+      aria-hidden
+      className={cn(
+        "m-1 size-2.5 shrink-0 rounded-full",
+        getProjectColorOption(color)?.swatch ?? "bg-muted"
+      )}
+    />
+  )
+}
+
+export { ProjectColorPicker, ProjectDot, ProjectIconMark, ProjectIconPicker }

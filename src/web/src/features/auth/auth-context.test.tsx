@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { AuthProvider, useAuth } from "@/features/auth/auth-context"
@@ -53,6 +53,48 @@ describe("AuthProvider", () => {
     cleanup()
     localStorage.clear()
     vi.unstubAllGlobals()
+  })
+
+  it("keeps a sign-in that finishes before the restore fails", async () => {
+    let failRestore: () => void = () => undefined
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise((_, reject) => {
+            failRestore = () => reject(new Error("offline"))
+          })
+      )
+    )
+    function Probe() {
+      const { session: current, setSession } = useAuth()
+      return (
+        <>
+          <p>
+            {current ? `Signed in with ${current.accessToken}` : "Signed out"}
+          </p>
+          <button
+            type="button"
+            onClick={() => setSession(session("token-new"))}
+          >
+            Sign in
+          </button>
+        </>
+      )
+    }
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }))
+    await act(async () => {
+      failRestore()
+      await Promise.resolve()
+    })
+
+    expect(screen.getByText("Signed in with token-new")).toBeInTheDocument()
   })
 
   it("restores the session from the refresh cookie on load", async () => {

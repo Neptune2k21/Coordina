@@ -1,7 +1,8 @@
 import { ArrowLeft, Gear, Kanban } from "@phosphor-icons/react"
 import { useCallback, useEffect, useState } from "react"
+import { NavLink } from "react-router"
 
-import { Badge } from "@/components/ui/badge"
+import { Tag } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ApiError } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import { useAuth } from "@/features/auth"
 import { ProjectIconMark } from "@/features/projects/components/project-personalization"
 import { ProjectSettings } from "@/features/projects/components/project-settings"
@@ -22,25 +24,26 @@ import { useWorkspaces } from "@/features/workspaces"
 
 type ProjectShellProps = {
   projectId: string
+  view: ProjectView
   onBack: () => void
 }
 
 // Docs is not here: it is a product of its own, not a v0 screen.
-type ProjectTab = "board" | "settings"
+type ProjectView = "board" | "settings"
 
-const tabs: Array<{
-  id: ProjectTab
+const views: Array<{
+  id: ProjectView
   label: string
+  path: string
   icon: React.ComponentType<{ className?: string }>
 }> = [
-  { id: "board", label: "Board", icon: Kanban },
-  { id: "settings", label: "Settings", icon: Gear },
+  { id: "board", label: "Board", path: "", icon: Kanban },
+  { id: "settings", label: "Settings", path: "/settings", icon: Gear },
 ]
 
-export function ProjectShell({ projectId, onBack }: ProjectShellProps) {
+export function ProjectShell({ projectId, view, onBack }: ProjectShellProps) {
   const { session } = useAuth()
   const { activeWorkspace, activeWorkspaceId } = useWorkspaces()
-  const [activeTab, setActiveTab] = useState<ProjectTab>("board")
   const [project, setProject] = useState<Project | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -71,7 +74,6 @@ export function ProjectShell({ projectId, onBack }: ProjectShellProps) {
 
   useEffect(() => {
     queueMicrotask(() => {
-      setActiveTab("board")
       setProject(null)
       void loadProject()
     })
@@ -111,56 +113,47 @@ export function ProjectShell({ projectId, onBack }: ProjectShellProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-2">
-      <section className="rounded-md border border-zinc-950/[0.08] bg-white/84 px-3 py-2 shadow-[0_12px_28px_rgba(24,24,27,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-8 rounded-md text-muted-foreground"
-            onClick={onBack}
-          >
-            <ArrowLeft className="size-4" />
-          </Button>
-          <ProjectIconMark icon={project.icon} color={project.color} />
-          <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <p className="truncate text-sm font-semibold text-zinc-950 dark:text-white">
-                {project.name}
-              </p>
-              {project.key ? (
-                <Badge className="h-5 rounded-sm px-1.5 font-mono text-[10px]">
-                  {project.key}
-                </Badge>
-              ) : null}
-              <StatusBadge status={project.status} />
-            </div>
-          </div>
-          <nav className="flex gap-1" aria-label="Project modules">
-            {tabs.map((tab) => {
-              const Icon = tab.icon
-
-              return (
-                <Button
-                  key={tab.id}
-                  type="button"
-                  variant={activeTab === tab.id ? "default" : "ghost"}
-                  className="h-8 rounded-md px-2 text-xs"
-                  aria-pressed={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                >
-                  <Icon className="size-3.5" />
-                  {tab.label}
-                </Button>
-              )
-            })}
-          </nav>
+    <div className="grid grid-cols-1 gap-3">
+      <header className="flex flex-wrap items-center gap-3 px-1">
+        <ProjectIconMark icon={project.icon} color={project.color} />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <h1 className="truncate font-display text-title-2">{project.name}</h1>
+          {project.status !== "ACTIVE" ? (
+            <Tag tone={project.status === "COMPLETED" ? "moss" : "neutral"}>
+              {project.status === "COMPLETED" ? "Completed" : "Archived"}
+            </Tag>
+          ) : null}
         </div>
-      </section>
+        <nav
+          aria-label="Project views"
+          className="inline-flex gap-0.5 rounded-full bg-tray p-[3px]"
+        >
+          {views.map((item) => {
+            const Icon = item.icon
+
+            return (
+              <NavLink
+                key={item.id}
+                to={`/app/projects/${project.id}${item.path}`}
+                end
+                aria-current={view === item.id ? "page" : undefined}
+                className={() =>
+                  cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold text-muted transition-[background-color,color,box-shadow] duration-(--dur-state) outline-none hover:text-ink focus-visible:shadow-(--focus-ring)",
+                    view === item.id && "bg-surface text-ink elevation-1"
+                  )
+                }
+              >
+                <Icon className="size-4" />
+                {item.label}
+              </NavLink>
+            )
+          })}
+        </nav>
+      </header>
 
       <div className="min-w-0">
-        {activeTab === "board" ? (
+        {view === "board" ? (
           <ProjectBoard project={project} workspace={activeWorkspace} />
         ) : (
           <ProjectSettings
@@ -194,15 +187,4 @@ function ProjectShellSkeleton() {
       </Card>
     </div>
   )
-}
-
-function StatusBadge({ status }: { status: Project["status"] }) {
-  const className =
-    status === "ACTIVE"
-      ? "border-teal-500/20 bg-teal-500/10 text-teal-700 dark:text-teal-200"
-      : status === "COMPLETED"
-        ? "border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-indigo-200"
-        : "border-zinc-500/20 bg-zinc-500/10 text-zinc-700 dark:text-zinc-200"
-
-  return <Badge className={className}>{status}</Badge>
 }

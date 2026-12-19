@@ -1,4 +1,4 @@
-import { Gear, UsersThree } from "@phosphor-icons/react"
+import { Gear } from "@phosphor-icons/react"
 
 import {
   Card,
@@ -11,7 +11,6 @@ import { Separator } from "@/components/ui/separator"
 import { WorkspaceDeleteSection } from "@/features/workspaces/components/workspace-delete-section"
 import { WorkspaceInvitePanel } from "@/features/workspaces/components/workspace-invite-panel"
 import { WorkspaceJoinForm } from "@/features/workspaces/components/workspace-join-form"
-import { WorkspaceList } from "@/features/workspaces/components/workspace-list"
 import { WorkspaceMembersPanel } from "@/features/workspaces/components/workspace-members-panel"
 import { WorkspaceRenameSection } from "@/features/workspaces/components/workspace-rename-section"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
@@ -52,21 +51,6 @@ export function WorkspaceSettingsPage({
         <WorkspaceInvitePanel />
         <WorkspaceMembersPanel />
       </div>
-
-      <Card className="overflow-hidden bg-white/82 shadow-[0_24px_70px_rgba(24,24,27,0.08)] backdrop-blur-xl dark:bg-white/[0.055]">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <UsersThree className="size-4" />
-            <CardTitle>Workspaces</CardTitle>
-          </div>
-          <CardDescription>
-            Switch to another workspace you belong to.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <WorkspaceList />
-        </CardContent>
-      </Card>
 
       <Card className="bg-white/82 shadow-[0_24px_70px_rgba(24,24,27,0.08)] backdrop-blur-xl dark:bg-white/[0.055]">
         <CardHeader>
