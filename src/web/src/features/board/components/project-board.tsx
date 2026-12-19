@@ -302,6 +302,9 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         isLoadingDependencyAnalysis={isLoadingDependencyAnalysis}
         isReadOnly={isReadOnly}
         isSaving={isMutating}
+        listTitle={
+          board.lists.find((list) => list.id === selectedCard?.listId)?.title
+        }
         members={members}
         availableLabels={boardLabels}
         onAddComment={handleAddComment}

@@ -1,25 +1,10 @@
-import {
-  CheckCircle,
-  CircleNotch,
-  CopySimple,
-  Trash,
-} from "@phosphor-icons/react"
+import { CopySimple, Trash } from "@phosphor-icons/react"
 
-import { Badge } from "@/components/ui/badge"
+import { Avatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  formatDateTime,
-  initials,
-  userLabel,
-} from "@/features/board/model/board-format"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { formatDateTime, userLabel } from "@/features/board/model/board-format"
 import { CardCommentsSection } from "@/features/board/components/card-comments-section"
 import { CardDependenciesSection } from "@/features/board/components/card-dependencies-section"
 import { CardDetailsFields } from "@/features/board/components/card-details-fields"
@@ -45,6 +30,7 @@ type CardSidePanelProps = {
   isLoadingDependencyAnalysis: boolean
   isReadOnly: boolean
   isSaving: boolean
+  listTitle?: string
   members: WorkspaceMember[]
   onAddComment: (card: BoardCard, body: string) => Promise<void>
   onAddDependency: (card: BoardCard, dependsOnCardId: string) => Promise<void>
@@ -82,6 +68,7 @@ export function CardSidePanel({
   isLoadingDependencyAnalysis,
   isReadOnly,
   isSaving,
+  listTitle,
   members,
   onAddComment,
   onAddDependency,
@@ -112,6 +99,7 @@ export function CardSidePanel({
     assigneeIds,
     commentInput,
     dependencyId,
+    flush,
     hasChanges,
     isCompleted,
     saveState,
@@ -127,182 +115,157 @@ export function CardSidePanel({
     return null
   }
 
+  const saveStatus = isReadOnly
+    ? "Read only"
+    : form.error
+      ? form.error
+      : saveState === "saving"
+        ? "Saving…"
+        : saveState === "saved"
+          ? "Saved"
+          : hasChanges
+            ? "Editing"
+            : undefined
+
   return (
-    <Dialog open={card !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="grid h-[calc(100svh-2rem)] max-h-[calc(100svh-2rem)] max-w-5xl grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0">
-        <DialogHeader className="min-w-0 border-b border-zinc-950/10 bg-zinc-50 px-5 py-4 dark:border-white/10 dark:bg-white/[0.035]">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <DialogTitle className="truncate">{card.title}</DialogTitle>
-              <DialogDescription>
-                {isReadOnly
-                  ? "Read only"
-                  : hasChanges
-                    ? "Unsaved changes"
-                    : "Up to date"}
-              </DialogDescription>
-            </div>
-            <Badge
-              className={
-                card.isCompleted
-                  ? "border-teal-500/20 bg-teal-500/10 text-teal-700 dark:text-teal-200"
-                  : "border-zinc-500/20 bg-zinc-500/10 text-zinc-700 dark:text-zinc-200"
-              }
+    <Sheet
+      open={card !== null}
+      onOpenChange={(open) => {
+        if (!open) {
+          void flush().finally(onClose)
+        }
+      }}
+    >
+      <SheetContent
+        kicker={listTitle}
+        title={card.title}
+        description={
+          saveStatus ? (
+            <span
+              role="status"
+              className={form.error ? "text-danger" : "text-muted"}
             >
-              {card.isCompleted ? "COMPLETED" : "OPEN"}
-            </Badge>
-          </div>
-        </DialogHeader>
-
-        <div className="grid min-h-0 overflow-y-auto overscroll-contain lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="grid gap-4 p-5">
-            <CardDetailsFields form={form} isReadOnly={isReadOnly} />
-            <CardSubtasksSection
-              addSubtask={addSubtask}
-              card={card}
-              isReadOnly={isReadOnly}
-              isSaving={isSaving}
-              onDeleteSubtask={onDeleteSubtask}
-              onUpdateSubtask={onUpdateSubtask}
-              setSubtaskInput={setSubtaskInput}
-              subtaskInput={subtaskInput}
-            />
-            <CardCommentsSection
-              addComment={addComment}
-              canDeleteAnyComment={canDeleteAnyComment}
-              card={card}
-              commentInput={commentInput}
-              currentUserId={currentUserId}
-              isReadOnly={isReadOnly}
-              isSaving={isSaving}
-              onDeleteComment={onDeleteComment}
-              onEditComment={onEditComment}
-              setCommentInput={setCommentInput}
-            />
-          </div>
-
-          <aside className="grid content-start gap-4 border-t border-zinc-950/10 bg-zinc-50 p-5 lg:border-t-0 lg:border-l dark:border-white/10 dark:bg-white/[0.035]">
-            <section className="grid gap-2">
-              <h3 className="text-sm font-semibold">Status</h3>
-              <Button
-                type="button"
-                variant={isCompleted ? "outline" : "default"}
-                className="h-9 justify-start rounded-md"
-                disabled={isReadOnly || isSaving}
-                onClick={() => void submit(!isCompleted)}
-              >
-                {isSaving ? (
-                  <CircleNotch className="size-4 animate-spin" />
-                ) : (
-                  <CheckCircle className="size-4" weight="fill" />
-                )}
-                {isCompleted ? "Reopen card" : "Mark completed"}
-              </Button>
-              {card.completedBy ? (
-                <p className="text-xs leading-5 text-muted-foreground">
-                  Completed by {userLabel(card.completedBy)}
-                  {card.completedAt
-                    ? ` on ${formatDateTime(card.completedAt)}`
-                    : ""}
-                </p>
+              {saveStatus}
+            </span>
+          ) : undefined
+        }
+        className="w-[min(560px,calc(100%-1.5rem))]"
+        footer={
+          isReadOnly ? undefined : (
+            <>
+              {canDelete ? (
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  className="mr-auto"
+                  disabled={isSaving}
+                  onClick={() => onDelete(card)}
+                >
+                  <Trash />
+                  Delete card
+                </Button>
               ) : null}
-            </section>
-
-            <section className="grid gap-2">
-              <h3 className="text-sm font-semibold">Assignees</h3>
-              <div className="grid gap-1">
-                {members.map((member) => {
-                  const active = assigneeIds.includes(member.userId)
-
-                  return (
-                    <button
-                      key={member.userId}
-                      type="button"
-                      disabled={isReadOnly}
-                      className={`flex h-9 items-center gap-2 rounded-md border px-2 text-left text-xs disabled:pointer-events-none disabled:opacity-80 ${
-                        active
-                          ? "border-teal-500/30 bg-teal-500/10 dark:border-teal-300/35"
-                          : "border-zinc-950/10 bg-white dark:border-white/10 dark:bg-white/[0.04]"
-                      }`}
-                      onClick={() =>
-                        setAssigneeIds((current) =>
-                          active
-                            ? current.filter((id) => id !== member.userId)
-                            : [...current, member.userId]
-                        )
-                      }
-                    >
-                      <span className="grid size-6 place-items-center rounded-full bg-zinc-950 text-[10px] font-semibold text-white dark:bg-white dark:text-zinc-950">
-                        {initials(member.name ?? member.email)}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">
-                        {member.name ?? member.email ?? "Workspace member"}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </section>
-
-            <CardDependenciesSection
-              addDependency={addDependency}
-              card={card}
-              dependencyAnalysis={dependencyAnalysis}
-              dependencyCandidates={dependencyCandidates}
-              dependencyId={dependencyId}
-              isLoadingDependencyAnalysis={isLoadingDependencyAnalysis}
-              isReadOnly={isReadOnly}
-              isSaving={isSaving}
-              onDeleteDependency={onDeleteDependency}
-              setDependencyId={setDependencyId}
-            />
-          </aside>
-        </div>
-
-        <DialogFooter className="min-w-0 border-t border-zinc-950/10 bg-zinc-50 p-4 dark:border-white/10 dark:bg-white/[0.035]">
-          <div className="mr-auto flex gap-2">
-            {canDelete && !isReadOnly ? (
               <Button
                 type="button"
-                variant="destructive"
-                className="h-9 rounded-md px-3"
-                disabled={isSaving}
-                onClick={() => onDelete(card)}
-              >
-                <Trash className="size-4" />
-                Delete
-              </Button>
-            ) : null}
-            {!isReadOnly ? (
-              <Button
-                type="button"
-                variant="outline"
-                className="h-9 rounded-md px-3"
+                variant="ghost"
+                size="sm"
                 disabled={isSaving}
                 onClick={() => onDuplicate(card)}
               >
-                <CopySimple className="size-4" />
+                <CopySimple />
                 Duplicate
               </Button>
-            ) : null}
+            </>
+          )
+        }
+      >
+        <section className="grid gap-1.5">
+          <Checkbox
+            checked={isCompleted}
+            disabled={isReadOnly || isSaving}
+            onCheckedChange={(done) => void submit(done)}
+            label={isCompleted ? "Done" : "Mark done"}
+          />
+          {card.completedBy ? (
+            <p className="pl-8 text-caption text-muted">
+              Done by {userLabel(card.completedBy)}
+              {card.completedAt
+                ? ` on ${formatDateTime(card.completedAt)}`
+                : ""}
+            </p>
+          ) : null}
+        </section>
+
+        <CardDetailsFields form={form} isReadOnly={isReadOnly} />
+
+        <section className="grid gap-2" aria-labelledby="card-owners">
+          <h3 id="card-owners" className="text-label text-ink-2">
+            Owners
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {members.map((member) => {
+              const active = assigneeIds.includes(member.userId)
+              const name = member.name ?? member.email ?? "Workspace member"
+
+              return (
+                <button
+                  key={member.userId}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={isReadOnly}
+                  className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 text-label text-ink-2 transition-colors duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-(--focus-ring) disabled:pointer-events-none aria-pressed:border-moss aria-pressed:bg-moss-soft aria-pressed:text-moss"
+                  onClick={() =>
+                    setAssigneeIds((current) =>
+                      active
+                        ? current.filter((id) => id !== member.userId)
+                        : [...current, member.userId]
+                    )
+                  }
+                >
+                  <Avatar name={name} size="sm" />
+                  {name}
+                </button>
+              )
+            })}
           </div>
-          <Button
-            type="button"
-            className="h-9 rounded-md px-4"
-            disabled={
-              isReadOnly || isSaving || saveState === "saving" || !hasChanges
-            }
-            onClick={() => void submit()}
-          >
-            {saveState === "saving" || isSaving ? (
-              <CircleNotch className="size-4 animate-spin" />
-            ) : saveState === "saved" ? (
-              <CheckCircle className="size-4" weight="fill" />
-            ) : null}
-            {saveState === "saved" ? "Saved" : "Save"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </section>
+
+        <CardDependenciesSection
+          addDependency={addDependency}
+          card={card}
+          dependencyAnalysis={dependencyAnalysis}
+          dependencyCandidates={dependencyCandidates}
+          dependencyId={dependencyId}
+          isLoadingDependencyAnalysis={isLoadingDependencyAnalysis}
+          isReadOnly={isReadOnly}
+          isSaving={isSaving}
+          onDeleteDependency={onDeleteDependency}
+          setDependencyId={setDependencyId}
+        />
+        <CardSubtasksSection
+          addSubtask={addSubtask}
+          card={card}
+          isReadOnly={isReadOnly}
+          isSaving={isSaving}
+          onDeleteSubtask={onDeleteSubtask}
+          onUpdateSubtask={onUpdateSubtask}
+          setSubtaskInput={setSubtaskInput}
+          subtaskInput={subtaskInput}
+        />
+        <CardCommentsSection
+          addComment={addComment}
+          canDeleteAnyComment={canDeleteAnyComment}
+          card={card}
+          commentInput={commentInput}
+          currentUserId={currentUserId}
+          isReadOnly={isReadOnly}
+          isSaving={isSaving}
+          onDeleteComment={onDeleteComment}
+          onEditComment={onEditComment}
+          setCommentInput={setCommentInput}
+        />
+      </SheetContent>
+    </Sheet>
   )
 }
