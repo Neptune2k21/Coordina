@@ -18,7 +18,7 @@ test("board health agrees with the planning panel on blocked work", async ({
 
   await openSeededProject(page, seeded)
 
-  const insights = page.getByRole("button", { name: "Insights" })
+  const insights = page.getByRole("button", { name: "Plan", exact: true })
   await expect(insights).toBeVisible()
 
   if ((await insights.getAttribute("aria-pressed")) !== "true") {

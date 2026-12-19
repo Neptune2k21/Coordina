@@ -22,6 +22,8 @@ import {
   type PlanningPreferences,
 } from "@/features/board/model/planning-preferences"
 import { ApiError } from "@/lib/api"
+import { toast } from "@/lib/toast"
+import { draftFromCard, toCardInput } from "@/features/board/model/card-draft"
 import type { Project } from "@/types/project"
 import type {
   BoardCard,
@@ -181,6 +183,27 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
   }, [])
   const isPlanningPanelVisible = canShowPlanningPanel && isPlanningPanelOpen
 
+  const criticalCardIds = useMemo(
+    () => new Set(resource.boardGraph?.criticalPath.map((card) => card.id)),
+    [resource.boardGraph]
+  )
+
+  const handleToggleDone = useCallback(
+    (card: BoardCard) => {
+      const done = !card.isCompleted
+      const input = (isCompleted: boolean) =>
+        toCardInput(draftFromCard(card), card.labels, isCompleted)
+
+      void mutations.saveCard(card, input(done)).then(() =>
+        toast({
+          message: done ? `${card.title} done` : `${card.title} reopened`,
+          undo: () => mutations.saveCard(card, input(!done)),
+        })
+      )
+    },
+    [mutations]
+  )
+
   async function handleCreateBoard(input: BoardCreationInput) {
     await mutations.createBoard(`${project.name} Board`, input)
   }
@@ -239,6 +262,7 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     canDeleteCards,
     canShowPlanningPanel,
     cardCount,
+    criticalCardIds,
     dependencyAnalysis: dependency.analysis,
     dependencyCandidates,
     draggingCardId,
@@ -260,6 +284,7 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     handleRenameList,
     handleSaveCard,
     handleSelectCard,
+    handleToggleDone,
     handleUpdateSubtask,
     isAddingList,
     isCreatingBoard: mutations.isCreatingBoard,

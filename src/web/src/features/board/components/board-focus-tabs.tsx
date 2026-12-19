@@ -1,13 +1,4 @@
-import {
-  ClockCountdown,
-  Kanban,
-  Target,
-  type Icon,
-  UsersThree,
-  WarningCircle,
-} from "@phosphor-icons/react"
-
-import { Button } from "@/components/ui/button"
+import { Tabs } from "@/components/ui/tabs"
 import type {
   BoardFocus,
   BoardMetrics,
@@ -17,6 +8,7 @@ type BoardFocusTabsProps = {
   focus: BoardFocus
   metrics: BoardMetrics
   myCardCount: number
+  memberCount: number
   onFocusChange: (focus: BoardFocus) => void
 }
 
@@ -24,58 +16,34 @@ export function BoardFocusTabs({
   focus,
   metrics,
   myCardCount,
+  memberCount,
   onFocusChange,
 }: BoardFocusTabsProps) {
-  const riskCount = metrics.risk
-  const items: Array<{
-    id: BoardFocus
-    icon: Icon
-    label: string
-    value: number
-  }> = [
-    { id: "all", icon: Kanban, label: "All", value: metrics.total },
-    { id: "mine", icon: UsersThree, label: "Mine", value: myCardCount },
-    { id: "risk", icon: WarningCircle, label: "At risk", value: riskCount },
+  const tabs: Array<{ value: BoardFocus; label: string; count: number }> = [
+    { value: "all", label: "All", count: metrics.total },
+    { value: "mine", label: "Mine", count: myCardCount },
+    { value: "risk", label: "Needs attention", count: metrics.risk },
     {
-      id: "due-soon",
-      icon: ClockCountdown,
-      label: "Due",
-      value: metrics.dueSoon + metrics.overdue,
-    },
-    {
-      id: "unassigned",
-      icon: Target,
-      label: "Unassigned",
-      value: metrics.unassigned,
+      value: "due-soon",
+      label: "Due soon",
+      count: metrics.dueSoon + metrics.overdue,
     },
   ]
 
-  return (
-    <div className="flex gap-1 overflow-x-auto">
-      {items.map((item) => {
-        const Icon = item.icon
+  if (memberCount > 1 || focus === "unassigned") {
+    tabs.push({
+      value: "unassigned",
+      label: "Unassigned",
+      count: metrics.unassigned,
+    })
+  }
 
-        return (
-          <Button
-            key={item.id}
-            type="button"
-            variant={focus === item.id ? "default" : "outline"}
-            size="sm"
-            className="h-8 shrink-0 rounded-md px-2 text-xs"
-            aria-pressed={focus === item.id}
-            onClick={() => onFocusChange(item.id)}
-          >
-            <Icon
-              className="size-3.5"
-              weight={focus === item.id ? "bold" : "regular"}
-            />
-            {item.label}
-            <span className="rounded-sm bg-white/18 px-1 text-[10px] dark:bg-zinc-950/20">
-              {item.value}
-            </span>
-          </Button>
-        )
-      })}
-    </div>
+  return (
+    <Tabs
+      aria-label="Board focus"
+      tabs={tabs}
+      value={focus}
+      onValueChange={onFocusChange}
+    />
   )
 }

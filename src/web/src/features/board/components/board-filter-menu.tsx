@@ -45,22 +45,19 @@ export function BoardFilterMenu({
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          variant={activeFilterCount > 0 ? "default" : "outline"}
+          variant={activeFilterCount > 0 ? "secondary" : "ghost"}
           size="sm"
-          className="h-8 rounded-md px-2 text-xs"
         >
-          <FunnelSimple className="size-3.5" weight="bold" />
+          <FunnelSimple />
           Filters
           {activeFilterCount > 0 ? (
-            <span className="rounded-sm bg-white/18 px-1 text-[10px]">
-              {activeFilterCount}
-            </span>
+            <span className="font-mono text-data-sm">{activeFilterCount}</span>
           ) : null}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="max-h-96 w-72 overflow-y-auto rounded-md"
+        className="max-h-96 w-72 overflow-y-auto"
       >
         <DropdownMenuLabel>Priority</DropdownMenuLabel>
         <FilterMenuItem

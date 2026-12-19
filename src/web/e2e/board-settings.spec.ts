@@ -24,7 +24,7 @@ test("a list renamed and moved in Settings shows on the board", async ({
   ).toBeEnabled()
 
   await projectViews.getByRole("link", { name: "Board" }).click()
-  const columns = page.locator("section.w-72")
+  const columns = page.locator("[data-slot=board-column]")
   await expect(columns.nth(1).getByLabel("List title")).toHaveValue("Backlog")
 
   await expect

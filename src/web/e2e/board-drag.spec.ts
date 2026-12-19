@@ -9,7 +9,7 @@ test("dragging a card to another list moves it", async ({ page }) => {
 
   await openSeededProject(page, seeded)
 
-  const columns = page.locator("section.w-72")
+  const columns = page.locator("[data-slot=board-column]")
   await expect(columns.first().getByText(card.title)).toBeVisible()
 
   await columns.first().getByText(card.title).dragTo(columns.nth(1))
