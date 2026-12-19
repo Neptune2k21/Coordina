@@ -13,15 +13,7 @@ import type {
   BoardLearning,
   BoardMilestone,
   BoardTaskStatus,
-  BoardTemplateDefinition,
 } from "@/types/task"
-
-export async function getBoardTemplates(accessToken: string) {
-  return apiRequest<BoardTemplateDefinition[]>("/board-templates", {
-    accessToken,
-    errorMessage: "Board templates request failed.",
-  })
-}
 
 export async function getDefaultBoard(
   accessToken: string,

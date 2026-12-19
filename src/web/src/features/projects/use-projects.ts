@@ -10,9 +10,18 @@ import {
   updateProject,
   listProjects,
 } from "@/features/projects/project-api"
-import type { Project, ProjectInput, ProjectUpdateInput } from "@/types/project"
+import type { Project, ProjectUpdateInput } from "@/types/project"
+import { startProjectBoard } from "@/features/board"
+import { autoProjectColor } from "@/features/projects/project-color"
 import { useWorkspaces } from "@/features/workspaces"
 import { toast } from "@/lib/toast"
+
+export type NewProject = {
+  name: string
+  /** yyyy-mm-dd; creates the project's milestone when set. */
+  targetDate: string | null
+  lists: string[]
+}
 
 export type ProjectAction = {
   type: "archive" | "restore" | "complete" | "delete"
@@ -82,7 +91,8 @@ export function useProjects() {
     queueMicrotask(() => void loadProjects())
   }, [loadProjects])
 
-  async function handleCreate(input: ProjectInput) {
+  /** Creates the project with its lists and, given a date, its milestone, then returns it to open. */
+  async function handleCreate(input: NewProject) {
     if (!session || !activeWorkspaceId) {
       throw new Error("Choose a workspace before creating a project.")
     }
@@ -93,11 +103,38 @@ export function useProjects() {
       const project = await createProject(
         session.accessToken,
         activeWorkspaceId,
-        input
+        {
+          name: input.name,
+          description: "",
+          icon: "kanban",
+          color: autoProjectColor(input.name),
+        }
       )
       setProjects((current) =>
         [...current, project].sort((a, b) => a.name.localeCompare(b.name))
       )
+
+      try {
+        await startProjectBoard(
+          session.accessToken,
+          activeWorkspaceId,
+          project.id,
+          {
+            name: project.name,
+            listTitles: input.lists,
+            milestone: input.targetDate
+              ? { title: `Ship ${project.name}`, targetDate: input.targetDate }
+              : undefined,
+          }
+        )
+        toast({ message: `${project.name} created` })
+      } catch {
+        toast({
+          message: `${project.name} created, but its lists could not be set up. Set them up from the project.`,
+        })
+      }
+
+      return project
     } finally {
       setIsCreating(false)
     }

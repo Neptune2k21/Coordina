@@ -55,7 +55,7 @@ function Tabs<V extends string>({
       aria-label={props["aria-label"]}
       data-slot="tabs"
       className={cn(
-        "relative inline-flex gap-0.5 rounded-full bg-tray p-[3px]",
+        "relative inline-flex w-fit gap-0.5 rounded-full bg-tray p-[3px]",
         className
       )}
     >

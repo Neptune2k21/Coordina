@@ -28,10 +28,7 @@ function SegmentedControl<V extends string>({
   ...props
 }: SegmentedControlProps<V>) {
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
-  const index = Math.max(
-    0,
-    options.findIndex((option) => option.value === value)
-  )
+  const index = options.findIndex((option) => option.value === value)
 
   function move(next: number) {
     const target = (next + options.length) % options.length
@@ -49,14 +46,16 @@ function SegmentedControl<V extends string>({
         gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
       }}
     >
-      <span
-        aria-hidden
-        className="absolute top-[3px] bottom-[3px] left-[3px] rounded-[11px] bg-surface elevation-1 transition-transform duration-(--dur-move) ease-spring-soft"
-        style={{
-          width: `calc((100% - 6px) / ${options.length})`,
-          transform: `translateX(${index * 100}%)`,
-        }}
-      />
+      {index >= 0 ? (
+        <span
+          aria-hidden
+          className="absolute top-[3px] bottom-[3px] left-[3px] rounded-[11px] bg-surface elevation-1 transition-transform duration-(--dur-move) ease-spring-soft"
+          style={{
+            width: `calc((100% - 6px) / ${options.length})`,
+            transform: `translateX(${index * 100}%)`,
+          }}
+        />
+      ) : null}
       {options.map((option, i) => (
         <button
           key={option.value}
@@ -66,7 +65,7 @@ function SegmentedControl<V extends string>({
           type="button"
           role="radio"
           aria-checked={i === index}
-          tabIndex={i === index ? 0 : -1}
+          tabIndex={i === Math.max(index, 0) ? 0 : -1}
           onClick={() => onValueChange(option.value)}
           onKeyDown={(event) => {
             if (event.key === "ArrowRight" || event.key === "ArrowDown") {

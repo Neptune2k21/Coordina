@@ -153,26 +153,22 @@ function ProjectIconMark({
   color?: string | null
   icon?: string | null
 }) {
-  const iconOption = getProjectIconOption(icon)
+  const iconOption = getProjectIconOption(icon) ?? projectIconOptions[0]
   const colorOption = getProjectColorOption(color)
-  const Icon = iconOption?.icon
+  const Icon = iconOption.icon
 
   return (
     <span
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-2xl border text-sm",
+        "grid size-8 shrink-0 place-items-center rounded-[10px] border text-sm",
         colorOption
           ? [colorOption.background, colorOption.border, colorOption.text]
-          : "border-zinc-950/10 bg-zinc-950/[0.06] text-zinc-700 dark:border-white/10 dark:bg-white/[0.08] dark:text-zinc-100",
+          : "border-line bg-surface-2 text-ink-2",
         className
       )}
-      title={iconOption?.label}
+      title={iconOption.label}
     >
-      {Icon ? (
-        <Icon className="size-4" weight="bold" />
-      ) : (
-        <span className="text-xs">{icon || "⌁"}</span>
-      )}
+      <Icon className="size-4" weight="bold" />
     </span>
   )
 }
