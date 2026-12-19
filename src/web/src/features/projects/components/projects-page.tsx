@@ -30,6 +30,7 @@ export function ProjectsPage({
     editingProject,
     error,
     handleConfirmAction,
+    handleLifecycle,
     handleCreate,
     handleEdit,
     includeArchived,
@@ -135,17 +136,13 @@ export function ProjectsPage({
                   isWorkspaceOwner={isWorkspaceOwner}
                   project={project}
                   sessionUserId={sessionUserId}
-                  onArchive={(item) =>
-                    setConfirmAction({ type: "archive", project: item })
-                  }
+                  onArchive={(item) => void handleLifecycle(item, "archive")}
                   onEdit={setEditingProject}
                   onOpen={onOpenProject}
                   onPermanentDelete={(item) =>
                     setConfirmAction({ type: "delete", project: item })
                   }
-                  onRestore={(item) =>
-                    setConfirmAction({ type: "restore", project: item })
-                  }
+                  onRestore={(item) => void handleLifecycle(item, "restore")}
                 />
               ))}
             </div>

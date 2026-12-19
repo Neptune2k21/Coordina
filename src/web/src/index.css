@@ -71,6 +71,78 @@
   --text-data-sm--font-weight: 400;
 }
 
+@theme {
+  --animate-pop: cd-pop var(--dur-move) var(--ease-spring-soft);
+  --animate-slide-in: cd-slide-in var(--dur-move) var(--ease-spring-soft);
+  --animate-menu-in: cd-menu-in var(--dur-state) var(--ease-spring);
+  --animate-rise: cd-rise 380ms var(--ease-spring-soft);
+  --animate-fade-in: cd-fade-in var(--dur-state) var(--ease-out);
+  --animate-shimmer: cd-shimmer 1.6s var(--ease-out) infinite;
+
+  @keyframes cd-pop {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+  @keyframes cd-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+  }
+  @keyframes cd-menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(-4px);
+    }
+  }
+  @keyframes cd-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes cd-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cd-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+}
+
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--line);
+  box-shadow: var(--highlight), var(--shadow-2);
+}
+
+@utility elevation-1 {
+  box-shadow: var(--highlight), var(--shadow-1);
+}
+
+@utility elevation-2 {
+  box-shadow: var(--highlight), var(--shadow-2);
+}
+
+@utility elevation-lift {
+  box-shadow: var(--highlight), var(--shadow-lift);
+}
+
+@utility focus-ring {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

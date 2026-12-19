@@ -26,9 +26,12 @@
   --glow-warm: #ffe4ba66;
   --highlight: inset 0 1px 0 #ffffffe6;
   --shadow-1: 0 1px 1px #17211b0a, 0 2px 6px -2px #17211b14;
-  --shadow-2: 0 1px 1px #17211b08, 0 10px 30px -12px #17211b2e, 0 30px 60px -30px #17211b38;
+  --shadow-2:
+    0 1px 1px #17211b08, 0 10px 30px -12px #17211b2e,
+    0 30px 60px -30px #17211b38;
   --shadow-lift: 0 2px 4px #17211b0d, 0 18px 36px -14px #17211b47;
-  --shadow-moss: inset 0 1px 0 #ffffff38, 0 1px 2px #0000001f, 0 6px 16px -8px #2f6b45;
+  --shadow-moss:
+    inset 0 1px 0 #ffffff38, 0 1px 2px #0000001f, 0 6px 16px -8px #2f6b45;
   --focus-ring: 0 0 0 2px #ebf0e8, 0 0 0 4px #2f6b45;
   --space-1: 4px;
   --space-2: 8px;
@@ -73,8 +76,11 @@
   --glow-warm: #ffd2960a;
   --highlight: inset 0 1px 0 #ffffff0f;
   --shadow-1: 0 1px 1px #0000004d, 0 2px 6px -2px #00000066;
-  --shadow-2: 0 1px 1px #0000004d, 0 10px 30px -12px #00000099, 0 30px 60px -30px #000000b3;
+  --shadow-2:
+    0 1px 1px #0000004d, 0 10px 30px -12px #00000099,
+    0 30px 60px -30px #000000b3;
   --shadow-lift: 0 2px 4px #00000066, 0 18px 36px -14px #000000bf;
-  --shadow-moss: inset 0 1px 0 #ffffff38, 0 1px 2px #00000066, 0 6px 16px -8px #86c99a80;
+  --shadow-moss:
+    inset 0 1px 0 #ffffff38, 0 1px 2px #00000066, 0 6px 16px -8px #86c99a80;
   --focus-ring: 0 0 0 2px #0c110e, 0 0 0 4px #86c99a;
 }

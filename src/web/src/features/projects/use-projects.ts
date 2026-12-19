@@ -12,6 +12,7 @@ import {
 } from "@/features/projects/project-api"
 import type { Project, ProjectInput, ProjectUpdateInput } from "@/types/project"
 import { useWorkspaces } from "@/features/workspaces"
+import { toast } from "@/lib/toast"
 
 export type ProjectAction = {
   type: "archive" | "restore" | "complete" | "delete"
@@ -133,6 +134,37 @@ export function useProjects() {
     }
   }
 
+  async function runLifecycle(project: Project, type: "archive" | "restore") {
+    if (!session || !activeWorkspaceId) {
+      return
+    }
+
+    const request = type === "archive" ? archiveProject : restoreProject
+    await request(session.accessToken, activeWorkspaceId, project.id)
+    await loadProjects()
+  }
+
+  async function handleLifecycle(
+    project: Project,
+    type: "archive" | "restore"
+  ) {
+    setMutatingProjectId(project.id)
+    setError(null)
+
+    try {
+      await runLifecycle(project, type)
+      toast({
+        message: `${project.name} ${type === "archive" ? "archived" : "restored"}`,
+        undo: () =>
+          runLifecycle(project, type === "archive" ? "restore" : "archive"),
+      })
+    } catch (requestError) {
+      handleRequestError(requestError, "Project action failed.")
+    } finally {
+      setMutatingProjectId(null)
+    }
+  }
+
   async function handleConfirmAction() {
     if (!session || !activeWorkspaceId || !confirmAction) {
       return
@@ -171,6 +203,7 @@ export function useProjects() {
     editingProject,
     error,
     handleConfirmAction,
+    handleLifecycle,
     handleCreate,
     handleEdit,
     includeArchived,
