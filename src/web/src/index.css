@@ -193,24 +193,6 @@
   --color-glow-prob: var(--glow-prob);
   --color-glow-warm: var(--glow-warm);
 
-  /* shadcn names still used by screens not yet migrated */
-  --color-background: var(--bg);
-  --color-foreground: var(--ink);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--ink);
-  --color-popover: var(--surface);
-  --color-popover-foreground: var(--ink);
-  --color-primary: var(--moss);
-  --color-primary-foreground: var(--on-moss);
-  --color-secondary: var(--moss-soft);
-  --color-secondary-foreground: var(--moss);
-  --color-muted-foreground: var(--muted);
-  --color-accent: var(--tray);
-  --color-accent-foreground: var(--ink);
-  --color-destructive: var(--danger);
-  --color-border: var(--line);
-  --color-input: var(--line-control);
-  --color-ring: var(--moss);
 }
 
 @layer base {
