@@ -1,7 +1,7 @@
 import { CaretLeft, CaretRight } from "@phosphor-icons/react"
 import { useMemo, useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { uiLocale } from "@/lib/locale"
 
@@ -27,6 +27,7 @@ export function Calendar({
   })
 
   const days = useMemo(() => buildMonthGrid(visibleMonth), [visibleMonth])
+  const today = toDateKey(new Date())
 
   function shiftMonth(delta: number) {
     setVisibleMonth(
@@ -38,41 +39,37 @@ export function Calendar({
   return (
     <div
       className={cn(
-        "rounded-md border border-zinc-950/10 bg-white p-2 text-xs text-zinc-950 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50",
+        "rounded-md border border-line bg-surface p-2.5 text-ink elevation-2",
         className
       )}
     >
       <div className="mb-2 flex h-8 items-center justify-between gap-2">
-        <Button
+        <IconButton
           type="button"
-          variant="ghost"
-          size="icon"
-          className="size-7 rounded-md"
+          size="sm"
+          label="Previous month"
+          icon={<CaretLeft />}
           onClick={() => shiftMonth(-1)}
-        >
-          <CaretLeft className="size-3.5" />
-        </Button>
-        <div className="min-w-0 flex-1 truncate text-center text-xs font-semibold">
+        />
+        <div className="min-w-0 flex-1 truncate text-center text-body-strong">
           {visibleMonth.toLocaleDateString(uiLocale, {
             month: "long",
             year: "numeric",
           })}
         </div>
-        <Button
+        <IconButton
           type="button"
-          variant="ghost"
-          size="icon"
-          className="size-7 rounded-md"
+          size="sm"
+          label="Next month"
+          icon={<CaretRight />}
           onClick={() => shiftMonth(1)}
-        >
-          <CaretRight className="size-3.5" />
-        </Button>
+        />
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center">
+      <div className="grid grid-cols-7 gap-0.5 text-center">
         {weekdays.map((weekday) => (
           <div
             key={weekday}
-            className="grid h-6 place-items-center text-[10px] font-medium text-muted-foreground"
+            className="grid h-6 place-items-center text-caption text-muted"
           >
             {weekday}
           </div>
@@ -81,18 +78,21 @@ export function Calendar({
           const key = toDateKey(day.date)
           const isSelected = key === value
           const isDisabled = minValue ? key < minValue : false
+          const isToday = key === today
 
           return (
             <button
               key={key}
               type="button"
+              aria-pressed={isSelected}
+              aria-current={isToday ? "date" : undefined}
               className={cn(
-                "grid aspect-square min-h-8 place-items-center rounded-md text-[11px] transition-colors hover:bg-zinc-950/5 dark:hover:bg-white/10",
-                !day.isCurrentMonth && "text-muted-foreground/45",
+                "grid aspect-square min-h-8 place-items-center rounded-sm font-mono text-data-sm transition-colors duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-(--focus-ring)",
+                !day.isCurrentMonth && "text-muted",
+                isToday && "font-bold text-moss",
                 isDisabled &&
-                  "cursor-not-allowed text-muted-foreground/25 hover:bg-transparent dark:hover:bg-transparent",
-                isSelected &&
-                  "bg-primary text-primary-foreground hover:bg-primary"
+                  "cursor-not-allowed text-muted/50 hover:bg-transparent",
+                isSelected && "bg-moss text-on-moss hover:bg-moss"
               )}
               disabled={isDisabled}
               onClick={() => onChange(isSelected ? null : key)}

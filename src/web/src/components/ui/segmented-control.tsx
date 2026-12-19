@@ -15,6 +15,7 @@ type SegmentedControlProps<V extends string> = {
   onValueChange: (value: V) => void
   "aria-label": string
   stacked?: boolean
+  disabled?: boolean
   className?: string
 }
 
@@ -24,6 +25,7 @@ function SegmentedControl<V extends string>({
   value,
   onValueChange,
   stacked = false,
+  disabled = false,
   className,
   ...props
 }: SegmentedControlProps<V>) {
@@ -64,6 +66,7 @@ function SegmentedControl<V extends string>({
           }}
           type="button"
           role="radio"
+          disabled={disabled}
           aria-checked={i === index}
           tabIndex={i === Math.max(index, 0) ? 0 : -1}
           onClick={() => onValueChange(option.value)}
@@ -77,7 +80,7 @@ function SegmentedControl<V extends string>({
             }
           }}
           className={cn(
-            "relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-[11px] px-2.5 text-label text-muted transition-colors duration-(--dur-state) outline-none focus-visible:shadow-(--focus-ring) aria-checked:text-ink",
+            "relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-[11px] px-2.5 text-label text-muted transition-colors duration-(--dur-state) outline-none focus-visible:shadow-(--focus-ring) disabled:pointer-events-none disabled:opacity-60 aria-checked:text-ink",
             stacked && "flex-col gap-1 py-2"
           )}
         >

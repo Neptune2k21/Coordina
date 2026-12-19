@@ -1,13 +1,15 @@
 import { CopySimple, Trash } from "@phosphor-icons/react"
 
-import { Avatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { formatDateTime, userLabel } from "@/features/board/model/board-format"
 import { CardCommentsSection } from "@/features/board/components/card-comments-section"
 import { CardDependenciesSection } from "@/features/board/components/card-dependencies-section"
-import { CardDetailsFields } from "@/features/board/components/card-details-fields"
+import {
+  CardDetailsFields,
+  CardTextFields,
+} from "@/features/board/components/card-details-fields"
 import { CardSubtasksSection } from "@/features/board/components/card-subtasks-section"
 import { useCardPanelForm } from "@/features/board/hooks/use-card-panel-form"
 import type {
@@ -96,14 +98,12 @@ export function CardSidePanel({
     addComment,
     addDependency,
     addSubtask,
-    assigneeIds,
     commentInput,
     dependencyId,
     flush,
     hasChanges,
     isCompleted,
     saveState,
-    setAssigneeIds,
     setCommentInput,
     setDependencyId,
     setSubtaskInput,
@@ -139,6 +139,7 @@ export function CardSidePanel({
       <SheetContent
         kicker={listTitle}
         title={card.title}
+        hideTitle
         description={
           saveStatus ? (
             <span
@@ -180,7 +181,9 @@ export function CardSidePanel({
           )
         }
       >
-        <section className="grid gap-1.5">
+        <CardTextFields form={form} isReadOnly={isReadOnly} />
+
+        <section className="-mt-2 grid gap-1">
           <Checkbox
             checked={isCompleted}
             disabled={isReadOnly || isSaving}
@@ -197,39 +200,11 @@ export function CardSidePanel({
           ) : null}
         </section>
 
-        <CardDetailsFields form={form} isReadOnly={isReadOnly} />
-
-        <section className="grid gap-2" aria-labelledby="card-owners">
-          <h3 id="card-owners" className="text-label text-ink-2">
-            Owners
-          </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {members.map((member) => {
-              const active = assigneeIds.includes(member.userId)
-              const name = member.name ?? member.email ?? "Workspace member"
-
-              return (
-                <button
-                  key={member.userId}
-                  type="button"
-                  aria-pressed={active}
-                  disabled={isReadOnly}
-                  className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 text-label text-ink-2 transition-colors duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-(--focus-ring) disabled:pointer-events-none aria-pressed:border-moss aria-pressed:bg-moss-soft aria-pressed:text-moss"
-                  onClick={() =>
-                    setAssigneeIds((current) =>
-                      active
-                        ? current.filter((id) => id !== member.userId)
-                        : [...current, member.userId]
-                    )
-                  }
-                >
-                  <Avatar name={name} size="sm" />
-                  {name}
-                </button>
-              )
-            })}
-          </div>
-        </section>
+        <CardDetailsFields
+          form={form}
+          isReadOnly={isReadOnly}
+          members={members}
+        />
 
         <CardDependenciesSection
           addDependency={addDependency}

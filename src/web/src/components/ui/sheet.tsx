@@ -16,11 +16,14 @@ function SheetContent({
   title,
   description,
   footer,
+  hideTitle = false,
   children,
   ...props
 }: Omit<React.ComponentProps<typeof SheetPrimitive.Content>, "title"> & {
   kicker?: React.ReactNode
   title: React.ReactNode
+  /** For a sheet that edits its title in place, below the header. */
+  hideTitle?: boolean
   description?: React.ReactNode
   footer?: React.ReactNode
 }) {
@@ -38,7 +41,12 @@ function SheetContent({
         <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-4">
           <div className="min-w-0">
             {kicker ? <p className="text-label text-muted">{kicker}</p> : null}
-            <SheetPrimitive.Title className="mt-0.5 font-display text-title-2">
+            <SheetPrimitive.Title
+              className={cn(
+                "mt-0.5 font-display text-title-2",
+                hideTitle && "sr-only"
+              )}
+            >
               {title}
             </SheetPrimitive.Title>
             {description ? (

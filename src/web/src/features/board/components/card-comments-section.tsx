@@ -1,13 +1,11 @@
-import { PencilSimple, Plus, Trash } from "@phosphor-icons/react"
+import { PencilSimple, Trash } from "@phosphor-icons/react"
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import { Avatar } from "@/components/ui/avatar"
+import { Button, IconButton } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  formatDateTime,
-  initials,
-  userLabel,
-} from "@/features/board/model/board-format"
+import { formatDateTime, userLabel } from "@/features/board/model/board-format"
 import type { BoardCard, BoardCardComment } from "@/types/task"
 
 type CardCommentsSectionProps = {
@@ -53,124 +51,136 @@ export function CardCommentsSection({
   }
 
   return (
-    <section className="grid gap-2">
-      <h3 className="text-sm font-semibold">Comments</h3>
-      <div className="grid gap-2">
-        {card.comments.length > 0 ? (
-          card.comments.map((comment) => {
+    <section className="grid gap-3" aria-labelledby="card-comments">
+      <h3 id="card-comments" className="text-label text-ink-2">
+        Comments
+      </h3>
+      {card.comments.length > 0 ? (
+        <ol className="grid gap-4">
+          {card.comments.map((comment) => {
             const isOwn = comment.author.userId === currentUserId
             const canEdit = !isReadOnly && isOwn
             const canDelete = !isReadOnly && (isOwn || canDeleteAnyComment)
+            const author = userLabel(comment.author)
 
             return (
-              <div
+              <li
                 key={comment.id}
-                className="group grid gap-1 rounded-md border border-zinc-950/10 bg-white p-3 text-sm dark:border-white/10 dark:bg-zinc-950"
+                className="group/comment grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5"
               >
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span className="grid size-6 place-items-center rounded-full bg-zinc-950 text-[10px] font-semibold text-white dark:bg-white dark:text-zinc-950">
-                    {initials(comment.author.name ?? comment.author.email)}
-                  </span>
-                  <span className="font-medium text-zinc-800 dark:text-zinc-100">
-                    {userLabel(comment.author)}
-                  </span>
-                  <span>{formatDateTime(comment.createdAt)}</span>
-                  {comment.editedAt ? (
-                    <span title={`Edited ${formatDateTime(comment.editedAt)}`}>
-                      (edited)
-                    </span>
-                  ) : null}
-                  {editingId !== comment.id && (canEdit || canDelete) ? (
-                    <span className="ml-auto flex gap-1">
-                      {canEdit ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label="Edit comment"
-                          disabled={isSaving}
-                          onClick={() => startEditing(comment)}
-                        >
-                          <PencilSimple />
-                        </Button>
-                      ) : null}
-                      {canDelete ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label="Delete comment"
-                          disabled={isSaving}
-                          onClick={() => void onDeleteComment(card, comment)}
-                        >
-                          <Trash />
-                        </Button>
-                      ) : null}
-                    </span>
-                  ) : null}
-                </div>
-                {editingId === comment.id ? (
-                  <div className="grid gap-2">
-                    <Textarea
-                      aria-label="Edit comment text"
-                      value={draft}
-                      onChange={(event) => setDraft(event.target.value)}
-                      className="min-h-16 rounded-md bg-white text-sm dark:bg-white/[0.06]"
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        className="h-7 rounded-md px-3 text-xs"
-                        disabled={
-                          !draft.trim() ||
-                          draft.trim() === comment.body ||
-                          isSaving
-                        }
-                        onClick={() => void saveEdit(comment)}
+                <Avatar name={author} size="sm" className="mt-0.5" />
+                <div className="grid gap-1">
+                  <div className="flex min-h-6 items-center gap-2 text-caption text-muted">
+                    <span className="text-label text-ink">{author}</span>
+                    <span>{formatDateTime(comment.createdAt)}</span>
+                    {comment.editedAt ? (
+                      <span
+                        title={`Edited ${formatDateTime(comment.editedAt)}`}
                       >
-                        Save
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="h-7 rounded-md px-3 text-xs"
-                        onClick={() => setEditingId(null)}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
+                        (edited)
+                      </span>
+                    ) : null}
+                    {editingId !== comment.id && (canEdit || canDelete) ? (
+                      <span className="ml-auto flex gap-0.5 opacity-0 transition-opacity group-focus-within/comment:opacity-100 group-hover/comment:opacity-100">
+                        {canEdit ? (
+                          <IconButton
+                            label="Edit comment"
+                            size="sm"
+                            icon={<PencilSimple />}
+                            disabled={isSaving}
+                            onClick={() => startEditing(comment)}
+                          />
+                        ) : null}
+                        {canDelete ? (
+                          <IconButton
+                            label="Delete comment"
+                            size="sm"
+                            icon={<Trash />}
+                            disabled={isSaving}
+                            onClick={() => void onDeleteComment(card, comment)}
+                          />
+                        ) : null}
+                      </span>
+                    ) : null}
                   </div>
-                ) : (
-                  <p className="leading-6 whitespace-pre-wrap">
-                    {comment.body}
-                  </p>
-                )}
-              </div>
+                  {editingId === comment.id ? (
+                    <div className="grid gap-2">
+                      <Textarea
+                        aria-label="Edit comment text"
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        className="min-h-16"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="primary"
+                          disabled={
+                            !draft.trim() ||
+                            draft.trim() === comment.body ||
+                            isSaving
+                          }
+                          onClick={() => void saveEdit(comment)}
+                        >
+                          Save
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setEditingId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-body whitespace-pre-wrap">
+                      {comment.body}
+                    </p>
+                  )}
+                </div>
+              </li>
             )
-          })
-        ) : (
-          <p className="rounded-md border border-dashed border-zinc-950/10 px-3 py-4 text-sm text-muted-foreground dark:border-white/10">
-            No comments yet.
-          </p>
-        )}
-      </div>
+          })}
+        </ol>
+      ) : isReadOnly ? (
+        <p className="text-body text-muted">No comments.</p>
+      ) : null}
       {!isReadOnly ? (
-        <div className="grid gap-2">
-          <Textarea
+        <div className="grid gap-2 rounded-md border border-line bg-surface p-2 focus-within:shadow-(--focus-ring)">
+          <textarea
+            aria-label="Write a comment"
             value={commentInput}
             onChange={(event) => setCommentInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                (event.metaKey || event.ctrlKey) &&
+                commentInput.trim()
+              ) {
+                event.preventDefault()
+                void addComment()
+              }
+            }}
             placeholder="Write a comment"
-            className="min-h-20 rounded-md bg-white text-sm dark:bg-white/[0.06]"
+            className="field-sizing-content min-h-14 resize-none bg-transparent px-1.5 py-1 text-body outline-none placeholder:text-muted"
           />
-          <Button
-            type="button"
-            className="h-8 justify-self-start rounded-md px-3 text-xs"
-            disabled={!commentInput.trim() || isSaving}
-            onClick={() => void addComment()}
-          >
-            <Plus className="size-3.5" />
-            Comment
-          </Button>
+          <div className="flex items-center justify-end gap-3">
+            <span className="text-caption text-muted max-sm:hidden">
+              <Kbd>⌘</Kbd> <Kbd>Enter</Kbd>
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="primary"
+              disabled={!commentInput.trim() || isSaving}
+              onClick={() => void addComment()}
+            >
+              Comment
+            </Button>
+          </div>
         </div>
       ) : null}
     </section>
