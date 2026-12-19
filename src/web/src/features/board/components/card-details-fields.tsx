@@ -200,7 +200,7 @@ export function CardDetailsFields({
                     )
                   }
                 >
-                  <Avatar name={name} size="sm" />
+                  <Avatar name={name} size="sm" decorative />
                   {name}
                 </button>
               )

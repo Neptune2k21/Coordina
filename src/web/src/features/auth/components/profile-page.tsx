@@ -36,7 +36,7 @@ export function ProfilePage() {
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
       <header className="flex items-center gap-4">
-        <Avatar name={session?.user.name ?? "?"} size="lg" />
+        <Avatar name={session?.user.name ?? "?"} size="lg" decorative />
         <div className="grid min-w-0 gap-0.5">
           <p className="text-label text-muted">Profile</p>
           <h1 className="truncate font-display text-title-1">

@@ -170,21 +170,15 @@ export function ProjectShell({ projectId, view, onBack }: ProjectShellProps) {
 
 function ProjectShellSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-2">
-      <section className="rounded-md border border-zinc-950/[0.08] bg-white/84 px-3 py-2 shadow-[0_12px_28px_rgba(24,24,27,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
-        <Skeleton className="h-8 w-80 max-w-full" />
-      </section>
-      <Card className="bg-white/82 dark:bg-white/[0.055]">
-        <CardContent className="grid gap-4 p-5">
-          <Skeleton className="h-12 w-full" />
-          <div className="grid gap-2 xl:grid-cols-4">
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-48 w-full" />
-          </div>
-        </CardContent>
-      </Card>
+    <div className="grid gap-4">
+      <Skeleton className="h-9 w-80 max-w-full" />
+      <Skeleton className="h-12 w-full rounded-md" />
+      <div className="grid gap-3 xl:grid-cols-4">
+        <Skeleton className="h-64 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </div>
     </div>
   )
 }

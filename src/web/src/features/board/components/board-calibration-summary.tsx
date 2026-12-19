@@ -1,6 +1,7 @@
 import { ChartLine } from "@phosphor-icons/react"
 import { useState } from "react"
 
+import { Tag } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   calibrationRows,
@@ -21,17 +22,17 @@ export function BoardCalibrationSummary({
   const rows = calibrationRows(learning)
 
   return (
-    <div className="grid gap-1 rounded-md border border-dashed border-zinc-950/10 px-2 py-1.5 text-xs dark:border-white/10">
+    <div className="grid gap-1.5 px-1 text-caption text-muted">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <ChartLine className="size-3.5 shrink-0 text-muted-foreground" />
+        <ChartLine className="size-3.5 shrink-0" />
         <span>{describeCalibration(learning)}</span>
         {rows.length > 0 ? (
           <Button
             type="button"
-            variant="ghost"
+            variant="link"
             size="sm"
             aria-expanded={isOpen}
-            className="ml-auto h-6 rounded-md px-2 text-[11px]"
+            className="h-auto px-0 text-caption"
             onClick={() => setIsOpen((current) => !current)}
           >
             {isOpen ? "Hide by size and label" : "By size and label"}
@@ -41,21 +42,19 @@ export function BoardCalibrationSummary({
       {isOpen ? (
         <ul
           aria-label="Calibration by size and label"
-          className="flex flex-wrap gap-1"
+          className="flex flex-wrap gap-1.5"
         >
           {rows.map(({ kind, ratio }) => (
-            <li
-              key={`${kind}-${ratio.name}`}
-              title={describeRange(ratio)}
-              className="rounded-sm bg-zinc-950/5 px-1.5 py-0.5 dark:bg-white/10"
-            >
-              <span className="font-medium">
-                {kind === "size" ? `Size ${ratio.name}` : ratio.name}
-              </span>{" "}
-              <span className="font-semibold">{formatRatio(ratio.median)}</span>{" "}
-              <span className="text-muted-foreground">
-                ({describeCardCount(ratio.cardCount)})
-              </span>
+            <li key={`${kind}-${ratio.name}`} title={describeRange(ratio)}>
+              <Tag tone="neutral">
+                {kind === "size" ? `Size ${ratio.name}` : ratio.name}{" "}
+                <span className="font-mono text-ink">
+                  {formatRatio(ratio.median)}
+                </span>{" "}
+                <span className="text-muted">
+                  ({describeCardCount(ratio.cardCount)})
+                </span>
+              </Tag>
             </li>
           ))}
         </ul>

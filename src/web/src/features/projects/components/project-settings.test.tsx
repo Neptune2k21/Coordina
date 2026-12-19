@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -88,7 +89,11 @@ describe("ProjectSettings", () => {
     const { onProjectChange } = renderSettings()
 
     fireEvent.click(screen.getByRole("button", { name: "Complete project" }))
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }))
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Complete project",
+      })
+    )
 
     await waitFor(() => expect(onProjectChange).toHaveBeenCalledWith(completed))
     expect(projectApi.updateProject).toHaveBeenCalledWith(
@@ -104,7 +109,9 @@ describe("ProjectSettings", () => {
     const { onDeleted } = renderSettings()
 
     fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }))
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }))
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete project" })
+    )
 
     await waitFor(() => expect(onDeleted).toHaveBeenCalled())
   })

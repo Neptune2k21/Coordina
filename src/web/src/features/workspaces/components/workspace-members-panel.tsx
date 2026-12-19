@@ -145,7 +145,7 @@ export function WorkspaceMembersPanel() {
               key={member.userId}
               className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"
             >
-              <Avatar name={name} />
+              <Avatar name={name} decorative />
               <div className="grid min-w-0 flex-1">
                 <p className="flex min-w-0 gap-1 text-body-strong">
                   <span className="truncate">{name}</span>

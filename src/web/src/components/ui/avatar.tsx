@@ -23,18 +23,22 @@ function Avatar({
   name,
   tone,
   size = "md",
+  decorative = false,
   className,
 }: {
   name: string
   tone?: AvatarTone
   size?: AvatarSize
+  /** Next to the person's name, so it adds nothing for screen readers. */
+  decorative?: boolean
   className?: string
 }) {
   return (
     <span
-      role="img"
-      aria-label={name}
-      title={name}
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : name}
+      aria-hidden={decorative || undefined}
+      title={decorative ? undefined : name}
       data-slot="avatar"
       className={cn(
         "inline-grid shrink-0 place-items-center rounded-full font-bold tracking-[0.01em]",

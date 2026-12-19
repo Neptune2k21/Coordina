@@ -68,7 +68,7 @@ export function CardCommentsSection({
                 key={comment.id}
                 className="group/comment grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5"
               >
-                <Avatar name={author} size="sm" className="mt-0.5" />
+                <Avatar name={author} size="sm" decorative className="mt-0.5" />
                 <div className="grid gap-1">
                   <div className="flex min-h-6 items-center gap-2 text-caption text-muted">
                     <span className="text-label text-ink">{author}</span>

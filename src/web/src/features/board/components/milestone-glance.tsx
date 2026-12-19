@@ -1,4 +1,4 @@
-import { CaretRight } from "@phosphor-icons/react"
+import { ArrowRight, CaretRight } from "@phosphor-icons/react"
 
 import { Tag } from "@/components/ui/badge"
 import { MiniForecast } from "@/features/board/components/forecast-field"
@@ -111,5 +111,30 @@ export function MilestoneGlance({
       <MilestoneStatusTag milestone={milestone} />
       <CaretRight className="size-4 text-muted transition-transform duration-(--dur-state) group-hover:translate-x-0.5" />
     </button>
+  )
+}
+
+/** How a change moves the chance of making the target: before, after, and the dates it gives. */
+export function ChanceShift({
+  before,
+  after,
+  detail,
+}: {
+  before: number
+  after: number
+  detail: string
+}) {
+  const tone = (share: number) => (isOnTrack(share) ? "text-moss" : "text-prob")
+
+  return (
+    <div className="grid gap-1 rounded-md bg-surface-2 px-4 py-3.5">
+      <p className="text-label text-ink-2">Chance of shipping on time</p>
+      <p className="flex items-center gap-3 font-display text-title-1">
+        <span className={tone(before)}>{percent(before)}%</span>
+        <ArrowRight className="size-5 text-muted" aria-label="to" />
+        <span className={tone(after)}>{percent(after)}%</span>
+      </p>
+      <p className="font-mono text-data text-muted">{detail}</p>
+    </div>
   )
 }
