@@ -4,7 +4,9 @@ import { openSeededProject, seedBoard } from "./support/seeded-board"
 
 async function openAgileBoard(page: Page) {
   await openSeededProject(page, await seedBoard(page, "AGILE_SCRUM"))
-  await expect(page.getByRole("button", { name: "Insights" })).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "Plan", exact: true })
+  ).toBeVisible()
 }
 
 function pageOverflow(page: Page) {
@@ -27,25 +29,29 @@ for (const viewport of [
 
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
     await expect(
-      page.getByRole("button", { name: "Settings" })
+      page
+        .getByRole("navigation", { name: "Project views" })
+        .getByRole("link", { name: "Settings" })
     ).toBeInViewport()
     await expect(
-      page.getByRole("button", { name: "Insights" })
+      page.getByRole("button", { name: "Plan", exact: true })
     ).toBeInViewport()
 
     const lists = page
-      .getByRole("button", { name: "Add another list" })
+      .getByRole("button", { name: "Add a list" })
       .locator("xpath=..")
 
     expect(
       await lists.evaluate((area) => area.scrollWidth - area.clientWidth)
     ).toBeGreaterThan(0)
 
-    await page.getByRole("button", { name: "Insights" }).click()
+    await page.getByRole("button", { name: "Plan", exact: true }).click()
 
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
     await expect(
-      page.getByRole("button", { name: "Settings" })
+      page
+        .getByRole("navigation", { name: "Project views" })
+        .getByRole("link", { name: "Settings" })
     ).toBeInViewport()
   })
 }

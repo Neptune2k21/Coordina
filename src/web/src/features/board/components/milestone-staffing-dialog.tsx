@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 
+import { Avatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 import {
   Dialog,
   DialogContent,
@@ -18,6 +21,7 @@ import {
   describeReason,
 } from "@/features/board/model/milestone-staffing"
 import { ApiError } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import type { BoardMilestone, BoardMilestoneStaffing } from "@/types/task"
 import type { WorkspaceMember } from "@/types/workspace"
 
@@ -176,7 +180,7 @@ export function MilestoneStaffingDialog({
           onAllowReassignment={setAllowReassignment}
         />
         {error ? (
-          <p className="text-sm text-destructive" role="alert">
+          <p className="text-caption text-danger" role="alert">
             {error}
           </p>
         ) : null}
@@ -189,20 +193,18 @@ export function MilestoneStaffingDialog({
             onToggle={toggle}
           />
         ) : error ? null : (
-          <p className="text-sm text-muted-foreground">
-            Looking for a better plan…
-          </p>
+          <p className="text-body text-muted">Looking for a better plan…</p>
         )}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {isReadOnly ? "Close" : "Cancel"}
           </Button>
           {isReadOnly ? null : (
             <Button
               type="button"
-              disabled={
-                chosen.length === 0 || isProposing || isMeasuring || isApplying
-              }
+              variant="primary"
+              loading={isApplying}
+              disabled={chosen.length === 0 || isProposing || isMeasuring}
               onClick={() => void apply()}
             >
               {describeApply(chosen.length)}
@@ -232,11 +234,12 @@ function PlanOptions({
   onAllowReassignment,
 }: PlanOptionsProps) {
   return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-1 text-xs">
-        <span className="text-muted-foreground">Plan with</span>
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-label text-ink-2">Plan with</span>
         {members.map((member) => {
           const isChosen = people.includes(member.userId)
+          const name = userLabel(member)
 
           return (
             <button
@@ -244,26 +247,22 @@ function PlanOptions({
               type="button"
               aria-pressed={isChosen}
               disabled={isDisabled}
-              className={`rounded-sm px-1.5 py-0.5 font-medium ${
-                isChosen
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                  : "bg-zinc-950/5 hover:bg-zinc-950/10 dark:bg-white/10 dark:hover:bg-white/15"
-              }`}
+              className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 text-label text-ink-2 transition-colors duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-(--focus-ring) disabled:pointer-events-none disabled:opacity-60 aria-pressed:border-moss aria-pressed:bg-moss-soft aria-pressed:text-moss"
               onClick={() => onTogglePerson(member.userId)}
             >
-              {userLabel(member)}
+              <Avatar name={name} size="sm" decorative />
+              {name}
             </button>
           )
         })}
       </div>
-      <label className="flex items-center gap-2 text-xs">
-        <input
-          type="checkbox"
+      <label className="flex items-center justify-between gap-4 text-body">
+        Also move cards that already have someone
+        <Switch
           checked={allowReassignment}
           disabled={isDisabled}
-          onChange={(event) => onAllowReassignment(event.target.checked)}
+          onCheckedChange={onAllowReassignment}
         />
-        Also move cards that already have someone
       </label>
     </div>
   )
@@ -286,7 +285,7 @@ function StaffingSummary({
 }: StaffingSummaryProps) {
   if (proposal.changes.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-body text-ink-2">
         No better plan found: the cards that could move would not bring the date
         in. Try planning with more people, or let assigned cards move.
       </p>
@@ -294,38 +293,48 @@ function StaffingSummary({
   }
 
   return (
-    <div className="grid gap-3">
-      <div className="grid gap-0.5">
-        <p className="text-sm">
-          <span className="font-semibold">{describeGain(measure)}</span> (85%:{" "}
-          {shortDate(measure.commitDateBefore)} →{" "}
-          {shortDate(measure.commitDateAfter)})
+    <div className="grid gap-4">
+      <div className="grid gap-1 rounded-md bg-surface-2 px-4 py-3.5">
+        <p className="font-display text-title-2 text-moss">
+          {describeGain(measure)}
         </p>
-        <p className="text-xs text-muted-foreground">
-          Forecast {shortDate(measure.forecastDateBefore)} →{" "}
+        <p className="font-mono text-data text-muted">
+          safe bet {shortDate(measure.commitDateBefore)} →{" "}
+          {shortDate(measure.commitDateAfter)} · likely{" "}
+          {shortDate(measure.forecastDateBefore)} →{" "}
           {shortDate(measure.forecastDateAfter)}
         </p>
       </div>
-      <ul className="grid gap-2">
-        {proposal.changes.map((change) => (
-          <li key={change.cardId}>
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-1"
-                checked={chosen.includes(change.cardId)}
-                disabled={isDisabled}
-                onChange={() => onToggle(change.cardId)}
-              />
-              <span className="grid">
-                <span className="font-medium">{describeChange(change)}</span>
-                <span className="text-xs text-muted-foreground">
-                  {describeReason(change)}
+      <ul className="grid gap-1">
+        {proposal.changes.map((change) => {
+          const isChosen = chosen.includes(change.cardId)
+
+          return (
+            <li key={change.cardId}>
+              <label
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-sm px-2.5 py-2 transition-colors duration-(--dur-state) hover:bg-surface-2",
+                  isChosen && "bg-surface-2"
+                )}
+              >
+                <Checkbox
+                  checked={isChosen}
+                  disabled={isDisabled}
+                  onCheckedChange={() => onToggle(change.cardId)}
+                  className="mt-px"
+                />
+                <span className="grid">
+                  <span className="text-body-strong">
+                    {describeChange(change)}
+                  </span>
+                  <span className="text-caption text-muted">
+                    {describeReason(change)}
+                  </span>
                 </span>
-              </span>
-            </label>
-          </li>
-        ))}
+              </label>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

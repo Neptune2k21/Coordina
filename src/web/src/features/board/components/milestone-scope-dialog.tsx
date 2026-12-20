@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
@@ -9,13 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { ChanceShift } from "@/features/board/components/milestone-glance"
 import type { MilestoneScopeActions } from "@/features/board/hooks/use-milestone-scope"
 import { shortDate } from "@/features/board/model/board-format"
-import {
-  describeAlsoRemoved,
-  describeChance,
-} from "@/features/board/model/milestone-scope"
+import { describeAlsoRemoved } from "@/features/board/model/milestone-scope"
 import { ApiError } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import type {
   BoardMilestone,
   BoardMilestoneCut,
@@ -131,7 +131,7 @@ export function MilestoneScopeDialog({
           </DialogDescription>
         </DialogHeader>
         {error ? (
-          <p className="text-sm text-destructive" role="alert">
+          <p className="text-caption text-danger" role="alert">
             {error}
           </p>
         ) : null}
@@ -144,18 +144,18 @@ export function MilestoneScopeDialog({
             onToggle={toggle}
           />
         ) : error ? null : (
-          <p className="text-sm text-muted-foreground">
-            Looking for what to cut…
-          </p>
+          <p className="text-body text-muted">Looking for what to cut…</p>
         )}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {isReadOnly ? "Close" : "Cancel"}
           </Button>
           {isReadOnly ? null : (
             <Button
               type="button"
-              disabled={chosen.length === 0 || isMeasuring || isApplying}
+              variant="primary"
+              loading={isApplying}
+              disabled={chosen.length === 0 || isMeasuring}
               onClick={() => void apply()}
             >
               {describeTakeOut(chosen.length)}
@@ -184,7 +184,7 @@ function ScopeSummary({
 }: ScopeSummaryProps) {
   if (proposal.cuts.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-body text-ink-2">
         Nothing is worth cutting: the cards that could go would not bring the
         date in, or the others are in progress.
       </p>
@@ -196,41 +196,35 @@ function ScopeSummary({
     measure.cuts.find((measured) => measured.cardId === cut.cardId) ?? cut
 
   return (
-    <div className="grid gap-3">
-      <div className="grid gap-0.5">
-        <p className="text-sm">
-          Chance of shipping on time:{" "}
-          <span className="font-semibold">
-            {describeChance(measure.onTimeBefore)}
-          </span>{" "}
-          →{" "}
-          <span className="font-semibold">
-            {describeChance(measure.onTimeAfter)}
-          </span>
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Forecast {shortDate(measure.forecastDate)} (85%:{" "}
-          {shortDate(measure.commitDate)})
-        </p>
-      </div>
-      <ul className="grid gap-2">
+    <div className="grid gap-4">
+      <ChanceShift
+        before={measure.onTimeBefore}
+        after={measure.onTimeAfter}
+        detail={`likely ${shortDate(measure.forecastDate)} · safe bet ${shortDate(measure.commitDate)}`}
+      />
+      <ul className="grid gap-1">
         {proposal.cuts.map((cut) => {
           const alsoRemoved = describeAlsoRemoved(current(cut))
+          const isChosen = chosen.includes(cut.cardId)
 
           return (
             <li key={cut.cardId}>
-              <label className="flex items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={chosen.includes(cut.cardId)}
+              <label
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-sm px-2.5 py-2 transition-colors duration-(--dur-state) hover:bg-surface-2",
+                  isChosen && "bg-surface-2"
+                )}
+              >
+                <Checkbox
+                  checked={isChosen}
                   disabled={isDisabled}
-                  onChange={() => onToggle(cut.cardId)}
+                  onCheckedChange={() => onToggle(cut.cardId)}
+                  className="mt-px"
                 />
                 <span className="grid">
-                  <span className="font-medium">{cut.title}</span>
+                  <span className="text-body-strong">{cut.title}</span>
                   {alsoRemoved ? (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-caption text-muted">
                       {alsoRemoved}
                     </span>
                   ) : null}

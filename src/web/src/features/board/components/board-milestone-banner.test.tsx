@@ -58,27 +58,73 @@ const learning: BoardLearning = {
 describe("milestone banner", () => {
   afterEach(() => cleanup())
 
-  it("shows the forecast, the slip, the drivers and missing sizes", () => {
+  it("sums a milestone up on one line and opens its forecast", () => {
     render(<BoardMilestoneBanner milestones={[late]} onSelectCard={vi.fn()} />)
 
     expect(screen.getByText("Launch v1")).toBeTruthy()
     expect(screen.getByText("Late")).toBeTruthy()
-    expect(screen.getByText("6 days late")).toBeTruthy()
-    expect(screen.getByText(/85%:/)).toBeTruthy()
+    expect(screen.getByText(/safe bet/)).toBeTruthy()
     expect(
       screen.getByText("7 cards have no size, low confidence")
     ).toBeTruthy()
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open the forecast of Launch v1" })
+    )
+
+    const sheet = screen.getByRole("dialog", { name: "Launch v1" })
+    expect(sheet.textContent).toContain("6 days late")
+    expect(sheet.textContent).toContain("What drives the date")
   })
 
-  it("opens a driver's card", () => {
+  it("opens a driver's card from the forecast", () => {
     const onSelectCard = vi.fn()
     render(
       <BoardMilestoneBanner milestones={[late]} onSelectCard={onSelectCard} />
     )
 
-    fireEvent.click(screen.getByRole("button", { name: "Payment API" }))
+    fireEvent.click(screen.getByRole("button", { name: "Launch v1" }))
+    fireEvent.click(screen.getByRole("button", { name: /^Payment API/ }))
 
     expect(onSelectCard).toHaveBeenCalledWith("payment")
+  })
+
+  it("moves the target to see the odds change, then saves it", () => {
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10)
+    const onSaveTarget = vi.fn(() => Promise.resolve())
+    render(
+      <BoardMilestoneBanner
+        milestones={[
+          {
+            ...late,
+            status: "AT_RISK",
+            targetDate: day(11),
+            onTime: 0.5,
+            bestCaseDate: day(6),
+            forecastDate: day(11),
+            commitDate: day(15),
+            worstCaseDate: day(18),
+          },
+        ]}
+        onSelectCard={vi.fn()}
+        onSaveTarget={onSaveTarget}
+      />
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Launch v1" }))
+    expect(screen.getByText("50")).toBeTruthy()
+
+    const target = screen.getByRole("slider", { name: "Target date" })
+    for (let step = 0; step < 4; step++) {
+      fireEvent.keyDown(target, { key: "ArrowRight" })
+    }
+
+    expect(screen.getByText("85")).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: /^Move the target to/ }))
+    expect(onSaveTarget).toHaveBeenCalledWith(
+      expect.objectContaining({ cardId: late.cardId }),
+      day(15)
+    )
   })
 
   it("shows a completed milestone without a forecast", () => {

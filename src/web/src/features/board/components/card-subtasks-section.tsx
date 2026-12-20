@@ -1,8 +1,10 @@
 import { Plus, X } from "@phosphor-icons/react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { IconButton } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Progress } from "@/components/ui/progress"
 import { userLabel } from "@/features/board/model/board-format"
+import { cn } from "@/lib/utils"
 import type { BoardCard, BoardCardSubtask } from "@/types/task"
 
 type CardSubtasksSectionProps = {
@@ -30,110 +32,95 @@ export function CardSubtasksSection({
   setSubtaskInput,
   subtaskInput,
 }: CardSubtasksSectionProps) {
-  const completedSubtasks = card.subtasks.filter(
-    (item) => item.isCompleted
-  ).length
-  const subtaskProgress =
-    card.subtasks.length > 0
-      ? Math.round((completedSubtasks / card.subtasks.length) * 100)
-      : 0
+  const done = card.subtasks.filter((item) => item.isCompleted).length
+  const total = card.subtasks.length
 
   return (
-    <section className="grid gap-2 rounded-md border border-zinc-950/10 bg-zinc-50 p-3 dark:border-white/10 dark:bg-white/[0.035]">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold">Subtasks</h3>
-          <p className="text-xs text-muted-foreground">
-            {card.subtasks.length > 0
-              ? `${completedSubtasks}/${card.subtasks.length} done`
-              : "No subtasks"}
-          </p>
-        </div>
-        {card.subtasks.length > 0 ? (
-          <span className="rounded-sm bg-zinc-950/5 px-2 py-1 text-xs font-semibold dark:bg-white/10">
-            {subtaskProgress}%
+    <section className="grid gap-2" aria-labelledby="card-subtasks">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 id="card-subtasks" className="text-label text-ink-2">
+          Subtasks
+        </h3>
+        {total > 0 ? (
+          <span className="font-mono text-data-sm text-muted">
+            {done}/{total}
           </span>
         ) : null}
       </div>
-      {card.subtasks.length > 0 ? (
-        <div className="h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-          <div
-            className="h-full bg-teal-500"
-            style={{ width: `${subtaskProgress}%` }}
-          />
-        </div>
+      {total > 0 ? (
+        <Progress value={done} max={total} className="mb-1" />
       ) : null}
-      <div className="grid gap-1.5">
-        {card.subtasks.map((subtask) => (
-          <div
-            key={subtask.id}
-            className="flex items-center gap-2 rounded-md border border-zinc-950/10 bg-white p-2 dark:border-white/10 dark:bg-zinc-950"
-          >
-            <input
-              type="checkbox"
-              checked={subtask.isCompleted}
-              disabled={isReadOnly || isSaving}
-              className="size-4"
-              onChange={() =>
-                void onUpdateSubtask(card, subtask, {
-                  isCompleted: !subtask.isCompleted,
-                })
-              }
-            />
-            <Input
-              defaultValue={subtask.title}
-              disabled={isReadOnly || isSaving}
-              className="h-7 flex-1 border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0"
-              onBlur={(event) => {
-                const next = event.currentTarget.value.trim()
-                if (next && next !== subtask.title) {
-                  void onUpdateSubtask(card, subtask, { title: next })
+      {total > 0 ? (
+        <ul className="grid">
+          {card.subtasks.map((subtask) => (
+            <li
+              key={subtask.id}
+              className="group/subtask flex min-h-10 items-center gap-2 rounded-sm px-1 hover:bg-surface-2/70"
+            >
+              <Checkbox
+                aria-label={`Done: ${subtask.title}`}
+                checked={subtask.isCompleted}
+                disabled={isReadOnly || isSaving}
+                onCheckedChange={(isCompleted) =>
+                  void onUpdateSubtask(card, subtask, { isCompleted })
                 }
-              }}
-            />
-            {subtask.completedBy ? (
-              <span className="hidden text-[10px] text-muted-foreground md:inline">
-                by {userLabel(subtask.completedBy)}
-              </span>
-            ) : null}
-            {!isReadOnly ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 rounded-md"
-                disabled={isSaving}
-                onClick={() => void onDeleteSubtask(card, subtask)}
-              >
-                <X className="size-3.5" />
-              </Button>
-            ) : null}
-          </div>
-        ))}
-      </div>
+              />
+              <input
+                aria-label="Subtask title"
+                defaultValue={subtask.title}
+                disabled={isReadOnly || isSaving}
+                className={cn(
+                  "h-8 min-w-0 flex-1 rounded-sm bg-transparent px-1.5 text-body outline-none focus-visible:bg-surface focus-visible:shadow-(--focus-ring)",
+                  subtask.isCompleted && "text-muted line-through"
+                )}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.currentTarget.blur()
+                  }
+                }}
+                onBlur={(event) => {
+                  const next = event.currentTarget.value.trim()
+                  if (next && next !== subtask.title) {
+                    void onUpdateSubtask(card, subtask, { title: next })
+                  }
+                }}
+              />
+              {subtask.completedBy ? (
+                <span className="hidden text-caption text-muted md:inline">
+                  {userLabel(subtask.completedBy)}
+                </span>
+              ) : null}
+              {!isReadOnly ? (
+                <IconButton
+                  label={`Delete ${subtask.title}`}
+                  size="sm"
+                  icon={<X />}
+                  disabled={isSaving}
+                  className="opacity-0 group-hover/subtask:opacity-100 focus-visible:opacity-100"
+                  onClick={() => void onDeleteSubtask(card, subtask)}
+                />
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {!isReadOnly ? (
-        <div className="flex gap-2">
-          <Input
+        <label className="flex min-h-10 items-center gap-2 rounded-sm px-1.5 text-muted focus-within:bg-surface focus-within:shadow-(--focus-ring) hover:bg-surface-2/70">
+          <Plus className="size-4 shrink-0" />
+          <input
+            aria-label="Add a subtask"
             value={subtaskInput}
-            onChange={(event) => setSubtaskInput(event.target.value)}
             placeholder="Add a subtask"
-            className="h-8 rounded-md bg-white text-xs dark:bg-white/[0.06]"
+            disabled={isSaving}
+            onChange={(event) => setSubtaskInput(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") {
+              if (event.key === "Enter" && subtaskInput.trim()) {
                 void addSubtask()
               }
             }}
+            className="h-8 min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-muted"
           />
-          <Button
-            type="button"
-            size="sm"
-            className="h-8 rounded-md px-2"
-            disabled={!subtaskInput.trim() || isSaving}
-            onClick={() => void addSubtask()}
-          >
-            <Plus className="size-3.5" />
-          </Button>
-        </div>
+        </label>
       ) : null}
     </section>
   )

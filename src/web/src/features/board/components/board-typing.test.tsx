@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import type * as BoardFormat from "@/features/board/model/board-format"
+import type * as BoardSelectors from "@/features/board/model/board-selectors"
 import { BoardAddListForm } from "@/features/board/components/board-add-list-form"
 import { BoardListColumn } from "@/features/board/components/board-list-column"
 import { makeCard, makeList } from "@/features/board/model/board-test-fixtures"
@@ -9,16 +9,16 @@ import type { BoardCard } from "@/types/task"
 
 const renderedCards = vi.hoisted(() => ({ count: 0 }))
 
-vi.mock("@/features/board/model/board-format", async (importOriginal) => {
-  const original = await importOriginal<typeof BoardFormat>()
+vi.mock("@/features/board/model/board-selectors", async (importOriginal) => {
+  const original = await importOriginal<typeof BoardSelectors>()
 
   return {
     ...original,
     // Every card calls this once per render, which makes renders countable.
-    priorityBar: (...args: Parameters<typeof original.priorityBar>) => {
+    isBlockedCard: (...args: Parameters<typeof original.isBlockedCard>) => {
       renderedCards.count += 1
 
-      return original.priorityBar(...args)
+      return original.isBlockedCard(...args)
     },
   }
 })
@@ -39,10 +39,10 @@ describe("BoardAddListForm", () => {
       />
     )
 
-    const input = screen.getByPlaceholderText<HTMLInputElement>("New list")
+    const input = screen.getByLabelText<HTMLInputElement>("List name")
 
     fireEvent.change(input, { target: { value: "Shipped" } })
-    fireEvent.change(screen.getByLabelText("Status"), {
+    fireEvent.change(screen.getByLabelText("Cards here are"), {
       target: { value: "DONE" },
     })
 
@@ -77,10 +77,13 @@ describe("BoardListColumn", () => {
   ])
   const onCardClick = vi.fn<(card: BoardCard) => void>()
   const onDragCard = vi.fn<(cardId: string) => void>()
+  const onToggleDone = vi.fn<(card: BoardCard) => void>()
+  const noCriticalCards = new Set<string>()
 
   function column(isQuickAdding: boolean, onQuickAdd = vi.fn()) {
     return (
       <BoardListColumn
+        criticalCardIds={noCriticalCards}
         draggingCardId={null}
         isQuickAdding={isQuickAdding}
         isReadOnly={false}
@@ -92,6 +95,7 @@ describe("BoardListColumn", () => {
         onDropCard={vi.fn()}
         onQuickAdd={onQuickAdd}
         onRename={vi.fn()}
+        onToggleDone={onToggleDone}
         onToggleQuickAdd={vi.fn()}
       />
     )
@@ -102,13 +106,13 @@ describe("BoardListColumn", () => {
     render(column(true, onQuickAdd))
     expect(renderedCards.count).toBe(2)
 
-    const input = screen.getByPlaceholderText("Card title")
+    const input = screen.getByLabelText("Card title")
 
     fireEvent.change(input, { target: { value: "New card" } })
 
     expect(renderedCards.count).toBe(2)
 
-    fireEvent.keyDown(input, { key: "Enter" })
+    fireEvent.click(screen.getByRole("button", { name: "Add card" }))
 
     expect(onQuickAdd).toHaveBeenCalledWith("New card")
   })

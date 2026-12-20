@@ -2,7 +2,6 @@ import {
   Archive,
   ArrowCounterClockwise,
   CheckCircle,
-  CircleNotch,
   Trash,
 } from "@phosphor-icons/react"
 
@@ -38,6 +37,7 @@ export function ProjectActionDialog({
         : action?.type === "complete"
           ? "Complete project"
           : "Delete project permanently"
+  const confirmLabel = action?.type === "delete" ? "Delete project" : title
   const description =
     action?.type === "archive"
       ? "Archived projects are hidden from the default project list but remain accessible."
@@ -49,7 +49,7 @@ export function ProjectActionDialog({
 
   return (
     <Dialog open={action !== null} onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="rounded-md border-zinc-950/10 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-zinc-950">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -57,8 +57,7 @@ export function ProjectActionDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
-            className="h-9 rounded-md px-3"
+            variant="ghost"
             onClick={onCancel}
             disabled={isBusy}
           >
@@ -66,23 +65,20 @@ export function ProjectActionDialog({
           </Button>
           <Button
             type="button"
-            variant={action?.type === "delete" ? "destructive" : "default"}
-            className="h-9 rounded-md px-3"
+            variant={action?.type === "delete" ? "danger" : "primary"}
+            loading={isBusy}
             onClick={onConfirm}
-            disabled={isBusy}
           >
-            {isBusy ? (
-              <CircleNotch className="size-4 animate-spin" />
-            ) : action?.type === "restore" ? (
-              <ArrowCounterClockwise className="size-4" />
+            {action?.type === "restore" ? (
+              <ArrowCounterClockwise />
             ) : action?.type === "delete" ? (
-              <Trash className="size-4" />
+              <Trash />
             ) : action?.type === "complete" ? (
-              <CheckCircle className="size-4" />
+              <CheckCircle />
             ) : (
-              <Archive className="size-4" />
+              <Archive />
             )}
-            Confirm
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

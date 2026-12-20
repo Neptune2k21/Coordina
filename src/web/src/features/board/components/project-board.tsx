@@ -1,5 +1,4 @@
 import {
-  CheckCircle,
   CircleNotch,
   FunnelSimple,
   MagnifyingGlass,
@@ -7,8 +6,9 @@ import {
   Target,
   X,
 } from "@phosphor-icons/react"
+import { useEffect } from "react"
 
-import { Badge } from "@/components/ui/badge"
+import { Tag } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { isActiveWorkList } from "@/features/board/model/board-selectors"
@@ -25,8 +25,12 @@ import { BoardPlanningPanel } from "@/features/board/components/board-planning-p
 import { BoardSkeleton } from "@/features/board/components/board-skeleton"
 import { CardSidePanel } from "@/features/board/components/card-side-panel"
 import { useProjectBoard } from "@/features/board/hooks/use-project-board"
+import { toast } from "@/lib/toast"
 import type { Project } from "@/types/project"
 import type { Workspace } from "@/types/workspace"
+
+// Frequent edits answer through motion or the saved state, not a toast.
+const silentNotices = new Set(["Card saved", "Card moved", "Subtask updated"])
 
 type ProjectBoardProps = {
   project: Project
@@ -42,6 +46,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
     canDeleteCards,
     canShowPlanningPanel,
     cardCount,
+    criticalCardIds,
     dependencyAnalysis,
     dependencyCandidates,
     draggingCardId,
@@ -62,7 +67,9 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
     handleQuickAdd,
     handleRenameList,
     handleSaveCard,
+    handleSaveTarget,
     handleSelectCard,
+    handleToggleDone,
     handleUpdateSubtask,
     isAddingList,
     isCreatingBoard,
@@ -73,6 +80,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
     isPlanningPanelVisible,
     isReadOnly,
     learning,
+    linkedForecastId,
     members,
     metrics,
     milestones,
@@ -109,6 +117,12 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
     setSearch,
   } = filters
 
+  useEffect(() => {
+    if (notice && !silentNotices.has(notice)) {
+      toast({ message: notice })
+    }
+  }, [notice])
+
   if (isLoading) {
     return <BoardSkeleton />
   }
@@ -129,179 +143,159 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
   }
 
   return (
-    <div className="min-h-480px flex h-[calc(100svh-5.75rem)] flex-col overflow-hidden rounded-md border border-zinc-950/10 bg-zinc-50 shadow-xs dark:border-white/10 dark:bg-zinc-950/70">
-      <div className="grid shrink-0 gap-2 border-b border-zinc-950/10 bg-white px-2 py-2 dark:border-white/10 dark:bg-zinc-950">
-        <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <p className="truncate text-sm font-semibold">{project.name}</p>
-            {isReadOnly ? (
-              <Badge className="h-5 rounded-sm bg-zinc-950/5 px-1.5 text-[10px] text-muted-foreground dark:bg-white/10">
-                READ ONLY
-              </Badge>
-            ) : null}
-            {activeFilterCount > 0 ? (
-              <Badge className="h-5 rounded-sm border-sky-500/20 bg-sky-500/10 px-1.5 text-[10px] text-sky-700 dark:text-sky-200">
-                {filteredCardCount}/{cardCount}
-              </Badge>
-            ) : null}
-          </div>
-          <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
-            <label className="dark:bg-white/0.06 flex h-8 min-w-0 items-center gap-2 rounded-md border border-zinc-950/10 bg-zinc-50 px-2 text-xs md:w-64 dark:border-white/10">
-              <MagnifyingGlass className="size-3.5 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search cards"
-                className="h-6 border-0 bg-transparent px-0 text-xs shadow-none focus-visible:ring-0"
-              />
-            </label>
-            <BoardFilterMenu
-              activeFilterCount={activeFilterCount}
-              assigneeFilter={assigneeFilter}
-              labelFilter={labelFilter}
-              labels={boardLabels}
-              members={members}
-              priorityFilter={priorityFilter}
-              onAssigneeFilterChange={setAssigneeFilter}
-              onClear={clearFilters}
-              onLabelFilterChange={setLabelFilter}
-              onPriorityFilterChange={setPriorityFilter}
-            />
-            {canShowPlanningPanel ? (
-              <Button
-                type="button"
-                variant={isPlanningPanelOpen ? "default" : "outline"}
-                size="sm"
-                className="h-8 rounded-md px-2 text-xs"
-                aria-pressed={isPlanningPanelOpen}
-                onClick={() => setIsPlanningPanelOpen((isOpen) => !isOpen)}
-              >
-                <Target
-                  className="size-3.5"
-                  weight={isPlanningPanelOpen ? "bold" : "regular"}
-                />
-                Insights
-              </Button>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              className="h-8 rounded-md px-2 text-xs"
-              disabled={isReadOnly}
-              onClick={() => setIsAddingList(true)}
-            >
-              <Plus className="size-3.5" weight="bold" />
-              List
-            </Button>
-            {notice ? (
-              <div className="hidden h-8 items-center gap-1.5 rounded-md border border-teal-500/20 bg-teal-500/10 px-2 text-[11px] font-medium text-teal-700 sm:flex dark:text-teal-200">
-                <CheckCircle className="size-3.5" weight="fill" />
-                {notice}
-              </div>
-            ) : null}
-            {isMutating ? (
-              <CircleNotch className="size-4 animate-spin text-muted-foreground" />
-            ) : null}
-          </div>
-        </div>
+    <div className="flex h-[calc(100svh-8rem)] min-h-[480px] flex-col gap-3 max-lg:h-[calc(100svh-10rem)]">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         <BoardFocusTabs
           focus={focus}
           metrics={metrics}
           myCardCount={myCardCount}
+          memberCount={members.length}
           onFocusChange={setFocus}
         />
-        <BoardMilestoneBanner
-          milestones={milestones}
-          learning={learning}
-          onSelectCard={setSelectedCardId}
-          scopeActions={milestoneScope}
-          staffingActions={milestoneStaffing}
-          members={members}
-          isReadOnly={isReadOnly}
-        />
+        {isReadOnly ? <Tag>Read only</Tag> : null}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="relative w-56 max-sm:w-full">
+            <MagnifyingGlass
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+            />
+            <Input
+              aria-label="Search cards"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search cards"
+              className="h-9 pl-9"
+            />
+          </div>
+          <BoardFilterMenu
+            activeFilterCount={activeFilterCount}
+            assigneeFilter={assigneeFilter}
+            labelFilter={labelFilter}
+            labels={boardLabels}
+            members={members}
+            priorityFilter={priorityFilter}
+            onAssigneeFilterChange={setAssigneeFilter}
+            onClear={clearFilters}
+            onLabelFilterChange={setLabelFilter}
+            onPriorityFilterChange={setPriorityFilter}
+          />
+          {canShowPlanningPanel ? (
+            <Button
+              type="button"
+              size="sm"
+              variant={isPlanningPanelOpen ? "secondary" : "ghost"}
+              aria-pressed={isPlanningPanelOpen}
+              onClick={() => setIsPlanningPanelOpen((isOpen) => !isOpen)}
+            >
+              <Target weight={isPlanningPanelOpen ? "bold" : "regular"} />
+              Plan
+            </Button>
+          ) : null}
+          {isMutating ? (
+            <CircleNotch
+              aria-label="Saving"
+              className="size-4 animate-spin text-muted"
+            />
+          ) : null}
+        </div>
+      </div>
+
+      {activeFilterCount > 0 ? (
+        <div className="flex shrink-0 items-center gap-2 text-caption text-ink-2">
+          <FunnelSimple className="size-4 text-muted" />
+          <span>
+            {filteredCardCount} of {cardCount} cards shown
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            onClick={clearFilters}
+          >
+            <X />
+            Clear filters
+          </Button>
+        </div>
+      ) : null}
+
+      <BoardMilestoneBanner
+        milestones={milestones}
+        learning={learning}
+        onSelectCard={setSelectedCardId}
+        onSaveTarget={handleSaveTarget}
+        scopeActions={milestoneScope}
+        staffingActions={milestoneStaffing}
+        members={members}
+        isReadOnly={isReadOnly}
+        initialOpenId={linkedForecastId}
+      />
+
+      {error ? (
+        <p role="alert" className="shrink-0 text-body text-danger">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="flex min-h-0 flex-1 gap-3 max-lg:flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-auto pb-1">
+          {filteredBoard?.lists.map((list) => {
+            const sourceList = board.lists.find((item) => item.id === list.id)
+            const totalCardCount = sourceList?.cards.length ?? list.cards.length
+            const wipLimit = isActiveWorkList(list) ? 5 : undefined
+
+            return (
+              <BoardListColumn
+                key={list.id}
+                criticalCardIds={criticalCardIds}
+                draggingCardId={draggingCardId}
+                isQuickAdding={quickAddListId === list.id}
+                isReadOnly={isReadOnly}
+                isSaving={isMutating}
+                list={list}
+                totalCardCount={totalCardCount}
+                wipLimit={wipLimit}
+                onCardClick={handleSelectCard}
+                onDragCard={setDraggingCardId}
+                onDropCard={(cardId) => void handleMoveCard(cardId, list.id)}
+                onQuickAdd={(title) => void handleQuickAdd(list, title)}
+                onRename={(title) => void handleRenameList(list, title)}
+                onToggleDone={handleToggleDone}
+                onToggleQuickAdd={() => {
+                  setQuickAddListId(quickAddListId === list.id ? null : list.id)
+                }}
+              />
+            )
+          })}
+          {!isReadOnly && isAddingList ? (
+            <BoardAddListForm
+              isSaving={isMutating}
+              onCancel={() => setIsAddingList(false)}
+              onSubmit={(title, taskStatus) =>
+                void handleCreateList(title, taskStatus)
+              }
+            />
+          ) : !isReadOnly ? (
+            <button
+              type="button"
+              className="flex h-12 w-[280px] shrink-0 items-center justify-center gap-2 rounded-lg border border-dashed border-line-control/50 text-[14px] font-semibold text-muted transition-colors duration-(--dur-state) outline-none hover:bg-tray hover:text-ink focus-visible:shadow-(--focus-ring)"
+              onClick={() => setIsAddingList(true)}
+            >
+              <Plus className="size-4" />
+              Add a list
+            </button>
+          ) : null}
+        </div>
         {isPlanningPanelVisible ? (
           <BoardPlanningPanel
             graph={boardGraph}
             labels={boardLabels}
+            memberCount={members.length}
             metrics={metrics}
             preferences={planningPreferences}
             onPreferencesChange={setPlanningPreferences}
             onSelectCard={setSelectedCardId}
             wipAlerts={wipAlerts}
           />
-        ) : null}
-        {activeFilterCount > 0 ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-sky-500/15 bg-sky-500/5 px-2 py-1.5 text-xs text-sky-800 dark:text-sky-100">
-            <FunnelSimple className="size-3.5" weight="bold" />
-            <span className="font-medium">{filteredCardCount} visible</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-6 rounded-md px-2 text-xs text-sky-800 hover:bg-sky-500/10 dark:text-sky-100"
-              onClick={clearFilters}
-            >
-              <X className="size-3.5" />
-              Clear
-            </Button>
-          </div>
-        ) : null}
-      </div>
-
-      {error ? (
-        <div className="mx-2 mt-2 rounded-md border border-destructive/25 bg-white px-3 py-2 text-xs text-destructive dark:bg-zinc-950">
-          {error}
-        </div>
-      ) : null}
-
-      <div className="flex min-h-0 flex-1 gap-2 overflow-x-auto p-2">
-        {filteredBoard?.lists.map((list) => {
-          const sourceList = board.lists.find((item) => item.id === list.id)
-          const totalCardCount = sourceList?.cards.length ?? list.cards.length
-          const wipLimit = isActiveWorkList(list) ? 5 : undefined
-
-          return (
-            <BoardListColumn
-              key={list.id}
-              draggingCardId={draggingCardId}
-              isQuickAdding={quickAddListId === list.id}
-              isReadOnly={isReadOnly}
-              isSaving={isMutating}
-              list={list}
-              totalCardCount={totalCardCount}
-              wipLimit={wipLimit}
-              onCardClick={handleSelectCard}
-              onDragCard={setDraggingCardId}
-              onDropCard={(cardId) => void handleMoveCard(cardId, list.id)}
-              onQuickAdd={(title) => void handleQuickAdd(list, title)}
-              onRename={(title) => void handleRenameList(list, title)}
-              onToggleQuickAdd={() => {
-                setQuickAddListId(quickAddListId === list.id ? null : list.id)
-              }}
-            />
-          )
-        })}
-        {!isReadOnly && isAddingList ? (
-          <BoardAddListForm
-            isSaving={isMutating}
-            onCancel={() => setIsAddingList(false)}
-            onSubmit={(title, taskStatus) =>
-              void handleCreateList(title, taskStatus)
-            }
-          />
-        ) : !isReadOnly ? (
-          <button
-            type="button"
-            className="dark:bg-white/0.04 dark:hover:bg-white/0.07 grid h-12 w-72 shrink-0 place-items-center rounded-md border border-dashed border-zinc-950/15 bg-white/70 text-xs font-semibold text-muted-foreground transition-colors hover:bg-white dark:border-white/15"
-            onClick={() => setIsAddingList(true)}
-          >
-            <span className="inline-flex items-center gap-2">
-              <Plus className="size-3.5" />
-              Add another list
-            </span>
-          </button>
         ) : null}
       </div>
 
@@ -315,6 +309,9 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         isLoadingDependencyAnalysis={isLoadingDependencyAnalysis}
         isReadOnly={isReadOnly}
         isSaving={isMutating}
+        listTitle={
+          board.lists.find((list) => list.id === selectedCard?.listId)?.title
+        }
         members={members}
         availableLabels={boardLabels}
         onAddComment={handleAddComment}

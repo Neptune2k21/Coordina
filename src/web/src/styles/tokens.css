@@ -1,0 +1,120 @@
+/* Feutre design tokens. Colors and shadows change with the theme; scales live in index.css's @theme. */
+:root {
+  --bg: #ebf0e8;
+  --surface: #ffffff;
+  --surface-2: #f5f7f2;
+  --glass: #ffffffb8;
+  --tray: #17211b0b;
+  --line: #17211b17;
+  --line-control: #7b897f;
+  --ink: #17211b;
+  --ink-2: #3c4a41;
+  --muted: #5c6b61;
+  --moss: #2f6b45;
+  --moss-hi: #387c51;
+  --moss-soft: #dcebdf;
+  --on-moss: #ffffff;
+  --prob: #6550b8;
+  --prob-soft: #e9e4f8;
+  --warn: #8a5108;
+  --warn-soft: #f5e8d4;
+  --danger: #ad3333;
+  --danger-soft: #f6dfdd;
+  --scrim: #0c110e59;
+  --glow-moss: #2f6b4533;
+  --glow-prob: #6f5cc029;
+  --glow-warm: #ffe4ba66;
+  --highlight: inset 0 1px 0 #ffffffe6;
+  --shadow-1: 0 1px 1px #17211b0a, 0 2px 6px -2px #17211b14;
+  --shadow-2:
+    0 1px 1px #17211b08, 0 10px 30px -12px #17211b2e,
+    0 30px 60px -30px #17211b38;
+  --shadow-lift: 0 2px 4px #17211b0d, 0 18px 36px -14px #17211b47;
+  --shadow-moss:
+    inset 0 1px 0 #ffffff38, 0 1px 2px #0000001f, 0 6px 16px -8px #2f6b45;
+  --focus-ring: 0 0 0 2px #ebf0e8, 0 0 0 4px #2f6b45;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --dur-press: 140ms;
+  --dur-state: 260ms;
+  --dur-move: 520ms;
+  --glass-blur: blur(24px) saturate(160%);
+  /* Project colours: a project's mark, soft ground and dot. */
+  --project-slate: #525e67;
+  --project-slate-soft: #525e671f;
+  --project-teal: #206a64;
+  --project-teal-soft: #206a641f;
+  --project-sky: #28628c;
+  --project-sky-soft: #28628c1f;
+  --project-indigo: #4b54a0;
+  --project-indigo-soft: #4b54a01f;
+  --project-rose: #9e3f54;
+  --project-rose-soft: #9e3f541f;
+  --project-amber: #7f570f;
+  --project-amber-soft: #7f570f1f;
+  --project-emerald: #276b44;
+  --project-emerald-soft: #276b441f;
+  --project-violet: #6a4c9a;
+  --project-violet-soft: #6a4c9a1f;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0c110e;
+  --surface: #18201b;
+  --surface-2: #1f2922;
+  --glass: #1a221da8;
+  --tray: #ffffff09;
+  --line: #ffffff14;
+  --line-control: #6b7b70;
+  --ink: #e6eee8;
+  --ink-2: #bccac0;
+  --muted: #93a398;
+  --moss: #86c99a;
+  --moss-hi: #a3dcb3;
+  --moss-soft: #1f3327;
+  --on-moss: #0c1810;
+  --prob: #b4a6f2;
+  --prob-soft: #29253f;
+  --warn: #e1a85a;
+  --warn-soft: #3a2c17;
+  --danger: #f08a80;
+  --danger-soft: #3d1f1d;
+  --scrim: #000000a6;
+  --glow-moss: #86c99a1c;
+  --glow-prob: #b4a6f21a;
+  --glow-warm: #ffd2960a;
+  --highlight: inset 0 1px 0 #ffffff0f;
+  --shadow-1: 0 1px 1px #0000004d, 0 2px 6px -2px #00000066;
+  --shadow-2:
+    0 1px 1px #0000004d, 0 10px 30px -12px #00000099,
+    0 30px 60px -30px #000000b3;
+  --shadow-lift: 0 2px 4px #00000066, 0 18px 36px -14px #000000bf;
+  --shadow-moss:
+    inset 0 1px 0 #ffffff38, 0 1px 2px #00000066, 0 6px 16px -8px #86c99a80;
+  --focus-ring: 0 0 0 2px #0c110e, 0 0 0 4px #86c99a;
+  /* Project colours: a project's mark, soft ground and dot. */
+  --project-slate: #a9b4bd;
+  --project-slate-soft: #a9b4bd2e;
+  --project-teal: #7fcdc4;
+  --project-teal-soft: #7fcdc42e;
+  --project-sky: #8cc2ea;
+  --project-sky-soft: #8cc2ea2e;
+  --project-indigo: #aab1f0;
+  --project-indigo-soft: #aab1f02e;
+  --project-rose: #eea0ae;
+  --project-rose-soft: #eea0ae2e;
+  --project-amber: #e6c07a;
+  --project-amber-soft: #e6c07a2e;
+  --project-emerald: #8fd4a8;
+  --project-emerald-soft: #8fd4a82e;
+  --project-violet: #c5aef0;
+  --project-violet-soft: #c5aef02e;
+}

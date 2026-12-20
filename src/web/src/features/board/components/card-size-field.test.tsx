@@ -1,5 +1,6 @@
 import {
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -10,6 +11,9 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { CardSidePanel } from "@/features/board/components/card-side-panel"
 import { makeCard } from "@/features/board/model/board-test-fixtures"
 import type { BoardCard, BoardCardInput } from "@/types/task"
+
+// Edits save themselves a moment after typing stops.
+configure({ asyncUtilTimeout: 2000 })
 
 function renderPanel(card: BoardCard) {
   const onSave = vi.fn<
@@ -73,7 +77,6 @@ describe("card size field", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "L" }))
     expect(screen.getByText("A few days")).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith(
@@ -89,7 +92,6 @@ describe("card size field", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "S" }))
     expect(screen.getByText("Not sized yet")).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith(
@@ -116,7 +118,6 @@ describe("card milestone field", () => {
     expect(
       screen.getByRole("button", { name: "Mark as milestone" })
     ).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith(
@@ -133,7 +134,6 @@ describe("card milestone field", () => {
     await screen.findByRole("button", { name: "Unmark" })
 
     fireEvent.click(screen.getByRole("radio", { name: "S" }))
-    fireEvent.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith(

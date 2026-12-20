@@ -40,7 +40,8 @@ export function useBoardResource({
   const [boardGraph, setBoardGraph] = useState<BoardGraph | null>(null)
   const [milestones, setMilestones] = useState<BoardMilestone[]>([])
   const [learning, setLearning] = useState<BoardLearning | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
+  // Loading from the first render, so a board on its way never shows as missing.
+  const [isLoading, setIsLoading] = useState(Boolean(accessToken))
   const latestRequest = useRef(0)
   const onErrorRef = useRef(onError)
 
@@ -54,6 +55,7 @@ export function useBoardResource({
 
     if (!accessToken) {
       setBoard(null)
+      setIsLoading(false)
       return
     }
 
@@ -222,7 +224,8 @@ export function useCardDependencyAnalysis({
   const [analysis, setAnalysis] = useState<BoardCardDependencyAnalysis | null>(
     null
   )
-  const [isLoading, setIsLoading] = useState(false)
+  // Loading from the first render, so a board on its way never shows as missing.
+  const [isLoading, setIsLoading] = useState(Boolean(accessToken))
 
   useEffect(() => {
     if (!accessToken || !board || !cardId) {

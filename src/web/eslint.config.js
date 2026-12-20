@@ -30,6 +30,16 @@ export default defineConfig([
     },
     rules: {
       eqeqeq: "error",
+      // Colours come from the Feutre tokens (src/styles/tokens.css), never
+      // from Tailwind's palette, so every screen follows the theme.
+      "no-restricted-syntax": [
+        "error",
+        ...["Literal[value", "TemplateElement[value.raw"].map((node) => ({
+          selector: `${node}=/\\b(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}\\b/]`,
+          message:
+            "Use a Feutre colour token (ink, moss, prob, warn, danger, project-<hue>…), not a Tailwind palette colour.",
+        })),
+      ],
       "no-console": "error",
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       // Array<T> stays readable for object types; simple ones use T[].

@@ -1,20 +1,14 @@
-import { Check, Copy, Ticket } from "@phosphor-icons/react"
+import { Check, Copy, LinkSimple } from "@phosphor-icons/react"
 import { useState } from "react"
 
+import { SettingsSection } from "@/components/layout/settings-section"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { FieldError } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { ApiError } from "@/lib/api"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
 import type { WorkspaceInvite } from "@/types/workspace"
 import { uiLocale } from "@/lib/locale"
+import { inviteLink } from "@/lib/pending-invite"
+import { toast } from "@/lib/toast"
 
 export function WorkspaceInvitePanel() {
   const { activeWorkspace, createInvite, isMutating } = useWorkspaces()
@@ -37,7 +31,7 @@ export function WorkspaceInvitePanel() {
         return
       }
 
-      setError("Invitation code could not be created.")
+      setError("The invite link could not be created.")
     }
   }
 
@@ -46,9 +40,14 @@ export function WorkspaceInvitePanel() {
       return
     }
 
-    await navigator.clipboard.writeText(invite.code)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1400)
+    try {
+      await navigator.clipboard.writeText(inviteLink(invite.code))
+      setCopied(true)
+      toast({ message: "Invite link copied" })
+      window.setTimeout(() => setCopied(false), 1400)
+    } catch {
+      setError("The link could not be copied. Select it and copy it instead.")
+    }
   }
 
   if (activeWorkspace?.role !== "OWNER") {
@@ -56,65 +55,53 @@ export function WorkspaceInvitePanel() {
   }
 
   return (
-    <Card className="relative isolate overflow-hidden bg-zinc-950 text-white shadow-[0_28px_90px_rgba(9,9,11,0.22)] dark:border-white/10 dark:bg-white dark:text-zinc-950">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(45,212,191,0.24),transparent_32%),radial-gradient(circle_at_90%_8%,rgba(236,72,153,0.16),transparent_28%)] dark:bg-[radial-gradient(circle_at_18%_12%,rgba(20,184,166,0.18),transparent_32%)]" />
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <span className="grid size-9 place-items-center rounded-2xl bg-white/12 dark:bg-zinc-950/[0.08]">
-            <Ticket className="size-4" />
-          </span>
-          <CardTitle>Invite a member</CardTitle>
-        </div>
-        <CardDescription className="text-white/62 dark:text-zinc-500">
-          Generate a one-time code. The first person to redeem it joins as a
-          member.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="relative grid gap-3">
-        {invite ? (
-          <div className="flex gap-2">
-            <Input
-              readOnly
-              value={invite.code}
-              className="h-12 rounded-2xl border-white/12 bg-white/10 px-4 font-mono text-sm tracking-[0.14em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:border-zinc-950/10 dark:bg-zinc-950/[0.055] dark:text-zinc-950"
-            />
+    <SettingsSection
+      title="Invite people"
+      description="Send a link. Whoever opens it signs up or signs in, then lands in this workspace as a member."
+    >
+      {invite ? (
+        <div className="grid gap-1.5">
+          <div className="flex items-center gap-2">
+            <code
+              aria-label="Invite link"
+              className="flex h-11 min-w-0 flex-1 items-center overflow-x-auto rounded-md border border-line bg-surface-2 px-3.5 font-mono text-data whitespace-nowrap select-all"
+            >
+              {inviteLink(invite.code)}
+            </code>
             <Button
               type="button"
-              variant="outline"
-              size="icon"
-              className="h-12 w-12 rounded-2xl border-white/12 bg-white/10 text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/16 dark:border-zinc-950/10 dark:bg-zinc-950/[0.055] dark:text-zinc-950"
+              variant="primary"
               onClick={() => void copyInvite()}
-              aria-label="Copy invitation code"
             >
-              {copied ? (
-                <Check className="size-4" weight="bold" />
-              ) : (
-                <Copy className="size-4" />
-              )}
+              {copied ? <Check weight="bold" /> : <Copy />}
+              {copied ? "Copied" : "Copy link"}
             </Button>
           </div>
-        ) : null}
-        {invite ? (
-          <p className="text-xs text-white/55 dark:text-zinc-500">
-            Expires{" "}
+          <p className="text-caption text-muted">
+            Works once, for one person, until{" "}
             {new Intl.DateTimeFormat(uiLocale, {
               dateStyle: "medium",
               timeStyle: "short",
             }).format(new Date(invite.expiresAt))}
-            .
+            . Make one link per person.
           </p>
-        ) : null}
-        {error ? <FieldError>{error}</FieldError> : null}
-        <Button
-          type="button"
-          className="w-fit rounded-full bg-white px-5 text-zinc-950 shadow-[0_18px_44px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-zinc-100 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800"
-          disabled={isMutating}
-          onClick={() => void handleCreateInvite()}
-        >
-          <Ticket className="size-4" />
-          Generate code
-        </Button>
-      </CardContent>
-    </Card>
+        </div>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-caption text-danger">
+          {error}
+        </p>
+      ) : null}
+      <Button
+        type="button"
+        variant={invite ? "ghost" : "primary"}
+        className="w-fit"
+        loading={isMutating}
+        onClick={() => void handleCreateInvite()}
+      >
+        <LinkSimple />
+        {invite ? "Make another link" : "Create an invite link"}
+      </Button>
+    </SettingsSection>
   )
 }

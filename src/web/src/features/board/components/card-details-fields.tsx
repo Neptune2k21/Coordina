@@ -1,327 +1,416 @@
-import { CalendarBlank, FlagPennant, Plus, Tag, X } from "@phosphor-icons/react"
+import { CalendarBlank, FlagPennant, Plus, X } from "@phosphor-icons/react"
 
-import { Button } from "@/components/ui/button"
+import { Avatar } from "@/components/ui/avatar"
+import { Tag } from "@/components/ui/badge"
+import { IconButton } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { boardCardPriorities } from "@/features/board/model/board-constants"
-import { panelLabelClass, shortDate } from "@/features/board/model/board-format"
-import { todayDateKey } from "@/features/board/model/dates"
-import { cardSizeHints, cardSizes } from "@/features/board/model/card-size"
+import { SegmentedControl } from "@/components/ui/segmented-control"
 import type { CardPanelForm } from "@/features/board/hooks/use-card-panel-form"
+import { boardCardPriorities } from "@/features/board/model/board-constants"
+import { shortDate } from "@/features/board/model/board-format"
+import { cardSizeHints, cardSizes } from "@/features/board/model/card-size"
+import { todayDateKey } from "@/features/board/model/dates"
+import { cn } from "@/lib/utils"
+import type { WorkspaceMember } from "@/types/workspace"
 
 type CardDetailsFieldsProps = {
   form: CardPanelForm
   isReadOnly: boolean
+  members: WorkspaceMember[]
 }
 
+const sizeOptions = cardSizes.map((size) => ({ value: size, label: size }))
+const priorityOptions = boardCardPriorities.map((item) => ({
+  value: item.value,
+  label: item.label,
+}))
+
+const quietField =
+  "w-full resize-none rounded-sm bg-transparent outline-none field-sizing-content placeholder:text-muted hover:bg-surface-2/70 focus-visible:bg-surface focus-visible:shadow-(--focus-ring) disabled:hover:bg-transparent"
+
+/** The card's title and description, written in place. */
+export function CardTextFields({
+  form,
+  isReadOnly,
+}: Omit<CardDetailsFieldsProps, "members">) {
+  return (
+    <div className="-mx-2 grid gap-1">
+      <textarea
+        id="card-title"
+        aria-label="Title"
+        rows={1}
+        value={form.title}
+        disabled={isReadOnly}
+        onChange={(event) => form.setTitle(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault()
+          }
+        }}
+        className={cn(quietField, "px-2 py-1 font-display text-title-2")}
+      />
+      <textarea
+        id="card-description"
+        aria-label="Description"
+        value={form.description}
+        disabled={isReadOnly}
+        placeholder={isReadOnly ? "No description" : "Add a description…"}
+        onChange={(event) => form.setDescription(event.target.value)}
+        className={cn(quietField, "min-h-16 px-2 py-1.5 text-body text-ink-2")}
+      />
+    </div>
+  )
+}
+
+/** The card's properties, one per row: what it is, when, how big, who. */
 export function CardDetailsFields({
   form,
   isReadOnly,
+  members,
 }: CardDetailsFieldsProps) {
   const {
-    addLabel,
+    assigneeIds,
     calendarContainerRef,
-    canCreateLabel,
-    description,
     dueDate,
+    milestoneCalendarContainerRef,
     error,
+    milestoneDate,
+    priority,
+    setAssigneeIds,
+    setPriority,
+    setSize,
     size,
-    isCalendarOpen,
+  } = form
+
+  function closeOthers() {
+    form.setIsLabelMenuOpen(false)
+    form.setIsCalendarOpen(false)
+    form.setIsMilestoneCalendarOpen(false)
+  }
+
+  return (
+    <div className="grid gap-3">
+      <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3.5">
+        <Property label="Priority" labelId="card-priority-label">
+          <SegmentedControl
+            aria-label="Priority"
+            options={priorityOptions}
+            value={priority}
+            disabled={isReadOnly}
+            onValueChange={setPriority}
+            className="w-full max-w-[22rem]"
+          />
+        </Property>
+
+        <Property label="Size" labelId="card-size-label">
+          <SegmentedControl
+            aria-label="Size"
+            options={sizeOptions}
+            value={size ?? ""}
+            // Choosing the selected size again clears it.
+            disabled={isReadOnly}
+            onValueChange={(next) =>
+              setSize(next === "" || next === size ? null : next)
+            }
+            className="w-full max-w-[22rem]"
+          />
+          <p className="mt-1 text-caption text-muted">
+            {size ? cardSizeHints[size] : "Not sized yet"}
+          </p>
+        </Property>
+
+        <Property label="Due date">
+          <DateProperty
+            containerRef={calendarContainerRef}
+            icon={<CalendarBlank />}
+            isOpen={form.isCalendarOpen}
+            isReadOnly={isReadOnly}
+            value={dueDate}
+            emptyLabel="Pick a due date"
+            valueLabel={dueDate ? shortDate(dueDate) : ""}
+            clearLabel="Clear"
+            onToggle={() => {
+              const next = !form.isCalendarOpen
+              closeOthers()
+              form.setIsCalendarOpen(next)
+            }}
+            onChange={(date) => {
+              form.setDueDate(date)
+              form.setIsCalendarOpen(false)
+            }}
+          />
+        </Property>
+
+        <Property label="Milestone">
+          <DateProperty
+            containerRef={milestoneCalendarContainerRef}
+            icon={<FlagPennant weight={milestoneDate ? "fill" : "regular"} />}
+            isOpen={form.isMilestoneCalendarOpen}
+            isReadOnly={isReadOnly}
+            value={milestoneDate}
+            emptyLabel="Mark as milestone"
+            valueLabel={
+              milestoneDate ? `Target ${shortDate(milestoneDate)}` : ""
+            }
+            clearLabel="Unmark"
+            tone="prob"
+            onToggle={() => {
+              const next = !form.isMilestoneCalendarOpen
+              closeOthers()
+              form.setIsMilestoneCalendarOpen(next)
+            }}
+            onChange={(date) => {
+              form.setMilestoneDate(date)
+              form.setIsMilestoneCalendarOpen(false)
+            }}
+          />
+          <p className="mt-1 text-caption text-muted">
+            {milestoneDate
+              ? "Forecast from this card and everything it depends on."
+              : "A launch or a demo: forecast when its work is done."}
+          </p>
+        </Property>
+
+        <Property label="Labels">
+          <LabelsField
+            form={form}
+            isReadOnly={isReadOnly}
+            onOpen={closeOthers}
+          />
+        </Property>
+
+        <Property label="Owners" labelId="card-owners">
+          <div className="flex flex-wrap gap-1.5">
+            {members.map((member) => {
+              const active = assigneeIds.includes(member.userId)
+              const name = member.name ?? member.email ?? "Workspace member"
+
+              return (
+                <button
+                  key={member.userId}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={isReadOnly}
+                  className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 text-label text-ink-2 transition-colors duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-(--focus-ring) disabled:pointer-events-none aria-pressed:border-moss aria-pressed:bg-moss-soft aria-pressed:text-moss"
+                  onClick={() =>
+                    setAssigneeIds((current) =>
+                      active
+                        ? current.filter((id) => id !== member.userId)
+                        : [...current, member.userId]
+                    )
+                  }
+                >
+                  <Avatar name={name} size="sm" decorative />
+                  {name}
+                </button>
+              )
+            })}
+          </div>
+        </Property>
+      </dl>
+      {error ? (
+        <p role="alert" className="text-caption text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function Property({
+  label,
+  labelId,
+  children,
+}: {
+  label: string
+  labelId?: string
+  children: React.ReactNode
+}) {
+  return (
+    <>
+      <dt id={labelId} className="pt-2 text-label text-muted">
+        {label}
+      </dt>
+      <dd className="min-w-0">{children}</dd>
+    </>
+  )
+}
+
+function DateProperty({
+  clearLabel,
+  containerRef,
+  emptyLabel,
+  icon,
+  isOpen,
+  isReadOnly,
+  onChange,
+  onToggle,
+  tone = "ink",
+  value,
+  valueLabel,
+}: {
+  clearLabel: string
+  containerRef: React.RefObject<HTMLDivElement | null>
+  emptyLabel: string
+  icon: React.ReactNode
+  isOpen: boolean
+  isReadOnly: boolean
+  onChange: (date: string) => void
+  onToggle: () => void
+  tone?: "ink" | "prob"
+  value: string
+  valueLabel: string
+}) {
+  return (
+    <div ref={containerRef} className="relative flex items-center gap-1">
+      <button
+        type="button"
+        disabled={isReadOnly}
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className={cn(
+          "inline-flex h-9 items-center gap-2 rounded-sm px-2.5 text-body transition-colors duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-(--focus-ring) disabled:pointer-events-none [&_svg]:size-4",
+          value
+            ? tone === "prob"
+              ? "font-mono text-data text-prob"
+              : "font-mono text-data text-ink"
+            : "text-muted"
+        )}
+      >
+        {icon}
+        {value ? valueLabel : emptyLabel}
+      </button>
+      {value && !isReadOnly ? (
+        <IconButton
+          label={clearLabel}
+          size="sm"
+          icon={<X />}
+          onClick={() => onChange("")}
+        />
+      ) : null}
+      {isOpen ? (
+        <Calendar
+          value={value}
+          minValue={todayDateKey()}
+          className="absolute top-full left-0 z-20 mt-1 w-[288px] animate-menu-in"
+          onChange={(date) => onChange(date ?? "")}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function LabelsField({
+  form,
+  isReadOnly,
+  onOpen,
+}: {
+  form: CardPanelForm
+  isReadOnly: boolean
+  onOpen: () => void
+}) {
+  const {
+    addLabel,
+    canCreateLabel,
     isLabelMenuOpen,
     labelInput,
     labelMenuContainerRef,
     labelSuggestions,
     labels,
-    isMilestoneCalendarOpen,
-    milestoneCalendarContainerRef,
-    milestoneDate,
     normalizedLabelInput,
-    priority,
-    setDescription,
-    setDueDate,
-    setMilestoneDate,
-    setSize,
-    setIsCalendarOpen,
-    setIsMilestoneCalendarOpen,
-    setIsLabelMenuOpen,
     setLabelInput,
     setLabels,
-    setPriority,
-    setTitle,
-    title,
     toggleLabel,
   } = form
 
   return (
-    <FieldGroup>
-      <Field>
-        <FieldLabel htmlFor="card-title">Title</FieldLabel>
-        <Input
-          id="card-title"
-          value={title}
-          disabled={isReadOnly}
-          onChange={(event) => setTitle(event.target.value)}
-          className="h-9 rounded-md bg-white text-sm dark:bg-white/[0.06]"
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="card-description">Description</FieldLabel>
-        <Textarea
-          id="card-description"
-          value={description}
-          disabled={isReadOnly}
-          onChange={(event) => setDescription(event.target.value)}
-          className="min-h-28 rounded-md bg-white text-sm dark:bg-white/[0.06]"
-        />
-      </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>Priority</FieldLabel>
-          <div className="flex flex-wrap gap-1.5">
-            {boardCardPriorities.map((item) => (
-              <Button
-                key={item.value || "none"}
-                type="button"
-                variant={priority === item.value ? "default" : "outline"}
-                size="sm"
-                className="h-8 rounded-md px-2 text-xs"
-                disabled={isReadOnly}
-                onClick={() => setPriority(item.value)}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </div>
-        </Field>
-        <Field>
-          <div className="flex items-center justify-between gap-2">
-            <FieldLabel>Due date</FieldLabel>
-            {dueDate && !isReadOnly ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-7 rounded-md px-2 text-xs"
-                onClick={() => setDueDate("")}
-              >
-                Clear
-              </Button>
-            ) : null}
-          </div>
-          <div ref={calendarContainerRef} className="relative">
-            <Button
+    <div
+      ref={labelMenuContainerRef}
+      className="relative flex min-h-9 flex-wrap items-center gap-1.5"
+    >
+      {labels.map((label) => (
+        <Tag key={label} tone="neutral" className="pr-1">
+          {label}
+          {!isReadOnly ? (
+            <button
               type="button"
-              variant="outline"
-              className="h-9 w-full justify-start rounded-md bg-white px-2 text-sm dark:bg-white/[0.06]"
-              disabled={isReadOnly}
-              onClick={() => {
-                setIsLabelMenuOpen(false)
-                setIsMilestoneCalendarOpen(false)
-                setIsCalendarOpen((current) => !current)
-              }}
-            >
-              <CalendarBlank className="size-4" />
-              {dueDate ? shortDate(dueDate) : "Pick a due date"}
-            </Button>
-            {isCalendarOpen ? (
-              <Calendar
-                value={dueDate}
-                minValue={todayDateKey()}
-                className="absolute right-0 z-20 mt-1 w-full max-w-[288px] shadow-xl"
-                onChange={(date) => {
-                  setDueDate(date ?? "")
-                  setIsCalendarOpen(false)
-                }}
-              />
-            ) : null}
-          </div>
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel id="card-size-label">Size</FieldLabel>
-        <div
-          role="radiogroup"
-          aria-labelledby="card-size-label"
-          className="flex flex-wrap gap-1.5"
-        >
-          {cardSizes.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={size === option}
-              title={cardSizeHints[option]}
-              variant={size === option ? "default" : "outline"}
-              size="sm"
-              className="h-8 min-w-10 rounded-md px-2 text-xs"
-              disabled={isReadOnly}
-              // Choosing the selected size again clears it.
-              onClick={() => setSize(size === option ? null : option)}
-            >
-              {option}
-            </Button>
-          ))}
-        </div>
-        <p className="text-[11px] text-muted-foreground">
-          {size ? cardSizeHints[size] : "Not sized yet"}
-        </p>
-      </Field>
-      <Field>
-        <div className="flex items-center justify-between gap-2">
-          <FieldLabel>Milestone</FieldLabel>
-          {milestoneDate && !isReadOnly ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 rounded-md px-2 text-xs"
-              onClick={() => setMilestoneDate("")}
-            >
-              Unmark
-            </Button>
-          ) : null}
-        </div>
-        <div ref={milestoneCalendarContainerRef} className="relative">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9 w-full justify-start rounded-md bg-white px-2 text-sm dark:bg-white/[0.06]"
-            disabled={isReadOnly}
-            onClick={() => {
-              setIsLabelMenuOpen(false)
-              setIsCalendarOpen(false)
-              setIsMilestoneCalendarOpen((current) => !current)
-            }}
-          >
-            <FlagPennant className="size-4" />
-            {milestoneDate
-              ? `Target ${shortDate(milestoneDate)}`
-              : "Mark as milestone"}
-          </Button>
-          {isMilestoneCalendarOpen ? (
-            <Calendar
-              value={milestoneDate}
-              minValue={todayDateKey()}
-              className="absolute right-0 z-20 mt-1 w-full max-w-[288px] shadow-xl"
-              onChange={(date) => {
-                setMilestoneDate(date ?? "")
-                setIsMilestoneCalendarOpen(false)
-              }}
-            />
-          ) : null}
-        </div>
-        <p className="text-[11px] text-muted-foreground">
-          {milestoneDate
-            ? "Forecast from this card and everything it depends on."
-            : "A launch or a demo: forecast when its work is done."}
-        </p>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="card-labels">Labels</FieldLabel>
-        <div ref={labelMenuContainerRef} className="relative flex gap-2">
-          <Input
-            id="card-labels"
-            value={labelInput}
-            disabled={isReadOnly}
-            onChange={(event) => setLabelInput(event.target.value)}
-            onFocus={() => {
-              setIsCalendarOpen(false)
-              setIsMilestoneCalendarOpen(false)
-              setIsLabelMenuOpen(true)
-            }}
-            placeholder="frontend"
-            className="h-9 rounded-md bg-white text-sm dark:bg-white/[0.06]"
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === ",") {
-                event.preventDefault()
-                addLabel()
+              aria-label={`Remove ${label}`}
+              className="grid size-4 place-items-center rounded-full text-muted outline-none hover:bg-ink/10 hover:text-ink focus-visible:shadow-(--focus-ring)"
+              onClick={() =>
+                setLabels((current) =>
+                  current.filter((candidate) => candidate !== label)
+                )
               }
-            }}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-9 rounded-md"
-            aria-label="Show existing labels"
-            disabled={isReadOnly}
-            onClick={() => {
-              setIsCalendarOpen(false)
-              setIsMilestoneCalendarOpen(false)
-              setIsLabelMenuOpen((current) => !current)
-            }}
-          >
-            <Tag className="size-4" />
-          </Button>
-          {isLabelMenuOpen && !isReadOnly ? (
-            <div className="absolute top-10 right-0 left-0 z-30 rounded-md border border-zinc-950/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-zinc-900">
-              {labelSuggestions.length > 0 ? (
-                <div className="grid gap-1">
-                  {labelSuggestions.map((label) => (
-                    <button
-                      key={label}
-                      type="button"
-                      className="flex h-8 items-center justify-between rounded-sm px-2 text-left text-xs hover:bg-zinc-950/5 dark:hover:bg-white/10"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => toggleLabel(label)}
-                    >
-                      <span
-                        className={`rounded-sm px-2 py-0.5 font-semibold ${panelLabelClass(label)}`}
-                      >
-                        {label}
-                      </span>
-                      <Plus className="size-3.5 text-muted-foreground" />
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              {canCreateLabel ? (
-                <button
-                  type="button"
-                  className="mt-1 flex h-8 w-full items-center gap-2 rounded-sm px-2 text-left text-xs hover:bg-zinc-950/5 dark:hover:bg-white/10"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={addLabel}
-                >
-                  <Plus className="size-3.5" />
-                  Create "{normalizedLabelInput}"
-                </button>
-              ) : labelSuggestions.length === 0 ? (
-                <div className="px-2 py-2 text-xs text-muted-foreground">
-                  No labels yet
-                </div>
-              ) : null}
-            </div>
+            >
+              <X className="size-3" weight="bold" />
+            </button>
+          ) : null}
+        </Tag>
+      ))}
+      {isReadOnly ? (
+        labels.length === 0 ? (
+          <span className="pt-2 text-body text-muted">None</span>
+        ) : null
+      ) : (
+        <input
+          id="card-labels"
+          aria-label="Labels"
+          value={labelInput}
+          placeholder={labels.length > 0 ? "Add" : "Add a label"}
+          onChange={(event) => setLabelInput(event.target.value)}
+          onFocus={() => {
+            onOpen()
+            form.setIsLabelMenuOpen(true)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === ",") {
+              event.preventDefault()
+              addLabel()
+            } else if (event.key === "Escape" && isLabelMenuOpen) {
+              event.stopPropagation()
+              form.setIsLabelMenuOpen(false)
+            }
+          }}
+          className="h-9 min-w-24 flex-1 rounded-sm bg-transparent px-2.5 text-body outline-none placeholder:text-muted hover:bg-surface-2 focus-visible:bg-surface focus-visible:shadow-(--focus-ring)"
+        />
+      )}
+      {isLabelMenuOpen &&
+      !isReadOnly &&
+      (labelSuggestions.length > 0 || canCreateLabel) ? (
+        <div
+          role="listbox"
+          aria-label="Labels to add"
+          className="absolute top-full right-0 left-0 z-30 mt-1 grid animate-menu-in gap-0.5 rounded-md border border-line bg-surface p-1.5 elevation-2"
+        >
+          {labelSuggestions.map((label) => (
+            <button
+              key={label}
+              type="button"
+              role="option"
+              aria-selected={false}
+              className="flex h-8 items-center justify-between rounded-sm px-2 text-left text-body outline-none hover:bg-surface-2 focus-visible:bg-surface-2"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => toggleLabel(label)}
+            >
+              {label}
+              <Plus className="size-3.5 text-muted" />
+            </button>
+          ))}
+          {canCreateLabel ? (
+            <button
+              type="button"
+              role="option"
+              aria-selected={false}
+              className="flex h-8 items-center gap-2 rounded-sm px-2 text-left text-body text-moss outline-none hover:bg-surface-2 focus-visible:bg-surface-2"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={addLabel}
+            >
+              <Plus className="size-3.5" />
+              Create “{normalizedLabelInput}”
+            </button>
           ) : null}
         </div>
-        {labels.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {labels.map((label) => (
-              <button
-                key={label}
-                type="button"
-                className={`rounded-sm px-2 py-1 text-[11px] font-semibold disabled:pointer-events-none ${panelLabelClass(label)}`}
-                disabled={isReadOnly}
-                onClick={() =>
-                  setLabels((current) =>
-                    current.filter((candidate) => candidate !== label)
-                  )
-                }
-              >
-                {label}
-                {!isReadOnly ? <X className="ml-1 inline size-3" /> : null}
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </Field>
-      {error ? <FieldError>{error}</FieldError> : null}
-    </FieldGroup>
+      ) : null}
+    </div>
   )
 }

@@ -22,12 +22,16 @@ import {
   type PlanningPreferences,
 } from "@/features/board/model/planning-preferences"
 import { ApiError } from "@/lib/api"
+import { toast } from "@/lib/toast"
+import { shortDate } from "@/features/board/model/board-format"
+import { draftFromCard, toCardInput } from "@/features/board/model/card-draft"
 import type { Project } from "@/types/project"
 import type {
   BoardCard,
   BoardCardInput,
   BoardCardSubtask,
   BoardCreationInput,
+  BoardMilestone,
   BoardList,
   BoardTaskStatus,
 } from "@/types/task"
@@ -129,6 +133,17 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     }
   }, [accessToken, boardId, project.id, workspace.id])
 
+  // A milestone in My work links to its forecast: ?forecast={cardId}.
+  const [linkedForecastId] = useState(() =>
+    new URLSearchParams(window.location.search).get("forecast")
+  )
+
+  useEffect(() => {
+    if (linkedForecastId) {
+      window.history.replaceState({}, "", window.location.pathname)
+    }
+  }, [linkedForecastId])
+
   // A link from My work opens its card: /app/projects/{id}?card={cardId}.
   useEffect(() => {
     const linkedCardId = new URLSearchParams(window.location.search).get("card")
@@ -180,6 +195,46 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     setSelectedCardId(card.id)
   }, [])
   const isPlanningPanelVisible = canShowPlanningPanel && isPlanningPanelOpen
+
+  const criticalCardIds = useMemo(
+    () => new Set(resource.boardGraph?.criticalPath.map((card) => card.id)),
+    [resource.boardGraph]
+  )
+
+  const handleToggleDone = useCallback(
+    (card: BoardCard) => {
+      const done = !card.isCompleted
+      const input = (isCompleted: boolean) =>
+        toCardInput(draftFromCard(card), card.labels, isCompleted)
+
+      void mutations.saveCard(card, input(done)).then(() =>
+        toast({
+          message: done ? `${card.title} done` : `${card.title} reopened`,
+          undo: () => mutations.saveCard(card, input(!done)),
+        })
+      )
+    },
+    [mutations]
+  )
+
+  async function handleSaveTarget(milestone: BoardMilestone, date: string) {
+    const card = board?.lists
+      .flatMap((list) => list.cards)
+      .find((item) => item.id === milestone.cardId)
+    if (!card) {
+      return
+    }
+
+    const withTarget = (milestoneDate: string) => ({
+      ...toCardInput(draftFromCard(card), card.labels, card.isCompleted),
+      milestoneDate,
+    })
+    await mutations.saveCard(card, withTarget(date))
+    toast({
+      message: `${milestone.title} now targets ${shortDate(date)}`,
+      undo: () => mutations.saveCard(card, withTarget(milestone.targetDate)),
+    })
+  }
 
   async function handleCreateBoard(input: BoardCreationInput) {
     await mutations.createBoard(`${project.name} Board`, input)
@@ -233,12 +288,14 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
 
   return {
     board,
+    linkedForecastId,
     boardGraph: resource.boardGraph,
     boardLabels,
     canDeleteAnyComment,
     canDeleteCards,
     canShowPlanningPanel,
     cardCount,
+    criticalCardIds,
     dependencyAnalysis: dependency.analysis,
     dependencyCandidates,
     draggingCardId,
@@ -259,7 +316,9 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     handleQuickAdd,
     handleRenameList,
     handleSaveCard,
+    handleSaveTarget,
     handleSelectCard,
+    handleToggleDone,
     handleUpdateSubtask,
     isAddingList,
     isCreatingBoard: mutations.isCreatingBoard,

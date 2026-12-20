@@ -1,16 +1,10 @@
-import { Crown, SignOut, Trash, UsersThree } from "@phosphor-icons/react"
+import { Crown, SignOut, Trash } from "@phosphor-icons/react"
 import { useEffect, useState } from "react"
 
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { FieldError } from "@/components/ui/field"
-import { Separator } from "@/components/ui/separator"
+import { SettingsSection } from "@/components/layout/settings-section"
+import { Avatar } from "@/components/ui/avatar"
+import { Tag } from "@/components/ui/badge"
+import { Button, IconButton } from "@/components/ui/button"
 import { ApiError } from "@/lib/api"
 import { useAuth } from "@/features/auth"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
@@ -131,127 +125,101 @@ export function WorkspaceMembersPanel() {
   }
 
   return (
-    <Card className="bg-white/82 shadow-[0_24px_70px_rgba(24,24,27,0.08)] backdrop-blur-xl dark:bg-white/[0.055]">
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <span className="grid size-9 place-items-center rounded-2xl bg-zinc-950/[0.045] dark:bg-white/[0.08]">
-            <UsersThree className="size-4" />
-          </span>
-          <CardTitle>Members</CardTitle>
-        </div>
-        <CardDescription>
-          Owners invite, promote and remove members. Anyone can leave; their
-          cards are unassigned and their projects go to an owner.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-3">
-        {error ? <FieldError>{error}</FieldError> : null}
-        {viewerIsOwner && ownerCount === 1 ? (
-          <p className="text-xs text-muted-foreground">{lastOwnerHint}</p>
-        ) : null}
-        <div className="grid gap-2">
-          {members.map((member) => (
-            <div
+    <SettingsSection
+      title="Members"
+      description="Owners invite, promote and remove members. Anyone can leave; their cards are unassigned and their projects go to an owner."
+    >
+      {error ? (
+        <p role="alert" className="text-caption text-danger">
+          {error}
+        </p>
+      ) : null}
+      <ul className="grid divide-y divide-line">
+        {members.map((member) => {
+          const name = member.name ?? member.email ?? member.userId
+          const isMe = member.userId === session?.user.id
+          const isLastOwner = member.role === "OWNER" && ownerCount === 1
+
+          return (
+            <li
               key={member.userId}
-              className="group rounded-[18px] border border-transparent p-2 transition-all duration-200 hover:border-zinc-950/[0.08] hover:bg-zinc-950/[0.025] dark:hover:border-white/10 dark:hover:bg-white/[0.045]"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-zinc-950 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(9,9,11,0.12)] dark:bg-white dark:text-zinc-950">
-                    {(member.name ?? member.email ?? "U")
-                      .slice(0, 1)
-                      .toUpperCase()}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {member.name ?? member.email ?? member.userId}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {member.email ?? member.userId}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-zinc-950/10 bg-white/72 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground dark:border-white/10 dark:bg-white/[0.06]">
-                    {member.role === "OWNER" ? (
-                      <Crown className="size-3.5" weight="fill" />
-                    ) : null}
-                    {roleLabel(member.role)}
-                  </span>
-                  {viewerIsOwner && member.userId !== session?.user.id ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="rounded-full"
-                      disabled={isMutating}
-                      onClick={() =>
-                        handleRoleChange(
-                          member,
-                          member.role === "OWNER" ? "MEMBER" : "OWNER"
-                        )
-                      }
-                    >
-                      {member.role === "OWNER" ? "Make member" : "Make owner"}
-                    </Button>
-                  ) : null}
-                  {member.userId === session?.user.id &&
-                  member.role === "OWNER" &&
-                  ownerCount > 1 ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="rounded-full"
-                      disabled={isMutating}
-                      onClick={() => handleRoleChange(member, "MEMBER")}
-                    >
-                      Step down
-                    </Button>
-                  ) : null}
-                  {member.userId === session?.user.id ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      className="rounded-full"
-                      disabled={
-                        isMutating ||
-                        (member.role === "OWNER" && ownerCount === 1)
-                      }
-                      title={
-                        member.role === "OWNER" && ownerCount === 1
-                          ? lastOwnerHint
-                          : undefined
-                      }
-                      onClick={handleLeave}
-                    >
-                      <SignOut className="size-3.5" />
-                      {isConfirmingLeave ? "Confirm leave" : "Leave"}
-                    </Button>
-                  ) : null}
-                  {viewerIsOwner &&
-                  member.role !== "OWNER" &&
-                  member.userId !== session?.user.id ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="icon"
-                      className="rounded-full opacity-80 transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100"
-                      disabled={isMutating}
-                      onClick={() => void handleRemove(member)}
-                      aria-label={`Remove ${member.name ?? member.userId}`}
-                    >
-                      <Trash className="size-4" />
-                    </Button>
-                  ) : null}
-                </div>
+              <Avatar name={name} decorative />
+              <div className="grid min-w-0 flex-1 basis-44">
+                <p className="flex min-w-0 gap-1 text-body-strong">
+                  <span className="truncate">{name}</span>
+                  {isMe ? <span className="text-muted">(you)</span> : null}
+                </p>
+                <p className="truncate text-caption text-muted">
+                  {member.email ?? member.userId}
+                </p>
               </div>
-              <Separator className="mt-2 opacity-70 group-last:hidden" />
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+              <Tag tone={member.role === "OWNER" ? "moss" : "neutral"}>
+                {member.role === "OWNER" ? (
+                  <Crown className="size-3.5" weight="fill" />
+                ) : null}
+                {roleLabel(member.role)}
+              </Tag>
+              <div className="flex items-center gap-1">
+                {viewerIsOwner && !isMe ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={isMutating}
+                    onClick={() =>
+                      handleRoleChange(
+                        member,
+                        member.role === "OWNER" ? "MEMBER" : "OWNER"
+                      )
+                    }
+                  >
+                    {member.role === "OWNER" ? "Make member" : "Make owner"}
+                  </Button>
+                ) : null}
+                {isMe && member.role === "OWNER" && ownerCount > 1 ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={isMutating}
+                    onClick={() => handleRoleChange(member, "MEMBER")}
+                  >
+                    Step down
+                  </Button>
+                ) : null}
+                {isMe ? (
+                  <Button
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    disabled={isMutating || isLastOwner}
+                    title={isLastOwner ? lastOwnerHint : undefined}
+                    onClick={handleLeave}
+                  >
+                    <SignOut />
+                    {isConfirmingLeave ? "Confirm leave" : "Leave"}
+                  </Button>
+                ) : null}
+                {viewerIsOwner && member.role !== "OWNER" && !isMe ? (
+                  <IconButton
+                    label={`Remove ${member.name ?? member.userId}`}
+                    size="sm"
+                    icon={<Trash />}
+                    className="text-danger"
+                    disabled={isMutating}
+                    onClick={() => void handleRemove(member)}
+                  />
+                ) : null}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {viewerIsOwner && ownerCount === 1 ? (
+        <p className="text-caption text-muted">{lastOwnerHint}</p>
+      ) : null}
+    </SettingsSection>
   )
 }

@@ -23,9 +23,6 @@ vi.mock("@/features/workspaces/components/workspace-invite-panel", () => ({
 vi.mock("@/features/workspaces/components/workspace-members-panel", () => ({
   WorkspaceMembersPanel: () => null,
 }))
-vi.mock("@/features/workspaces/components/workspace-list", () => ({
-  WorkspaceList: () => null,
-}))
 vi.mock("@/features/workspaces/components/workspace-join-form", () => ({
   WorkspaceJoinForm: () => null,
 }))

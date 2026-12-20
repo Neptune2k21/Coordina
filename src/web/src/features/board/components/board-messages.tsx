@@ -1,6 +1,13 @@
-import { Kanban } from "@phosphor-icons/react"
+import { useState } from "react"
 
-import { TemplateChooser } from "@/features/board/components/template-chooser"
+import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Panel } from "@/components/ui/panel"
+import { ListPresetEditor } from "@/features/board/components/list-preset-editor"
+import {
+  cleanListTitles,
+  presetLists,
+} from "@/features/board/model/list-presets"
 import type { BoardCreationInput } from "@/types/task"
 
 type BoardSetupOnboardingProps = {
@@ -9,29 +16,43 @@ type BoardSetupOnboardingProps = {
   projectName: string
 }
 
+/** A project without lists yet, for example when they could not be created with it. */
 export function BoardSetupOnboarding({
   isCreating,
   onCreate,
   projectName,
 }: BoardSetupOnboardingProps) {
+  const [lists, setLists] = useState(() => presetLists("simple"))
+  const titles = cleanListTitles(lists)
+
   return (
-    <div className="grid gap-3 rounded-md border border-zinc-950/10 bg-zinc-50 p-3 shadow-xs dark:border-white/10 dark:bg-zinc-950/70">
-      <div className="dark:bg-white/0.045 rounded-md border border-zinc-950/10 bg-white p-4 dark:border-white/10">
-        <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-zinc-950 text-white dark:bg-white dark:text-zinc-950">
-            <Kanban className="size-5" weight="bold" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">Set up {projectName}</p>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Pick a starting workflow for this project board. The project
-              already exists; this step only creates its first board structure.
-            </p>
-          </div>
-        </div>
+    <Panel className="mx-auto grid w-full max-w-xl gap-5">
+      <div className="grid gap-1">
+        <h2 className="font-display text-title-2">
+          Choose the lists of {projectName}
+        </h2>
+        <p className="text-body text-ink-2">
+          Cards move through these lists from left to right. You can rename and
+          reorder them later.
+        </p>
       </div>
-      <TemplateChooser isCreating={isCreating} onCreate={onCreate} />
-    </div>
+      <ListPresetEditor
+        lists={lists}
+        onListsChange={setLists}
+        disabled={isCreating}
+      />
+      <Button
+        variant="primary"
+        className="justify-self-end"
+        loading={isCreating}
+        disabled={titles.length === 0}
+        onClick={() =>
+          onCreate({ template: "CUSTOM", customListTitles: titles })
+        }
+      >
+        Create lists
+      </Button>
+    </Panel>
   )
 }
 
@@ -45,13 +66,8 @@ export function BoardStateMessage({
   title,
 }: BoardStateMessageProps) {
   return (
-    <div className="grid min-h-64 place-items-center rounded-md border border-dashed border-zinc-950/15 bg-white px-4 py-12 text-center dark:border-white/15 dark:bg-white/[0.035]">
-      <div className="max-w-sm">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          {description}
-        </p>
-      </div>
-    </div>
+    <Panel>
+      <EmptyState title={title} body={description} compact />
+    </Panel>
   )
 }

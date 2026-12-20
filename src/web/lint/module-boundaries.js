@@ -12,7 +12,7 @@ export const featureDependencies = {
   workspaces: ["auth"],
   board: ["auth", "workspaces"],
   projects: ["auth", "workspaces", "board"],
-  work: ["auth", "workspaces", "projects"],
+  work: ["auth", "workspaces", "board", "projects"],
 }
 
 const sharedFolders = ["components", "lib", "types"]

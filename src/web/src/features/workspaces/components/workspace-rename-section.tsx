@@ -1,4 +1,3 @@
-import { CircleNotch } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import { SettingsSection } from "@/components/layout/settings-section"
@@ -71,22 +70,20 @@ export function WorkspaceRenameSection({
             }}
             aria-invalid={Boolean(error)}
             autoComplete="organization"
-            className="h-11 rounded-md bg-white px-3 text-sm dark:bg-zinc-950/60"
           />
           {error ? <FieldError>{error}</FieldError> : null}
         </Field>
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="submit"
-            disabled={isMutating || trimmed === workspace.name}
+            variant="primary"
+            loading={isMutating}
+            disabled={trimmed === workspace.name}
           >
-            {isMutating ? (
-              <CircleNotch className="size-4 animate-spin" />
-            ) : null}
             Save name
           </Button>
           {saved ? (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="text-caption text-muted">
               Workspace renamed.
             </p>
           ) : null}

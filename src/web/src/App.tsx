@@ -1,13 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { lazy, Suspense, useEffect } from "react"
+import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 
-import { Header } from "@/components/layout/header"
-import { Hero } from "@/components/sections/hero"
+import { InviteLink, SignedInOnly, SignedOutOnly } from "@/app/route-guards"
 import { AuthProvider, useAuth } from "@/features/auth"
 import { docsBaseUrl } from "@/lib/docs-url"
 
 const AuthSection = lazy(() =>
   import("@/features/auth/components/auth-section").then((module) => ({
     default: module.AuthSection,
+  }))
+)
+const LandingPage = lazy(() =>
+  import("@/app/landing-page").then((module) => ({
+    default: module.LandingPage,
   }))
 )
 const WorkspaceApp = lazy(() =>
@@ -19,68 +24,65 @@ const WorkspaceApp = lazy(() =>
 export function App() {
   return (
     <AuthProvider>
-      <AppRoutes />
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
     </AuthProvider>
   )
 }
 
 function AppRoutes() {
-  const [path, setPath] = useState(window.location.pathname)
-  const { isLoading, session } = useAuth()
-
-  useEffect(() => {
-    const handlePopState = () => setPath(window.location.pathname)
-
-    window.addEventListener("popstate", handlePopState)
-    return () => window.removeEventListener("popstate", handlePopState)
-  }, [])
-
-  const isLoginPage = path === "/login"
-  const isDocsPage = path === "/docs"
-  const isAppPage = path.startsWith("/app")
-
-  useEffect(() => {
-    if (isLoading) {
-      return
-    }
-
-    if (session && (isLoginPage || path === "/")) {
-      window.history.replaceState({}, "", "/app")
-      window.dispatchEvent(new PopStateEvent("popstate"))
-    }
-
-    if (!session && isAppPage) {
-      window.history.replaceState({}, "", "/login")
-      window.dispatchEvent(new PopStateEvent("popstate"))
-    }
-  }, [isAppPage, isLoading, isLoginPage, path, session])
+  const { isLoading } = useAuth()
 
   if (isLoading) {
-    return <div className="min-h-svh bg-background" />
+    return <Blank />
   }
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
-      <Suspense fallback={<RouteFallback />}>
-        {isDocsPage ? (
-          <DocsRedirect />
-        ) : isAppPage && session ? (
-          <WorkspaceApp />
-        ) : isLoginPage ? (
-          <AuthSection />
-        ) : (
-          <>
-            <Header />
-            <Hero />
-          </>
-        )}
-      </Suspense>
-    </div>
+    <Suspense fallback={<Blank />}>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <SignedOutOnly>
+              <LandingPage />
+            </SignedOutOnly>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <SignedOutOnly>
+              <AuthSection mode="login" />
+            </SignedOutOnly>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <SignedOutOnly>
+              <AuthSection mode="register" />
+            </SignedOutOnly>
+          }
+        />
+        <Route path="/join/:code" element={<InviteLink />} />
+        <Route path="/docs" element={<DocsRedirect />} />
+        <Route
+          path="/app/*"
+          element={
+            <SignedInOnly>
+              <WorkspaceApp />
+            </SignedInOnly>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   )
 }
 
-function RouteFallback() {
-  return <div className="min-h-svh bg-background" />
+function Blank() {
+  return <div className="min-h-svh bg-bg" />
 }
 
 function DocsRedirect() {
@@ -88,7 +90,7 @@ function DocsRedirect() {
     window.location.replace(docsBaseUrl)
   }, [])
 
-  return <div className="min-h-svh bg-background" />
+  return <Blank />
 }
 
 export default App

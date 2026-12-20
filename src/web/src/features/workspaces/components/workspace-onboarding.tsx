@@ -1,72 +1,125 @@
-import { Buildings, Command, LinkSimple, Sparkle } from "@phosphor-icons/react"
+import { ArrowRight } from "@phosphor-icons/react"
+import { useState } from "react"
+import { useNavigate } from "react-router"
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { WorkspaceCreateDialog } from "@/features/workspaces/components/workspace-create-dialog"
+import { Logo } from "@/components/brand/logo"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useAuth } from "@/features/auth"
 import { WorkspaceJoinForm } from "@/features/workspaces/components/workspace-join-form"
+import { useWorkspaces } from "@/features/workspaces/workspace-context"
+import { ApiError } from "@/lib/api"
 
+function suggestedName(fullName: string | null | undefined) {
+  const first = fullName?.trim().split(/\s+/)[0]
+  return first ? `${first}'s team` : ""
+}
+
+/** The first screen after signing up: name the workspace, then plan the first project. */
 export function WorkspaceOnboarding() {
+  const { session } = useAuth()
+  const { create, isMutating } = useWorkspaces()
+  const navigate = useNavigate()
+  const [name, setName] = useState(() => suggestedName(session?.user.name))
+  const [error, setError] = useState<string | null>(null)
+  const [isJoining, setIsJoining] = useState(false)
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError(null)
+
+    try {
+      await create(name)
+      void navigate("/app/projects?new=1", { replace: true })
+    } catch (submitError) {
+      setError(
+        submitError instanceof ApiError
+          ? (submitError.errors?.name?.[0] ?? submitError.message)
+          : "The workspace could not be created."
+      )
+    }
+  }
+
   return (
-    <main className="relative isolate flex min-h-svh w-full items-center overflow-hidden px-5 py-10">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_18%_16%,rgba(45,212,191,0.16),transparent_30%),radial-gradient(circle_at_82%_10%,rgba(236,72,153,0.1),transparent_26%),linear-gradient(180deg,rgba(255,255,255,0.98)_0%,rgba(244,244,245,0.72)_100%)] dark:bg-[radial-gradient(circle_at_18%_16%,rgba(20,184,166,0.1),transparent_30%),radial-gradient(circle_at_82%_10%,rgba(236,72,153,0.08),transparent_26%),linear-gradient(180deg,rgba(9,9,11,1)_0%,rgba(24,24,27,0.92)_100%)]" />
-      <div className="mx-auto grid w-full max-w-5xl gap-7">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-950/10 bg-white/78 px-3 py-1.5 text-[12px] font-semibold text-zinc-700 shadow-[0_12px_34px_rgba(24,24,27,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200">
-            <span className="grid size-5 place-items-center rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950">
-              <Command className="size-3.5" weight="bold" />
-            </span>
-            Coordina workspaces
-          </div>
-          <h1 className="mt-5 max-w-2xl text-4xl leading-tight font-semibold tracking-normal sm:text-5xl">
-            Create or join your first workspace.
-          </h1>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-            Every project, task, and realtime event will live inside this tenant
-            boundary.
-          </p>
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          <Card className="group overflow-hidden bg-white/82 shadow-[0_28px_90px_rgba(24,24,27,0.1)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_34px_110px_rgba(24,24,27,0.14)] dark:bg-white/[0.055]">
-            <CardHeader>
-              <span className="grid size-12 place-items-center rounded-[18px] bg-zinc-950 text-white shadow-[0_18px_45px_rgba(9,9,11,0.18)] dark:bg-white dark:text-zinc-950">
-                <Buildings className="size-5" />
-              </span>
-              <CardTitle className="text-base">Start a workspace</CardTitle>
-              <CardDescription>
-                You will become the owner and can delete it later.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <WorkspaceCreateDialog />
-            </CardContent>
-          </Card>
-          <Card className="group overflow-hidden bg-zinc-950 text-white shadow-[0_28px_90px_rgba(9,9,11,0.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_34px_110px_rgba(9,9,11,0.28)] dark:border-white/10 dark:bg-white dark:text-zinc-950">
-            <CardHeader>
-              <span className="grid size-12 place-items-center rounded-[18px] bg-white/12 dark:bg-zinc-950/[0.08]">
-                <LinkSimple className="size-5" />
-              </span>
-              <CardTitle className="text-base">Join by invite</CardTitle>
-              <CardDescription className="text-white/62 dark:text-zinc-500">
-                Paste a one-time invitation code to join as a member.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <WorkspaceJoinForm />
-            </CardContent>
-          </Card>
-        </div>
-        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-          <Sparkle
-            className="size-4 text-teal-600 dark:text-teal-300"
-            weight="fill"
-          />
-          Invitation codes are single-use and checked by the API.
-        </div>
+    <main className="grid min-h-svh place-items-center px-5 py-10 text-ink ambient">
+      <div className="grid w-full max-w-[460px] animate-rise gap-7">
+        <Logo size={32} className="justify-self-center" />
+        <section
+          aria-labelledby="onboarding-title"
+          className="grid gap-6 rounded-xl p-6 glass sm:p-8"
+        >
+          {isJoining ? (
+            <>
+              <header className="grid gap-1.5">
+                <h1 id="onboarding-title" className="font-display text-title-1">
+                  Join your team
+                </h1>
+                <p className="text-body text-ink-2">
+                  Paste the invitation code a teammate sent you.
+                </p>
+              </header>
+              <WorkspaceJoinForm onJoined={() => void navigate("/app")} />
+            </>
+          ) : (
+            <>
+              <header className="grid gap-1.5">
+                <h1 id="onboarding-title" className="font-display text-title-1">
+                  Name your workspace
+                </h1>
+                <p className="text-body text-ink-2">
+                  Your projects and the people you invite live here. You can
+                  rename it later.
+                </p>
+              </header>
+              <form
+                className="grid gap-4"
+                noValidate
+                onSubmit={(event) => void handleSubmit(event)}
+              >
+                <div className="grid gap-1.5">
+                  <Label htmlFor="workspace-name">Workspace name</Label>
+                  <Input
+                    id="workspace-name"
+                    value={name}
+                    autoFocus
+                    autoComplete="organization"
+                    placeholder="Product team"
+                    aria-invalid={Boolean(error)}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                  {error ? (
+                    <p role="alert" className="text-caption text-danger">
+                      {error}
+                    </p>
+                  ) : null}
+                </div>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={isMutating}
+                  disabled={!name.trim()}
+                >
+                  Continue
+                  <ArrowRight />
+                </Button>
+              </form>
+            </>
+          )}
+        </section>
+        <p className="text-center text-body text-ink-2">
+          {isJoining ? "Starting fresh?" : "Joining a team?"}{" "}
+          <button
+            type="button"
+            className="rounded-sm font-semibold text-moss underline-offset-4 outline-none hover:underline focus-visible:shadow-(--focus-ring)"
+            onClick={() => {
+              setError(null)
+              setIsJoining((current) => !current)
+            }}
+          >
+            {isJoining ? "Create a workspace" : "Use an invitation code"}
+          </button>
+        </p>
       </div>
     </main>
   )

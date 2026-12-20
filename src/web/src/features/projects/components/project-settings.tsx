@@ -2,8 +2,6 @@ import {
   Archive,
   ArrowCounterClockwise,
   CheckCircle,
-  CircleNotch,
-  FloppyDisk,
   Trash,
 } from "@phosphor-icons/react"
 
@@ -37,7 +35,7 @@ export function ProjectSettings({
   const settings = useProjectSettings({ project, onProjectChange, onDeleted })
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-3">
+    <div className="mx-auto grid w-full max-w-4xl gap-6">
       <SettingsSection
         title="General"
         description="How the project shows up in the workspace."
@@ -62,30 +60,25 @@ export function ProjectSettings({
             <div className="flex items-center gap-3">
               <Button
                 type="submit"
-                disabled={settings.isSaving}
-                className="h-9 rounded-md px-3"
+                variant="primary"
+                loading={settings.isSaving}
               >
-                {settings.isSaving ? (
-                  <CircleNotch className="size-4 animate-spin" />
-                ) : (
-                  <FloppyDisk className="size-4" weight="bold" />
-                )}
                 Save details
               </Button>
               {settings.isSaved ? (
-                <span role="status" className="text-xs text-muted-foreground">
+                <span role="status" className="text-caption text-muted">
                   Saved.
                 </span>
               ) : null}
             </div>
           ) : null}
           {settings.detailsError ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-caption text-danger">
               {settings.detailsError}
             </p>
           ) : null}
           {settings.canManage ? null : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-body text-muted">
               {project.status === "COMPLETED"
                 ? "Completed projects are read-only."
                 : "Only workspace owners and the project owner can change these settings."}
@@ -98,60 +91,62 @@ export function ProjectSettings({
         title="Lifecycle"
         description={statusDescriptions[project.status]}
       >
-        <div className="flex flex-wrap gap-2">
-          {settings.canManage && project.status === "ACTIVE" ? (
-            <>
+        {settings.canManage && project.status !== "COMPLETED" ? (
+          <div className="flex flex-wrap gap-2">
+            {project.status === "ACTIVE" ? (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => settings.askToConfirm("complete")}
+                >
+                  <CheckCircle />
+                  Complete project
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => settings.askToConfirm("archive")}
+                >
+                  <Archive />
+                  Archive project
+                </Button>
+              </>
+            ) : (
               <Button
                 type="button"
-                variant="outline"
-                className="h-9 rounded-md px-3"
-                onClick={() => settings.askToConfirm("complete")}
+                onClick={() => settings.askToConfirm("restore")}
               >
-                <CheckCircle className="size-4" />
-                Complete project
+                <ArrowCounterClockwise />
+                Restore project
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-9 rounded-md px-3"
-                onClick={() => settings.askToConfirm("archive")}
-              >
-                <Archive className="size-4" />
-                Archive project
-              </Button>
-            </>
-          ) : null}
-          {settings.canManage && project.status === "ARCHIVED" ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-9 rounded-md px-3"
-              onClick={() => settings.askToConfirm("restore")}
-            >
-              <ArrowCounterClockwise className="size-4" />
-              Restore project
-            </Button>
-          ) : null}
-          {settings.canPermanentlyDelete ? (
-            <Button
-              type="button"
-              variant="destructive"
-              className="h-9 rounded-md px-3"
-              onClick={() => settings.askToConfirm("delete")}
-            >
-              <Trash className="size-4" />
-              Delete permanently
-            </Button>
-          ) : null}
-        </div>
+            )}
+          </div>
+        ) : null}
         {settings.actionError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-caption text-danger">
             {settings.actionError}
           </p>
         ) : null}
       </SettingsSection>
 
       <BoardSettings project={project} workspaceId={settings.workspaceId} />
+
+      {settings.canPermanentlyDelete ? (
+        <SettingsSection
+          title="Delete project"
+          description="Deletes the project with its board, cards and history, for everyone. This cannot be undone."
+          tone="danger"
+        >
+          <Button
+            type="button"
+            variant="danger"
+            className="w-fit"
+            onClick={() => settings.askToConfirm("delete")}
+          >
+            <Trash />
+            Delete permanently
+          </Button>
+        </SettingsSection>
+      ) : null}
 
       <ProjectActionDialog
         action={settings.confirmAction}

@@ -83,10 +83,9 @@ describe("getPlanTags", () => {
     ).map((tag) => tag.label)
 
     expect(labels).toEqual([
-      "Ready to start",
+      "In progress",
       "Fits your focus slot",
       "Assigned to you",
-      "In progress",
       "#backend",
     ])
   })

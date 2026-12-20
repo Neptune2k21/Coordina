@@ -11,7 +11,9 @@ test("a list renamed and moved in Settings shows on the board", async ({
   await openSeededProject(page, seeded)
   await expect(page.getByRole("button", { name: "Docs" })).toHaveCount(0)
 
-  await page.getByRole("button", { name: "Settings" }).click()
+  const projectViews = page.getByRole("navigation", { name: "Project views" })
+  await projectViews.getByRole("link", { name: "Settings" }).click()
+  await expect(page).toHaveURL(/\/settings$/)
   const title = page.getByLabel(`Title of ${first.title}`)
   await title.fill("Backlog")
   await title.press("Enter")
@@ -21,8 +23,8 @@ test("a list renamed and moved in Settings shows on the board", async ({
     page.getByRole("button", { name: "Move Backlog up" })
   ).toBeEnabled()
 
-  await page.getByRole("button", { name: "Board" }).click()
-  const columns = page.locator("section.w-72")
+  await projectViews.getByRole("link", { name: "Board" }).click()
+  const columns = page.locator("[data-slot=board-column]")
   await expect(columns.nth(1).getByLabel("List title")).toHaveValue("Backlog")
 
   await expect

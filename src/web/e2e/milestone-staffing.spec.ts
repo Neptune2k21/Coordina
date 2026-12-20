@@ -96,7 +96,7 @@ test("applying a better plan spreads the work and brings the milestone in", asyn
   await openSeededProject(page, seeded)
 
   const milestones = page.getByRole("region", { name: "Milestones" })
-  const commit = milestones.getByText(/85%:/)
+  const commit = milestones.getByText(/safe bet/)
   await expect(commit).toBeVisible()
   const before = await commit.textContent()
   await milestones.getByRole("button", { name: "Optimize the plan" }).click()

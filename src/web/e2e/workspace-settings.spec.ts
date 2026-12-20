@@ -3,8 +3,11 @@ import { expect, test, type Page } from "@playwright/test"
 import { seedBoard, signIn } from "./support/seeded-board"
 
 async function openWorkspaceSettings(page: Page) {
-  await page.getByRole("button", { name: "Settings", exact: true }).click()
-  await expect(page).toHaveURL(/\/app\/workspace-settings$/)
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Settings" })
+    .click()
+  await expect(page).toHaveURL(/\/app\/settings$/)
 }
 
 test("a renamed workspace keeps its new name after a reload", async ({
@@ -44,7 +47,11 @@ test("a workspace is deleted only once its name is typed", async ({ page }) => {
   await deleteButton.click()
 
   await expect(page).toHaveURL(/\/app$/)
-  await expect(page.getByText("Start a workspace")).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "Name your workspace" })
+  ).toBeVisible()
   await page.reload()
-  await expect(page.getByText("Start a workspace")).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "Name your workspace" })
+  ).toBeVisible()
 })

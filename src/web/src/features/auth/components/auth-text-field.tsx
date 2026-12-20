@@ -42,7 +42,6 @@ export function AuthTextField<T extends FieldValues>({
             aria-invalid={fieldState.invalid}
             placeholder={placeholder}
             autoComplete={autoComplete}
-            className="h-11 rounded-md bg-white px-3 text-sm dark:bg-zinc-950/60"
           />
           {description ? (
             <FieldDescription>{description}</FieldDescription>

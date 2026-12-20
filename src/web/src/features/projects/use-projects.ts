@@ -7,11 +7,20 @@ import {
   createProject,
   permanentlyDeleteProject,
   restoreProject,
-  updateProject,
   listProjects,
 } from "@/features/projects/project-api"
-import type { Project, ProjectInput, ProjectUpdateInput } from "@/types/project"
+import type { Project } from "@/types/project"
+import { startProjectBoard } from "@/features/board"
+import { autoProjectColor } from "@/features/projects/project-color"
 import { useWorkspaces } from "@/features/workspaces"
+import { toast } from "@/lib/toast"
+
+export type NewProject = {
+  name: string
+  /** yyyy-mm-dd; creates the project's milestone when set. */
+  targetDate: string | null
+  lists: string[]
+}
 
 export type ProjectAction = {
   type: "archive" | "restore" | "complete" | "delete"
@@ -25,13 +34,11 @@ export function useProjects() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
   const [includeArchived, setIncludeArchived] = useState(false)
   const [includeCompleted, setIncludeCompleted] = useState(false)
   const [mutatingProjectId, setMutatingProjectId] = useState<string | null>(
     null
   )
-  const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [confirmAction, setConfirmAction] = useState<ProjectAction | null>(null)
 
   const isWorkspaceOwner = activeWorkspace?.role === "OWNER"
@@ -81,7 +88,8 @@ export function useProjects() {
     queueMicrotask(() => void loadProjects())
   }, [loadProjects])
 
-  async function handleCreate(input: ProjectInput) {
+  /** Creates the project with its lists and, given a date, its milestone, then returns it to open. */
+  async function handleCreate(input: NewProject) {
     if (!session || !activeWorkspaceId) {
       throw new Error("Choose a workspace before creating a project.")
     }
@@ -92,44 +100,71 @@ export function useProjects() {
       const project = await createProject(
         session.accessToken,
         activeWorkspaceId,
-        input
+        {
+          name: input.name,
+          description: "",
+          icon: "kanban",
+          color: autoProjectColor(input.name),
+        }
       )
       setProjects((current) =>
         [...current, project].sort((a, b) => a.name.localeCompare(b.name))
       )
+
+      try {
+        await startProjectBoard(
+          session.accessToken,
+          activeWorkspaceId,
+          project.id,
+          {
+            name: project.name,
+            listTitles: input.lists,
+            milestone: input.targetDate
+              ? { title: `Ship ${project.name}`, targetDate: input.targetDate }
+              : undefined,
+          }
+        )
+        toast({ message: `${project.name} created` })
+      } catch {
+        toast({
+          message: `${project.name} created, but its lists could not be set up. Set them up from the project.`,
+        })
+      }
+
+      return project
     } finally {
       setIsCreating(false)
     }
   }
 
-  async function handleEdit(project: Project, input: ProjectUpdateInput) {
+  async function runLifecycle(project: Project, type: "archive" | "restore") {
     if (!session || !activeWorkspaceId) {
       return
     }
 
-    setIsSaving(true)
+    const request = type === "archive" ? archiveProject : restoreProject
+    await request(session.accessToken, activeWorkspaceId, project.id)
+    await loadProjects()
+  }
+
+  async function handleLifecycle(
+    project: Project,
+    type: "archive" | "restore"
+  ) {
+    setMutatingProjectId(project.id)
     setError(null)
 
     try {
-      const updated = await updateProject(
-        session.accessToken,
-        activeWorkspaceId,
-        project.id,
-        input
-      )
-      setProjects((current) =>
-        current
-          .map((item) => (item.id === updated.id ? updated : item))
-          .filter((item) =>
-            shouldShowProject(item, includeArchived, includeCompleted)
-          )
-          .sort((a, b) => a.name.localeCompare(b.name))
-      )
+      await runLifecycle(project, type)
+      toast({
+        message: `${project.name} ${type === "archive" ? "archived" : "restored"}`,
+        undo: () =>
+          runLifecycle(project, type === "archive" ? "restore" : "archive"),
+      })
     } catch (requestError) {
-      handleRequestError(requestError, "Project could not be updated.")
-      throw requestError
+      handleRequestError(requestError, "Project action failed.")
     } finally {
-      setIsSaving(false)
+      setMutatingProjectId(null)
     }
   }
 
@@ -168,39 +203,20 @@ export function useProjects() {
     activeWorkspace,
     activeWorkspaceId,
     confirmAction,
-    editingProject,
     error,
     handleConfirmAction,
+    handleLifecycle,
     handleCreate,
-    handleEdit,
     includeArchived,
     includeCompleted,
     isCreating,
     isLoading,
-    isSaving,
     isWorkspaceOwner,
     mutatingProjectId,
     projects,
     sessionUserId: session?.user.id ?? null,
     setConfirmAction,
-    setEditingProject,
     setIncludeArchived,
     setIncludeCompleted,
   }
-}
-
-function shouldShowProject(
-  project: Project,
-  includeArchived: boolean,
-  includeCompleted: boolean
-) {
-  if (project.status === "ARCHIVED") {
-    return includeArchived
-  }
-
-  if (project.status === "COMPLETED") {
-    return includeCompleted
-  }
-
-  return true
 }

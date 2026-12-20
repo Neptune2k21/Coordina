@@ -1,8 +1,9 @@
 import { ArrowDown, ArrowUp, Plus, Trash } from "@phosphor-icons/react"
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import { Button, IconButton } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { NativeSelect } from "@/components/ui/native-select"
 import type { useBoardWorkflow } from "@/features/board/hooks/use-board-workflow"
 import { boardTaskStatuses } from "@/features/board/model/board-constants"
 import type { BoardList, BoardTaskStatus } from "@/types/task"
@@ -14,9 +15,6 @@ type BoardWorkflowSettingsProps = {
   isReadOnly: boolean
 }
 
-const selectClassName =
-  "h-8 rounded-md border border-input bg-background px-2 text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-white/[0.06]"
-
 export function BoardWorkflowSettings({
   workflow,
   isReadOnly,
@@ -25,7 +23,10 @@ export function BoardWorkflowSettings({
 
   return (
     <div className="grid gap-3">
-      <ol className="grid gap-2" aria-label="Board lists">
+      <ol
+        className="grid divide-y divide-line rounded-md border border-line"
+        aria-label="Board lists"
+      >
         {lists.map((list, index) => (
           <WorkflowListRow
             key={list.id}
@@ -76,7 +77,7 @@ function WorkflowListRow({
   }
 
   return (
-    <li className="grid gap-2 rounded-md border border-zinc-950/10 bg-white p-2 dark:border-white/10 dark:bg-white/[0.04]">
+    <li className="grid gap-2 p-2">
       <div className="flex flex-wrap items-center gap-2">
         <Input
           aria-label={`Title of ${list.title}`}
@@ -89,9 +90,9 @@ function WorkflowListRow({
               void saveTitle()
             }
           }}
-          className="h-8 min-w-40 flex-1 rounded-md text-sm"
+          className="h-9 min-w-40 flex-1"
         />
-        <select
+        <NativeSelect
           aria-label={`Status of ${list.title}`}
           value={list.taskStatus}
           disabled={isDisabled}
@@ -101,77 +102,65 @@ function WorkflowListRow({
               event.target.value as BoardTaskStatus
             )
           }
-          className={selectClassName}
+          className="h-9 w-36"
         >
           {boardTaskStatuses.map((status) => (
             <option key={status.value} value={status.value}>
               {status.label}
             </option>
           ))}
-        </select>
-        <span className="w-16 text-xs text-muted-foreground">
+        </NativeSelect>
+        <span className="w-16 font-mono text-data-sm text-muted">
           {cardCount} {cardCount === 1 ? "card" : "cards"}
         </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-md"
-          aria-label={`Move ${list.title} up`}
+        <IconButton
+          label={`Move ${list.title} up`}
+          size="sm"
+          icon={<ArrowUp />}
           disabled={isDisabled || isFirst}
           onClick={() => void workflow.move(list, -1)}
-        >
-          <ArrowUp className="size-3.5" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-md"
-          aria-label={`Move ${list.title} down`}
+        />
+        <IconButton
+          label={`Move ${list.title} down`}
+          size="sm"
+          icon={<ArrowDown />}
           disabled={isDisabled || isLast}
           onClick={() => void workflow.move(list, 1)}
-        >
-          <ArrowDown className="size-3.5" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-md text-destructive"
-          aria-label={`Delete ${list.title}`}
+        />
+        <IconButton
+          label={`Delete ${list.title}`}
+          size="sm"
+          icon={<Trash />}
+          className="text-danger"
           disabled={isDisabled}
           onClick={() => setIsDeleting(true)}
-        >
-          <Trash className="size-3.5" />
-        </Button>
+        />
       </div>
       {isDeleting ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-md bg-zinc-950/[0.035] p-2 text-xs dark:bg-white/[0.05]">
+        <div className="flex flex-wrap items-center gap-2 rounded-sm bg-danger-soft p-2 text-body">
           {cardCount > 0 ? (
             <label className="flex items-center gap-2">
               Move its {cardCount} {cardCount === 1 ? "card" : "cards"} to
-              <select
+              <NativeSelect
                 aria-label={`Move the cards of ${list.title} to`}
                 value={target}
                 onChange={(event) => setTarget(event.target.value)}
-                className={selectClassName}
+                className="h-9"
               >
                 {otherLists.map((other) => (
                   <option key={other.id} value={other.id}>
                     {other.title}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           ) : (
             <span>Delete this empty list?</span>
           )}
           <Button
             type="button"
-            variant="destructive"
+            variant="danger"
             size="sm"
-            className="h-7 rounded-md px-2 text-xs"
             disabled={isDisabled}
             onClick={() =>
               void workflow.remove(list, cardCount > 0 ? target : null)
@@ -183,7 +172,6 @@ function WorkflowListRow({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 rounded-md px-2 text-xs"
             onClick={() => setIsDeleting(false)}
           >
             Cancel
@@ -222,28 +210,27 @@ function AddListRow({
             void handleAdd()
           }
         }}
-        className="h-8 min-w-40 flex-1 rounded-md text-sm"
+        className="h-9 min-w-40 flex-1"
       />
-      <select
+      <NativeSelect
         aria-label="New list status"
         value={status}
         onChange={(event) => setStatus(event.target.value as BoardTaskStatus)}
-        className={selectClassName}
+        className="h-9 w-36"
       >
         {boardTaskStatuses.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       <Button
         type="button"
         size="sm"
-        className="h-8 rounded-md px-3"
         disabled={isDisabled || !title.trim()}
         onClick={() => void handleAdd()}
       >
-        <Plus className="size-3.5" />
+        <Plus />
         Add list
       </Button>
     </div>

@@ -28,7 +28,6 @@ export type BoardMilestoneStaffChange =
   Schemas["BoardMilestoneStaffChangeResponse"]
 export type BoardCardDependencyAnalysis =
   Schemas["BoardCardDependencyAnalysisResponse"]
-export type BoardTemplateDefinition = Schemas["BoardTemplateResponse"]
 export type BoardTemplateList = Schemas["BoardTemplateListResponse"]
 export type BoardTemplateCard = Schemas["BoardTemplateCardResponse"]
 

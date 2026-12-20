@@ -1,10 +1,10 @@
-import { CircleNotch, UserCircle } from "@phosphor-icons/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form"
 import { useForm } from "react-hook-form"
 
 import { SettingsSection } from "@/components/layout/settings-section"
+import { Avatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldGroup } from "@/components/ui/field"
 import { changePassword, updateProfile } from "@/features/auth/auth-api"
@@ -34,16 +34,16 @@ export function ProfilePage() {
   const { session } = useAuth()
 
   return (
-    <div className="grid max-w-2xl gap-5 lg:gap-6">
-      <header className="grid gap-2">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-zinc-950/10 bg-white/72 px-3 py-1.5 text-[12px] font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/[0.08] dark:text-zinc-200">
-          <UserCircle className="size-4" weight="bold" />
-          Profile
+    <div className="mx-auto grid w-full max-w-4xl gap-6">
+      <header className="flex items-center gap-4">
+        <Avatar name={session?.user.name ?? "?"} size="lg" decorative />
+        <div className="grid min-w-0 gap-0.5">
+          <p className="text-label text-muted">Profile</p>
+          <h1 className="truncate font-display text-title-1">
+            {session?.user.name}
+          </h1>
+          <p className="truncate text-body text-ink-2">{session?.user.email}</p>
         </div>
-        <h1 className="text-3xl leading-tight font-semibold text-zinc-950 dark:text-white">
-          {session?.user.name}
-        </h1>
-        <p className="text-sm text-muted-foreground">{session?.user.email}</p>
       </header>
 
       <NameSection />
@@ -204,13 +204,17 @@ function FormFooter<T extends FieldValues>({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button type="submit" disabled={isSubmitting || !canSubmit}>
-        {isSubmitting ? <CircleNotch className="size-4 animate-spin" /> : null}
+      <Button
+        type="submit"
+        variant="primary"
+        loading={isSubmitting}
+        disabled={!canSubmit}
+      >
         {label}
       </Button>
       {rootError ? <FieldError>{rootError}</FieldError> : null}
       {success ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-caption text-muted">
           {success}
         </p>
       ) : null}

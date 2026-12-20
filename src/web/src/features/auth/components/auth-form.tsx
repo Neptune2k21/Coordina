@@ -1,4 +1,4 @@
-import { ArrowRight, CircleNotch, ShieldCheck } from "@phosphor-icons/react"
+import { ArrowRight } from "@phosphor-icons/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMemo } from "react"
 import { useForm } from "react-hook-form"
@@ -105,18 +105,9 @@ export function AuthForm({ mode, isSubmitting, onSubmit }: AuthFormProps) {
         <FieldError>{form.formState.errors.root.message}</FieldError>
       ) : null}
 
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="h-11 rounded-md bg-zinc-950 text-sm text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100"
-      >
-        {isSubmitting ? (
-          <CircleNotch className="size-4 animate-spin" />
-        ) : (
-          <ShieldCheck className="size-4" weight="bold" />
-        )}
+      <Button type="submit" variant="primary" loading={isSubmitting}>
         {isRegister ? "Create account" : "Sign in to Coordina"}
-        <ArrowRight className="size-4" />
+        <ArrowRight />
       </Button>
     </form>
   )

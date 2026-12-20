@@ -1,181 +1,172 @@
-import { FolderOpen, Kanban, ShieldCheck } from "@phosphor-icons/react"
-import { useMemo } from "react"
+import { Plus } from "@phosphor-icons/react"
+import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Panel } from "@/components/ui/panel"
+import { Tabs } from "@/components/ui/tabs"
+import { Tooltip } from "@/components/ui/tooltip"
 import { ProjectActionDialog } from "@/features/projects/components/project-action-dialog"
 import { ProjectCard } from "@/features/projects/components/project-card"
-import { ProjectCreateDialog } from "@/features/projects/components/project-create-dialog"
-import { ProjectEditDialog } from "@/features/projects/components/project-edit-dialog"
+import { ProjectCreateSheet } from "@/features/projects/components/project-create-sheet"
 import { ProjectsSkeleton } from "@/features/projects/components/projects-skeleton"
 import { useProjects } from "@/features/projects/use-projects"
-import { roleLabel } from "@/features/workspaces"
+import { useShortcut } from "@/lib/shortcuts"
+import type { Project } from "@/types/project"
+
+type StatusView = "active" | "archived" | "completed"
+
+const statusOf: Record<StatusView, Project["status"]> = {
+  active: "ACTIVE",
+  archived: "ARCHIVED",
+  completed: "COMPLETED",
+}
 
 export function ProjectsPage({
   onOpenProject,
+  onOpenProjectSettings,
 }: {
   onOpenProject?: (projectId: string) => void
+  onOpenProjectSettings?: (projectId: string) => void
 }) {
   const {
     activeWorkspace,
     activeWorkspaceId,
     confirmAction,
-    editingProject,
     error,
     handleConfirmAction,
+    handleLifecycle,
     handleCreate,
-    handleEdit,
-    includeArchived,
-    includeCompleted,
     isCreating,
     isLoading,
-    isSaving,
     isWorkspaceOwner,
     mutatingProjectId,
     projects,
     sessionUserId,
     setConfirmAction,
-    setEditingProject,
     setIncludeArchived,
     setIncludeCompleted,
   } = useProjects()
+  const [view, setView] = useState<StatusView>("active")
+  // The first run lands here with ?new to create the first project at once.
+  const [isCreateOpen, setIsCreateOpen] = useState(() =>
+    new URLSearchParams(window.location.search).has("new")
+  )
 
-  const projectCountLabel = useMemo(() => {
-    if (projects.length === 1) {
-      return "1 project"
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("new")) {
+      window.history.replaceState({}, "", window.location.pathname)
     }
+  }, [])
+  const visible = projects.filter(
+    (project) => project.status === statusOf[view]
+  )
 
-    return `${projects.length} projects`
-  }, [projects.length])
+  useShortcut("c", () => setIsCreateOpen(true), {
+    enabled: Boolean(activeWorkspaceId),
+  })
+
+  function show(next: StatusView) {
+    setView(next)
+    setIncludeArchived(next === "archived")
+    setIncludeCompleted(next === "completed")
+  }
 
   return (
-    <div className="grid gap-4">
-      <section className="rounded-md border border-zinc-950/10 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-white/[0.055]">
-        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-md border border-zinc-950/10 bg-zinc-50 px-2.5 py-1.5 text-[12px] font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/[0.08] dark:text-zinc-200">
-              <Kanban className="size-4" weight="bold" />
-              Projects
-            </div>
-            <h1 className="mt-3 text-xl leading-tight font-semibold tracking-normal text-zinc-950 dark:text-white">
-              {activeWorkspace?.name}
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Structured work in the active workspace.
-            </p>
-          </div>
-          <ProjectCreateDialog
-            disabled={!activeWorkspaceId}
-            isCreating={isCreating}
-            onCreate={handleCreate}
-          />
+    <div className="grid gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-1">
+          <h1 className="font-display text-title-1">Projects</h1>
+          <p className="text-body text-ink-2">
+            Everything {activeWorkspace?.name} is working on.
+          </p>
         </div>
-      </section>
+        <Tooltip label="New project" shortcut="C">
+          <Button
+            variant="primary"
+            disabled={!activeWorkspaceId}
+            onClick={() => setIsCreateOpen(true)}
+          >
+            <Plus />
+            New project
+          </Button>
+        </Tooltip>
+      </header>
 
-      <Card className="bg-white shadow-xs dark:bg-white/[0.055]">
-        <CardHeader>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <FolderOpen className="size-4" />
-                <CardTitle>Workspace projects</CardTitle>
-              </div>
-              <CardDescription>
-                {isLoading ? "Loading projects" : projectCountLabel}
-              </CardDescription>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant={includeArchived ? "default" : "outline"}
-                size="sm"
-                className="rounded-md"
-                onClick={() => setIncludeArchived((current) => !current)}
-              >
-                Archived
-              </Button>
-              <Button
-                type="button"
-                variant={includeCompleted ? "default" : "outline"}
-                size="sm"
-                className="rounded-md"
-                onClick={() => setIncludeCompleted((current) => !current)}
-              >
-                Completed
-              </Button>
-              <div className="flex items-center gap-2 rounded-md border border-zinc-950/10 bg-zinc-50 px-3 py-2 text-xs font-medium text-muted-foreground dark:border-white/10 dark:bg-white/[0.06]">
-                <ShieldCheck className="size-4 text-teal-600 dark:text-teal-300" />
-                {roleLabel(activeWorkspace?.role ?? "MEMBER")}
-              </div>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <Separator />
-          {error ? (
-            <div className="rounded-md border border-destructive/25 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              {error}
-            </div>
-          ) : null}
-          {isLoading ? (
-            <ProjectsSkeleton />
-          ) : projects.length > 0 ? (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {projects.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  isMutating={mutatingProjectId === project.id}
-                  isWorkspaceOwner={isWorkspaceOwner}
-                  project={project}
-                  sessionUserId={sessionUserId}
-                  onArchive={(item) =>
-                    setConfirmAction({ type: "archive", project: item })
-                  }
-                  onEdit={setEditingProject}
-                  onOpen={onOpenProject}
-                  onPermanentDelete={(item) =>
-                    setConfirmAction({ type: "delete", project: item })
-                  }
-                  onRestore={(item) =>
-                    setConfirmAction({ type: "restore", project: item })
-                  }
-                />
-              ))}
-            </div>
+      <Tabs
+        aria-label="Project status"
+        value={view}
+        onValueChange={show}
+        tabs={[
+          { value: "active", label: "Active" },
+          { value: "archived", label: "Archived" },
+          { value: "completed", label: "Completed" },
+        ]}
+      />
+
+      {error ? (
+        <p role="alert" className="text-body text-danger">
+          {error}
+        </p>
+      ) : null}
+
+      {isLoading ? (
+        <ProjectsSkeleton />
+      ) : visible.length > 0 ? (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {visible.map((project) => (
+            <ProjectCard
+              key={project.id}
+              isMutating={mutatingProjectId === project.id}
+              isWorkspaceOwner={isWorkspaceOwner}
+              project={project}
+              sessionUserId={sessionUserId}
+              onArchive={(item) => void handleLifecycle(item, "archive")}
+              onOpenSettings={onOpenProjectSettings}
+              onOpen={onOpenProject}
+              onPermanentDelete={(item) =>
+                setConfirmAction({ type: "delete", project: item })
+              }
+              onRestore={(item) => void handleLifecycle(item, "restore")}
+            />
+          ))}
+        </div>
+      ) : (
+        <Panel>
+          {view === "active" ? (
+            <EmptyState
+              title="No project yet"
+              body="Give it a name and a date, and Coordina will tell you when the work will really be done."
+              action={
+                <Button
+                  variant="primary"
+                  disabled={!activeWorkspaceId}
+                  onClick={() => setIsCreateOpen(true)}
+                >
+                  <Plus />
+                  New project
+                </Button>
+              }
+            />
           ) : (
-            <div className="grid place-items-center rounded-md border border-dashed border-zinc-950/15 bg-white/54 px-4 py-12 text-center dark:border-white/15 dark:bg-white/[0.035]">
-              <div className="max-w-sm">
-                <span className="mx-auto grid size-11 place-items-center rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950">
-                  <Kanban className="size-5" weight="bold" />
-                </span>
-                <h2 className="mt-4 text-base font-semibold">
-                  No projects yet
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  Create the first project for this workspace.
-                </p>
-              </div>
-            </div>
+            <EmptyState
+              compact
+              title={
+                view === "archived"
+                  ? "No archived project"
+                  : "No completed project"
+              }
+            />
           )}
-        </CardContent>
-      </Card>
-      <ProjectEditDialog
-        isSaving={isSaving}
-        open={editingProject !== null}
-        project={editingProject}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditingProject(null)
-          }
-        }}
-        onSave={handleEdit}
+        </Panel>
+      )}
+
+      <ProjectCreateSheet
+        open={isCreateOpen}
+        onOpenChange={setIsCreateOpen}
+        isCreating={isCreating}
+        onCreate={handleCreate}
+        onCreated={(project) => onOpenProject?.(project.id)}
       />
       <ProjectActionDialog
         action={confirmAction}

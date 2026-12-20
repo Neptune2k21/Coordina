@@ -1,7 +1,15 @@
-import { CaretDown, Check, Gear, Plus } from "@phosphor-icons/react"
+import { CaretUpDown, Check, Gear, Plus, SignIn } from "@phosphor-icons/react"
 import { useState } from "react"
+import { useNavigate } from "react-router"
 
-import { Button } from "@/components/ui/button"
+import { initialsOf } from "@/components/ui/avatar-tone"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,78 +19,111 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { WorkspaceCreateDialog } from "@/features/workspaces/components/workspace-create-dialog"
+import { WorkspaceJoinForm } from "@/features/workspaces/components/workspace-join-form"
+import { roleLabel } from "@/features/workspaces/role-label"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
+import { cn } from "@/lib/utils"
+
+function WorkspaceBadge({
+  name,
+  small = false,
+}: {
+  name: string
+  small?: boolean
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid shrink-0 place-items-center bg-linear-to-br from-moss-hi to-moss font-display font-bold text-on-moss shadow-(--highlight)",
+        small
+          ? "size-6 rounded-[7px] text-[11px]"
+          : "size-[34px] rounded-[10px] text-[14px]"
+      )}
+    >
+      {initialsOf(name)}
+    </span>
+  )
+}
 
 export function WorkspaceSwitcher() {
   const { activeWorkspace, setActiveWorkspaceId, workspaces } = useWorkspaces()
+  const navigate = useNavigate()
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false)
-
-  function navigate(path: string) {
-    window.history.pushState({}, "", path)
-    window.dispatchEvent(new PopStateEvent("popstate"))
-  }
-
-  function handleWorkspaceSelect(workspaceId: string) {
-    setActiveWorkspaceId(workspaceId)
-
-    if (/^\/app\/projects\/[^/]+$/.test(window.location.pathname)) {
-      navigate("/app/projects")
-    }
-  }
+  const [isJoinOpen, setIsJoinOpen] = useState(false)
+  const name = activeWorkspace?.name ?? "Select a workspace"
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
+          <button
             type="button"
-            variant="outline"
-            className="h-11 min-w-0 justify-between rounded-full border-zinc-950/10 bg-white/74 px-3.5 text-sm shadow-[0_12px_32px_rgba(24,24,27,0.08)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
+            aria-label={`Workspace: ${name}`}
+            className="flex w-full min-w-0 items-center gap-2.5 rounded-md py-1.5 pr-2.5 pl-1.5 text-left transition-colors duration-(--dur-state) outline-none hover:bg-tray focus-visible:shadow-(--focus-ring) aria-expanded:bg-tray"
           >
-            <span className="mr-2 grid size-7 place-items-center rounded-full bg-zinc-950 text-[11px] font-bold text-white dark:bg-white dark:text-zinc-950">
-              {(activeWorkspace?.name ?? "W").slice(0, 1).toUpperCase()}
+            <WorkspaceBadge name={name} />
+            <span className="grid min-w-0 flex-1">
+              <span className="truncate text-[14px] leading-[18px] font-bold">
+                {name}
+              </span>
+              {activeWorkspace ? (
+                <span className="text-caption text-muted">
+                  {roleLabel(activeWorkspace.role)}
+                </span>
+              ) : null}
             </span>
-            <span className="truncate font-semibold">
-              {activeWorkspace?.name ?? "Select workspace"}
-            </span>
-            <CaretDown className="size-4 text-muted-foreground" />
-          </Button>
+            <CaretUpDown className="size-4 text-muted" aria-hidden />
+          </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          className="w-72 rounded-[18px] border-zinc-950/10 bg-white/94 p-2 shadow-[0_24px_76px_rgba(24,24,27,0.15)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/94"
-        >
+        <DropdownMenuContent align="start" className="w-72">
           <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
-          <DropdownMenuSeparator />
           {workspaces.map((workspace) => (
             <DropdownMenuItem
               key={workspace.id}
-              onSelect={() => handleWorkspaceSelect(workspace.id)}
+              onSelect={() => setActiveWorkspaceId(workspace.id)}
             >
-              <span className="grid size-8 place-items-center rounded-xl bg-zinc-950/[0.055] text-[11px] font-bold dark:bg-white/[0.08]">
-                {workspace.name.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {workspace.name}
+              <WorkspaceBadge name={workspace.name} small />
+              <span className="grid min-w-0 flex-1">
+                <span className="truncate">{workspace.name}</span>
+                <span className="text-caption text-muted">
+                  {roleLabel(workspace.role)}
+                </span>
               </span>
               {workspace.id === activeWorkspace?.id ? (
-                <Check className="size-4" weight="bold" />
+                <Check className="text-moss!" weight="bold" />
               ) : null}
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => navigate("/app/workspace-settings")}
-          >
-            <Gear className="size-4" />
+          <DropdownMenuItem onSelect={() => void navigate("/app/settings")}>
+            <Gear />
             Workspace settings
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setIsCreateWorkspaceOpen(true)}>
-            <Plus className="size-4" />
-            Create workspace
+            <Plus />
+            Create a workspace
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setIsJoinOpen(true)}>
+            <SignIn />
+            Join with a code
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <Dialog open={isJoinOpen} onOpenChange={setIsJoinOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Join a workspace</DialogTitle>
+            <DialogDescription>
+              Paste the code someone sent you. You join as a member.
+            </DialogDescription>
+          </DialogHeader>
+          <WorkspaceJoinForm
+            id="join-workspace-menu"
+            onJoined={() => setIsJoinOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
       <WorkspaceCreateDialog
         open={isCreateWorkspaceOpen}
         trigger="none"

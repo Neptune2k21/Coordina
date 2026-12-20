@@ -1,119 +1,221 @@
-import {
-  CircleNotch,
-  Clock,
-  Lightning,
-  LockSimple,
-} from "@phosphor-icons/react"
+import { Plus } from "@phosphor-icons/react"
+import { Link } from "react-router"
 
-import { Badge } from "@/components/ui/badge"
-import { ProjectIconMark } from "@/features/projects"
+import { Tag } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Skeleton } from "@/components/ui/skeleton"
+import { MilestoneGlance } from "@/features/board"
+import { ProjectDot } from "@/features/projects"
 import { useMyWork } from "@/features/work/use-my-work"
 import { useWorkspaces } from "@/features/workspaces"
-import type { MyWorkItem } from "@/types/work"
+import { uiLocale } from "@/lib/locale"
+import type { MyWorkItem, MyWorkMilestone } from "@/types/work"
 
 type MyWorkPageProps = {
   onOpenCard: (projectId: string, cardId: string) => void
+  onOpenMilestone: (projectId: string, cardId: string) => void
 }
 
-/** The landing page: what to work on now, next, and what is waiting on others. */
-export function MyWorkPage({ onOpenCard }: MyWorkPageProps) {
+const todayLabel = new Intl.DateTimeFormat(uiLocale, {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+})
+const dueLabel = new Intl.DateTimeFormat(uiLocale, {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+})
+
+/** The morning page: where the milestones stand, then my cards, then the free ones. */
+export function MyWorkPage({ onOpenCard, onOpenMilestone }: MyWorkPageProps) {
   const { activeWorkspace } = useWorkspaces()
   const { work, isLoading, error } = useMyWork()
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-4">
+    <div className="mx-auto grid w-full max-w-4xl gap-8">
       <header className="grid gap-1">
-        <h1 className="text-2xl font-semibold text-zinc-950 dark:text-white">
-          My work
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Your cards across {activeWorkspace?.name ?? "the workspace"}, ranked
-          like each board&apos;s Next work.
+        <h1 className="font-display text-title-1">My work</h1>
+        <p className="text-body text-ink-2">
+          {todayLabel.format(new Date())}
+          {activeWorkspace ? ` · ${activeWorkspace.name}` : ""}
         </p>
       </header>
 
-      {isLoading ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CircleNotch className="size-4 animate-spin" />
-          Ranking your work
-        </p>
+      {isLoading && !work ? (
+        <MyWorkSkeleton />
       ) : error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body text-danger">
           {error}
         </p>
       ) : work ? (
-        <>
-          <WorkSection
-            title="Now"
-            icon={Clock}
-            empty="Nothing in progress. Move a card you are assigned to into an In progress list."
-            items={work.now}
-            onOpenCard={onOpenCard}
-          />
-          <WorkSection
-            title="Next"
-            icon={Lightning}
-            empty="Nothing ready for you. Cards assigned to you, or to nobody, show up here once their dependencies are done."
-            items={work.next}
-            more={work.nextTotal - work.next.length}
-            onOpenCard={onOpenCard}
-          />
-          <WorkSection
-            title="Blocked"
-            icon={LockSimple}
-            empty="None of your cards is waiting on another."
-            items={work.blocked}
-            onOpenCard={onOpenCard}
-          />
-        </>
+        <MyWorkSections
+          work={work}
+          onOpenCard={onOpenCard}
+          onOpenMilestone={onOpenMilestone}
+        />
       ) : null}
     </div>
   )
 }
 
-function WorkSection({
-  empty,
-  icon: Icon,
-  items,
-  more = 0,
+function MyWorkSections({
+  work,
   onOpenCard,
-  title,
+  onOpenMilestone,
+}: MyWorkPageProps & {
+  work: NonNullable<ReturnType<typeof useMyWork>["work"]>
+}) {
+  const mine = work.next.filter((item) => !item.isUnassigned)
+  // A milestone nobody owns is shown above, not offered as a card to take.
+  const milestoneIds = new Set(
+    work.milestones.map((entry) => entry.milestone.cardId)
+  )
+  const free = work.next.filter(
+    (item) => item.isUnassigned && !milestoneIds.has(item.plan.card.id)
+  )
+  const more = work.nextTotal - work.next.length
+  const hasCards = work.now.length + work.next.length + work.blocked.length > 0
+
+  if (!hasCards && work.milestones.length === 0) {
+    return (
+      <EmptyState
+        title="Nothing on your plate"
+        body="Start a project with a target date: its forecast and your cards show up here."
+        action={
+          <Button asChild variant="primary">
+            <Link to="/app/projects?new=1">
+              <Plus />
+              New project
+            </Link>
+          </Button>
+        }
+      />
+    )
+  }
+
+  return (
+    <>
+      {work.milestones.length > 0 ? (
+        <section aria-labelledby="work-milestones" className="grid gap-2">
+          <SectionTitle id="work-milestones" count={work.milestones.length}>
+            Milestones
+          </SectionTitle>
+          <ul className="grid gap-1.5">
+            {work.milestones.map((entry) => (
+              <li key={entry.milestone.cardId}>
+                <MilestoneEntry entry={entry} onOpen={onOpenMilestone} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {hasCards ? null : (
+        <p className="text-body text-ink-2">
+          No card for you right now. Cards assigned to you show up here.
+        </p>
+      )}
+
+      <WorkSection title="Now" items={work.now} onOpenCard={onOpenCard} />
+      <WorkSection
+        title="Next"
+        items={mine}
+        onOpenCard={onOpenCard}
+        footer={
+          more > 0 ? `${more} more ready across your projects.` : undefined
+        }
+      />
+      <WorkSection
+        title="Up for grabs"
+        hint="Ready, and nobody owns them yet."
+        items={free}
+        onOpenCard={onOpenCard}
+      />
+      <WorkSection
+        title="Blocked"
+        hint="Yours, waiting on another card."
+        items={work.blocked}
+        onOpenCard={onOpenCard}
+      />
+    </>
+  )
+}
+
+function MilestoneEntry({
+  entry,
+  onOpen,
 }: {
-  empty: string
-  icon: React.ComponentType<{ className?: string }>
-  items: MyWorkItem[]
-  more?: number
-  onOpenCard: (projectId: string, cardId: string) => void
-  title: string
+  entry: MyWorkMilestone
+  onOpen: (projectId: string, cardId: string) => void
 }) {
   return (
-    <section
-      aria-label={title}
-      className="grid gap-3 rounded-md border border-zinc-950/[0.08] bg-white/84 p-4 shadow-[0_12px_28px_rgba(24,24,27,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]"
-    >
-      <h2 className="flex items-center gap-2 text-sm font-semibold">
-        <Icon className="size-4 text-muted-foreground" />
-        {title}
-        <span className="text-xs font-normal text-muted-foreground">
-          {items.length + more}
-        </span>
+    <MilestoneGlance
+      milestone={entry.milestone}
+      context={entry.project.name}
+      icon={<ProjectDot color={entry.project.color} />}
+      onOpen={() => onOpen(entry.project.id, entry.milestone.cardId)}
+    />
+  )
+}
+
+function SectionTitle({
+  id,
+  count,
+  hint,
+  children,
+}: {
+  id: string
+  count: number
+  hint?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+      <h2 id={id} className="text-label text-ink-2">
+        {children}
       </h2>
-      {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
-      ) : (
-        <ol className="grid gap-2">
+      <span className="font-mono text-data-sm text-muted">{count}</span>
+      {hint ? <span className="text-caption text-muted">{hint}</span> : null}
+    </div>
+  )
+}
+
+function WorkSection({
+  title,
+  hint,
+  items,
+  footer,
+  onOpenCard,
+}: {
+  title: string
+  hint?: string
+  items: MyWorkItem[]
+  footer?: string
+  onOpenCard: (projectId: string, cardId: string) => void
+}) {
+  if (items.length === 0 && !footer) {
+    return null
+  }
+
+  const id = `work-${title.toLowerCase().replaceAll(" ", "-")}`
+
+  return (
+    <section aria-labelledby={id} className="grid gap-2">
+      <SectionTitle id={id} count={items.length} hint={hint}>
+        {title}
+      </SectionTitle>
+      {items.length > 0 ? (
+        <ol className="grid divide-y divide-line overflow-hidden rounded-md border border-line bg-surface elevation-1">
           {items.map((item) => (
             <li key={item.plan.card.id}>
               <WorkItem item={item} onOpenCard={onOpenCard} />
             </li>
           ))}
         </ol>
-      )}
-      {more > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {more} more ready across your boards.
-        </p>
       ) : null}
+      {footer ? <p className="text-caption text-muted">{footer}</p> : null}
     </section>
   )
 }
@@ -125,36 +227,41 @@ function WorkItem({
   item: MyWorkItem
   onOpenCard: (projectId: string, cardId: string) => void
 }) {
+  const [reason] = item.plan.reasons
+
   return (
     <button
       type="button"
-      className="grid w-full gap-1.5 rounded-md border border-zinc-950/10 bg-white p-3 text-left transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
+      className="grid w-full gap-0.5 px-3.5 py-2.5 text-left transition-colors duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-[inset_0_0_0_2px_var(--moss)]"
       onClick={() => onOpenCard(item.project.id, item.plan.card.id)}
     >
-      <span className="flex items-center gap-2">
-        <ProjectIconMark icon={item.project.icon} color={item.project.color} />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="min-w-0 flex-1 truncate text-body-strong">
           {item.plan.card.title}
         </span>
-        {item.isUnassigned ? (
-          <Badge className="h-5 rounded-sm px-1.5 text-[10px]">
-            Unassigned
-          </Badge>
+        {item.dueDate ? (
+          <Tag tone="neutral" className="font-mono">
+            {dueLabel.format(new Date(item.dueDate))}
+          </Tag>
         ) : null}
       </span>
-      <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-        <span className="font-medium">
-          {item.project.key ?? item.project.name}
-        </span>
-        {item.plan.reasons.map((reason) => (
-          <span
-            key={reason}
-            className="rounded-sm bg-zinc-950/5 px-1.5 py-0.5 dark:bg-white/10"
-          >
-            {reason}
-          </span>
-        ))}
+      <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted">
+        <ProjectDot color={item.project.color} />
+        <span className="shrink-0">{item.project.name}</span>
+        {reason ? <span className="truncate">· {reason}</span> : null}
       </span>
     </button>
+  )
+}
+
+function MyWorkSkeleton() {
+  return (
+    <div className="grid gap-3">
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="h-14 w-full rounded-md" />
+      <Skeleton className="h-14 w-full rounded-md" />
+      <Skeleton className="mt-4 h-4 w-16" />
+      <Skeleton className="h-28 w-full rounded-md" />
+    </div>
   )
 }

@@ -1,5 +1,5 @@
 import type { CardSize } from "@/features/board/model/card-size"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useDismissibleLayer } from "@/features/board/hooks/use-dismissible-layer"
 import {
@@ -120,7 +120,49 @@ export function useCardPanelForm({
       setSaveState("idle")
       setError(null)
     })
-  }, [card, setIsCalendarOpen, setIsLabelMenuOpen, setIsMilestoneCalendarOpen])
+    // Only another card resets the draft: a save coming back must not undo typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    card?.id,
+    setIsCalendarOpen,
+    setIsLabelMenuOpen,
+    setIsMilestoneCalendarOpen,
+  ])
+
+  useEffect(() => {
+    if (card) {
+      queueMicrotask(() => setIsCompleted(card.isCompleted))
+    }
+  }, [card])
+
+  const validationError = card
+    ? validateDraft(draft, undefined, card.milestoneDate ?? "")
+    : null
+  const canAutosave =
+    hasChanges &&
+    !isReadOnly &&
+    labelInput.trim() === "" &&
+    validationError === null &&
+    saveState !== "saving"
+  const submitRef = useRef<() => Promise<void>>(() => Promise.resolve())
+
+  useEffect(() => {
+    submitRef.current = () => submit()
+  })
+
+  useEffect(() => {
+    if (!canAutosave) {
+      return undefined
+    }
+
+    const timer = window.setTimeout(() => void submitRef.current(), 700)
+    return () => window.clearTimeout(timer)
+  }, [canAutosave, draft])
+
+  /** Saves pending edits at once, for example when the panel closes. */
+  function flush() {
+    return canAutosave ? submit() : Promise.resolve()
+  }
 
   async function submit(nextCompleted = isCompleted) {
     const currentCard = card
@@ -247,7 +289,8 @@ export function useCardPanelForm({
     dependencyId,
     description,
     dueDate,
-    error,
+    error: error ?? (hasChanges ? validationError : null),
+    flush,
     size,
     hasChanges,
     isCalendarOpen: calendar.isOpen,

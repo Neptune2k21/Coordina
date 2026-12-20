@@ -10,11 +10,11 @@ export function getPlanExplanation(item: BoardGraphPlanItem) {
   const isCritical = isCriticalPlanItem(item)
 
   if (dueReason?.startsWith("Overdue")) {
-    return "Do this first: it is overdue and ready to move without waiting on another task."
+    return "Do this first: it is overdue and ready to move without waiting on another card."
   }
 
   if (isCritical && unlockReason) {
-    return `Do this first: it keeps the main path moving and ${formatUnlockReason(
+    return `Do this first: it keeps the critical path moving and ${formatUnlockReason(
       unlockReason
     )}.`
   }
@@ -24,7 +24,7 @@ export function getPlanExplanation(item: BoardGraphPlanItem) {
   }
 
   if (isCritical) {
-    return "Do this first: it is the cleanest ready task on the main path."
+    return "Do this first: it is the cleanest ready card on the critical path."
   }
 
   if (dueReason) {
@@ -73,7 +73,7 @@ export function getNoFitExplanation(
 ) {
   const size = item.size === null ? "" : ` (${item.size})`
 
-  return `Nothing ready fits ${focusSlotLabel(maxSize).toLowerCase()}. This is the smallest ready task${size}.`
+  return `Nothing ready fits ${focusSlotLabel(maxSize).toLowerCase()}. This is the smallest ready card${size}.`
 }
 
 export function getPlanTags(
@@ -81,7 +81,9 @@ export function getPlanTags(
   preferences: PlanningPreferences
 ) {
   const tags: Array<{ label: string; tone: PlanTone }> = [
-    { label: "Ready to start", tone: "teal" },
+    item.isInProgress
+      ? { label: "In progress", tone: "amber" }
+      : { label: "Ready to start", tone: "teal" },
   ]
   const dueReason = getDueReason(item)
   const unlockReason = getUnlockReason(item)
@@ -98,10 +100,6 @@ export function getPlanTags(
     tags.push({ label: "Assigned to you", tone: "sky" })
   }
 
-  if (item.isInProgress) {
-    tags.push({ label: "In progress", tone: "amber" })
-  }
-
   if (item.isContextMatch && preferences.context) {
     tags.push({ label: `#${preferences.context}`, tone: "sky" })
   }
@@ -114,7 +112,7 @@ export function getPlanTags(
   }
 
   if (isCriticalPlanItem(item)) {
-    tags.push({ label: "Main path", tone: "sky" })
+    tags.push({ label: "Critical path", tone: "teal" })
   }
 
   if (unlockReason) {
@@ -137,7 +135,7 @@ export function getShortPlanReason(item: BoardGraphPlanItem) {
   }
 
   if (isCriticalPlanItem(item)) {
-    return "Keeps the main path moving"
+    return "Keeps the critical path moving"
   }
 
   if (dueReason) {
@@ -174,31 +172,11 @@ function toUnlockTag(reason: string) {
 
   const count = Number(match[1])
 
-  return `Unblocks ${count} task${count === 1 ? "" : "s"}`
+  return `Unblocks ${count} card${count === 1 ? "" : "s"}`
 }
 
 function formatUnlockReason(reason: string) {
   const tag = toUnlockTag(reason)
 
   return tag.charAt(0).toLowerCase() + tag.slice(1)
-}
-
-export function getToneClass(tone: PlanTone) {
-  if (tone === "rose") {
-    return "bg-rose-500/10 text-rose-700 dark:text-rose-200"
-  }
-
-  if (tone === "amber") {
-    return "bg-amber-500/10 text-amber-700 dark:text-amber-200"
-  }
-
-  if (tone === "teal") {
-    return "bg-teal-500/10 text-teal-700 dark:text-teal-200"
-  }
-
-  if (tone === "sky") {
-    return "bg-sky-500/10 text-sky-700 dark:text-sky-200"
-  }
-
-  return "bg-zinc-950/5 text-muted-foreground dark:bg-white/10"
 }

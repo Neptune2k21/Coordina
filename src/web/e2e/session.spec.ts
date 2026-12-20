@@ -19,7 +19,10 @@ test("an expired session returns to sign-in with a notice", async ({
   await page.route(`${apiUrl}/**`, (route) =>
     route.fulfill({ status: 401, body: "" })
   )
-  await page.getByRole("button", { name: "Projects" }).click()
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Projects" })
+    .click()
 
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole("status")).toHaveText(

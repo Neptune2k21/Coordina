@@ -5359,6 +5359,26 @@
           }
         }
       },
+      "MyWorkMilestoneResponse": {
+        "required": [
+          "project",
+          "boardId",
+          "milestone"
+        ],
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/MyWorkProjectResponse"
+          },
+          "boardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "milestone": {
+            "$ref": "#/components/schemas/BoardMilestoneResponse"
+          }
+        }
+      },
       "MyWorkProjectResponse": {
         "required": [
           "id",
@@ -5399,6 +5419,7 @@
       "MyWorkResponse": {
         "required": [
           "workspaceId",
+          "milestones",
           "now",
           "next",
           "nextTotal",
@@ -5409,6 +5430,12 @@
           "workspaceId": {
             "type": "string",
             "format": "uuid"
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyWorkMilestoneResponse"
+            }
           },
           "now": {
             "type": "array",

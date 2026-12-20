@@ -1,3 +1,4 @@
+import type { Tone } from "@/components/ui/badge"
 import type { BoardMilestone, BoardMilestoneStatus } from "@/types/task"
 
 type BoardMilestoneDriver = BoardMilestone["drivers"][number]
@@ -10,18 +11,12 @@ export const milestoneStatusLabels: Record<BoardMilestoneStatus, string> = {
   COMPLETED: "Completed",
 }
 
-export function milestoneStatusClass(status: BoardMilestoneStatus) {
-  switch (status) {
-    case "ON_TRACK":
-      return "bg-teal-500/10 text-teal-700 dark:text-teal-200"
-    case "AT_RISK":
-      return "bg-amber-500/10 text-amber-700 dark:text-amber-200"
-    case "LATE":
-    case "OVERDUE":
-      return "bg-rose-500/10 text-rose-700 dark:text-rose-200"
-    case "COMPLETED":
-      return "bg-zinc-950/5 text-muted-foreground dark:bg-white/10"
-  }
+export const milestoneStatusTone: Record<BoardMilestoneStatus, Tone> = {
+  ON_TRACK: "moss",
+  AT_RISK: "prob",
+  LATE: "prob",
+  OVERDUE: "danger",
+  COMPLETED: "moss",
 }
 
 /** How far the likely date lands from the target, or null without a forecast. */
@@ -67,4 +62,15 @@ export function describeDriver(driver: BoardMilestoneDriver) {
   const explains = Math.round(Math.max(0, driver.sensitivity) ** 2 * 100)
 
   return `Sets the date in ${sets}% of runs; its size explains ${explains}% of the spread`
+}
+
+const onTrackAt = 0.85
+
+/** At 85% or more, a date is a safe bet. */
+export function isOnTrack(share: number) {
+  return share >= onTrackAt
+}
+
+export function percent(share: number) {
+  return Math.round(share * 100)
 }
