@@ -121,17 +121,6 @@
   color: var(--ink-2);
 }
 
-.doc-editor pre {
-  font-family: var(--font-mono);
-  font-size: 13.5px;
-  line-height: 1.6;
-  background: var(--tray);
-  border-radius: var(--radius-sm);
-  padding: 0.9em 1.1em;
-  overflow-x: auto;
-  white-space: pre;
-}
-
 .doc-editor code {
   font-family: var(--font-mono);
   font-size: 0.88em;
@@ -145,9 +134,11 @@
 
 .doc-editor hr {
   border: 0;
-  height: 1px;
-  margin-block: 1.4em;
-  background: var(--line);
+  height: 2px;
+  margin-block: 1.1em;
+  border-radius: 999px;
+  background: var(--line-control);
+  cursor: pointer;
 }
 
 .doc-editor hr.ProseMirror-selectednode {
@@ -206,4 +197,327 @@
 
 .doc-editor .ProseMirror ::selection {
   background: color-mix(in oklab, var(--moss) 22%, transparent);
+}
+
+/* Code: a header with the language and a copy button, then the code. */
+.doc-editor .doc-code {
+  border-radius: var(--radius-sm);
+  background: var(--tray);
+  overflow: hidden;
+}
+
+.doc-editor .doc-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 0 10px;
+  user-select: none;
+}
+
+.doc-editor .doc-code-header select,
+.doc-editor .doc-code-header button {
+  font: 600 12px/1 var(--font-body);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 6px;
+  cursor: pointer;
+  outline: none;
+  opacity: 0.7;
+  transition:
+    opacity var(--dur-state),
+    background-color var(--dur-state),
+    color var(--dur-state);
+}
+
+.doc-editor .doc-code:hover .doc-code-header select,
+.doc-editor .doc-code:hover .doc-code-header button,
+.doc-editor .doc-code-header :focus-visible {
+  opacity: 1;
+}
+
+.doc-editor .doc-code-header select:hover,
+.doc-editor .doc-code-header button:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.doc-editor .doc-code-header :focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.doc-editor pre {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+  background: var(--tray);
+  border-radius: var(--radius-sm);
+  padding: 0.6em 1.1em 0.9em;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.doc-editor .doc-code pre {
+  border-radius: 0;
+  margin: 0;
+}
+
+/* Syntax colours, from the Feutre palette so both themes read well. */
+.doc-editor .hljs-comment,
+.doc-editor .hljs-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+.doc-editor .hljs-keyword,
+.doc-editor .hljs-selector-tag,
+.doc-editor .hljs-literal,
+.doc-editor .hljs-doctag {
+  color: var(--prob);
+}
+.doc-editor .hljs-string,
+.doc-editor .hljs-regexp,
+.doc-editor .hljs-addition,
+.doc-editor .hljs-meta .hljs-string {
+  color: var(--moss);
+}
+.doc-editor .hljs-number,
+.doc-editor .hljs-symbol,
+.doc-editor .hljs-bullet,
+.doc-editor .hljs-variable.constant_ {
+  color: var(--warn);
+}
+.doc-editor .hljs-title,
+.doc-editor .hljs-title.function_,
+.doc-editor .hljs-section {
+  color: var(--project-sky);
+}
+.doc-editor .hljs-built_in,
+.doc-editor .hljs-type,
+.doc-editor .hljs-title.class_ {
+  color: var(--project-teal);
+}
+.doc-editor .hljs-attr,
+.doc-editor .hljs-attribute,
+.doc-editor .hljs-property,
+.doc-editor .hljs-selector-class,
+.doc-editor .hljs-selector-id {
+  color: var(--project-indigo);
+}
+.doc-editor .hljs-tag,
+.doc-editor .hljs-name,
+.doc-editor .hljs-meta {
+  color: var(--project-rose);
+}
+.doc-editor .hljs-deletion {
+  color: var(--danger);
+}
+.doc-editor .hljs-emphasis {
+  font-style: italic;
+}
+.doc-editor .hljs-strong {
+  font-weight: 700;
+}
+
+/* Callouts: a tinted box with its icon. */
+.doc-editor div[data-type="callout"] {
+  --callout: var(--prob);
+  --callout-soft: var(--prob-soft);
+  display: flex;
+  gap: 0.75em;
+  padding: 0.85em 1em;
+  border-radius: var(--radius-sm);
+  background: var(--callout-soft);
+}
+.doc-editor div[data-type="callout"][data-tone="tip"] {
+  --callout: var(--project-sky);
+  --callout-soft: var(--project-sky-soft);
+}
+.doc-editor div[data-type="callout"][data-tone="success"] {
+  --callout: var(--moss);
+  --callout-soft: var(--moss-soft);
+}
+.doc-editor div[data-type="callout"][data-tone="warning"] {
+  --callout: var(--warn);
+  --callout-soft: var(--warn-soft);
+}
+.doc-editor div[data-type="callout"][data-tone="danger"] {
+  --callout: var(--danger);
+  --callout-soft: var(--danger-soft);
+}
+.doc-editor .doc-callout-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 0.05em;
+  border-radius: 7px;
+  color: var(--callout);
+  cursor: pointer;
+  transition: background-color var(--dur-state);
+}
+.doc-editor .doc-callout-icon:hover {
+  background: color-mix(in oklab, var(--callout) 14%, transparent);
+}
+.doc-editor .doc-callout-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.doc-editor .doc-callout-body {
+  flex: 1;
+  min-width: 0;
+}
+.doc-editor .doc-callout-body > * + * {
+  margin-top: 0.4em;
+}
+
+/* Toggles: a caret, the first line, and what folds under it. */
+.doc-editor div[data-type="toggle"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35em;
+}
+.doc-editor .doc-toggle-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 0.2em;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.doc-editor .doc-toggle-button:hover {
+  background: var(--tray);
+  color: var(--ink);
+}
+.doc-editor .doc-toggle-button::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 6px solid currentColor;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  transition: transform var(--dur-state) var(--ease-out);
+}
+.doc-editor
+  div[data-type="toggle"][data-open="true"]
+  > .doc-toggle-button::before {
+  transform: rotate(90deg);
+}
+.doc-editor .doc-toggle-body {
+  flex: 1;
+  min-width: 0;
+}
+.doc-editor .doc-toggle-body > :first-child {
+  font-weight: 600;
+}
+.doc-editor .doc-toggle-body > * + * {
+  margin-top: 0.4em;
+}
+.doc-editor
+  div[data-type="toggle"][data-open="false"]
+  > .doc-toggle-body
+  > :not(:first-child) {
+  display: none;
+}
+
+/* Text colours and highlights. */
+.doc-editor span[data-color="gray"],
+.doc-swatch[data-color="gray"]:not(.is-highlight) {
+  color: var(--muted);
+}
+.doc-editor span[data-color="green"],
+.doc-swatch[data-color="green"]:not(.is-highlight) {
+  color: var(--moss);
+}
+.doc-editor span[data-color="blue"],
+.doc-swatch[data-color="blue"]:not(.is-highlight) {
+  color: var(--project-sky);
+}
+.doc-editor span[data-color="violet"],
+.doc-swatch[data-color="violet"]:not(.is-highlight) {
+  color: var(--prob);
+}
+.doc-editor span[data-color="amber"],
+.doc-swatch[data-color="amber"]:not(.is-highlight) {
+  color: var(--warn);
+}
+.doc-editor span[data-color="red"],
+.doc-swatch[data-color="red"]:not(.is-highlight) {
+  color: var(--danger);
+}
+.doc-editor mark {
+  color: inherit;
+  border-radius: 4px;
+  padding: 0.05em 0.15em;
+}
+.doc-editor mark[data-color="gray"],
+.is-highlight[data-color="gray"] {
+  background: var(--tray);
+}
+.doc-editor mark[data-color="green"],
+.is-highlight[data-color="green"] {
+  background: var(--moss-soft);
+}
+.doc-editor mark[data-color="blue"],
+.is-highlight[data-color="blue"] {
+  background: var(--project-sky-soft);
+}
+.doc-editor mark[data-color="violet"],
+.is-highlight[data-color="violet"] {
+  background: var(--prob-soft);
+}
+.doc-editor mark[data-color="amber"],
+.is-highlight[data-color="amber"] {
+  background: var(--warn-soft);
+}
+.doc-editor mark[data-color="red"],
+.is-highlight[data-color="red"] {
+  background: var(--danger-soft);
+}
+
+.doc-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-control);
+  background: currentColor;
+}
+.doc-swatch-dot[data-color="gray"] {
+  color: var(--muted);
+}
+.doc-swatch-dot[data-color="green"] {
+  color: var(--moss);
+}
+.doc-swatch-dot[data-color="blue"] {
+  color: var(--project-sky);
+}
+.doc-swatch-dot[data-color="violet"] {
+  color: var(--prob);
+}
+.doc-swatch-dot[data-color="amber"] {
+  color: var(--warn);
+}
+.doc-swatch-dot[data-color="red"] {
+  color: var(--danger);
+}
+.doc-swatch-dot.is-highlight {
+  border-radius: 4px;
+}
+
+.doc-editor pre > code {
+  display: block;
+  min-height: 1.65em;
+}
+
+/* A selected block (after a drag, or a divider clicked): Feutre, not the browser's blue. */
+.doc-editor .ProseMirror-selectednode {
+  outline: 2px solid color-mix(in oklab, var(--moss) 45%, transparent);
+  outline-offset: 3px;
+  border-radius: 6px;
 }

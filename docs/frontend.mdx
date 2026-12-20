@@ -67,12 +67,28 @@ features/docs/
     doc-tree.ts                nesting, ancestors, where a dropped page lands
     doc-icons.ts               the Phosphor icons offered for pages (ph:name ids)
   editor/
-    extension.ts               what one extension brings: schema, shortcuts, views, plugins
+    extension.ts               what one extension brings: schema, shortcuts, views, plugins,
+                               menu entries (blocks) and Markdown
     extensions/                one file per block or set of marks
-    doc-schema.ts              the schema and plugins built from the extensions, and its version
+    doc-schema.ts              the schema, plugins, menu blocks and Markdown codec built
+                               from the extensions, and the schema version
+    block-commands.ts          turning, inserting, moving and deleting blocks
+    doc-markdown.ts            Markdown in and out, and pasting Markdown as blocks
+    slash-menu.ts              the plugin that opens the / menu
+    code-highlighter.ts        highlight.js with the offered languages, loaded on demand
   hooks/                       the tree and its changes; one page, saved as it is written
   components/                  sidebar tree, page view, editor, sharing and trash dialogs
 ```
+
+Around the text, `components/editor-*.tsx` give the ways to shape it: the `/`
+menu, the toolbar over selected text (block type, marks, link, colour), the
+bubble on a link, the handle beside each block (`+`, drag, block menu) and the
+right-click menu (insert below, turn into, format, colour, duplicate, copy as
+Markdown, delete). They all offer the blocks the extensions declare, so a new
+block shows in every menu at once.
+
+The Docs tab loads on its first opening, and syntax highlighting with the first
+code block that has a language, so neither weighs on the rest of the app.
 
 The editor is ProseMirror, used as a library: every block is a `DocExtension`
 with its node or mark specs, its typed shortcuts (`# `, `- `, `[] `, `**bold**`),
