@@ -1,0 +1,209 @@
+/* The document as it reads: Feutre's type, generous rhythm, quiet blocks. */
+.doc-editor .ProseMirror {
+  outline: none;
+  min-height: 40vh;
+  padding-bottom: 30vh;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  caret-color: var(--moss);
+}
+
+.doc-editor .ProseMirror > * + * {
+  margin-top: 0.55em;
+}
+
+.doc-editor h1,
+.doc-editor h2,
+.doc-editor h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.doc-editor h1 {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  margin-top: 1.4em;
+}
+
+.doc-editor h2 {
+  font-size: 23px;
+  letter-spacing: -0.02em;
+  margin-top: 1.3em;
+}
+
+.doc-editor h3 {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  margin-top: 1.1em;
+}
+
+.doc-editor .ProseMirror > :first-child {
+  margin-top: 0;
+}
+
+.doc-editor ul,
+.doc-editor ol {
+  padding-left: 1.5em;
+}
+
+.doc-editor ul {
+  list-style: disc;
+}
+
+.doc-editor ol {
+  list-style: decimal;
+}
+
+.doc-editor li > p {
+  margin: 0;
+}
+
+.doc-editor li + li {
+  margin-top: 0.2em;
+}
+
+.doc-editor li::marker {
+  color: var(--muted);
+}
+
+.doc-editor ul[data-type="task-list"] {
+  list-style: none;
+  padding-left: 0.1em;
+}
+
+.doc-editor li[data-type="task-item"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+}
+
+.doc-editor li[data-type="task-item"] > input {
+  appearance: none;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 0.3em;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-control);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-state),
+    border-color var(--dur-state);
+}
+
+.doc-editor li[data-type="task-item"] > input:checked {
+  border-color: var(--moss);
+  background: var(--moss)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 13px no-repeat;
+}
+
+.doc-editor li[data-type="task-item"] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-editor li[data-checked="true"] > div {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-control);
+}
+
+.doc-editor blockquote {
+  border-left: 3px solid var(--moss);
+  padding-left: 1em;
+  color: var(--ink-2);
+}
+
+.doc-editor pre {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  background: var(--tray);
+  border-radius: var(--radius-sm);
+  padding: 0.9em 1.1em;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.doc-editor code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.doc-editor :not(pre) > code {
+  background: var(--tray);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+}
+
+.doc-editor hr {
+  border: 0;
+  height: 1px;
+  margin-block: 1.4em;
+  background: var(--line);
+}
+
+.doc-editor hr.ProseMirror-selectednode {
+  outline: 2px solid var(--moss);
+  outline-offset: 4px;
+}
+
+.doc-editor a {
+  color: var(--moss);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--moss) 45%, transparent);
+}
+
+.doc-editor strong {
+  font-weight: 700;
+}
+
+.doc-editor .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.doc-editor .ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+}
+
+.doc-editor .ProseMirror-gapcursor::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -2px;
+  width: 20px;
+  border-top: 1px solid var(--ink);
+  animation: doc-cursor-blink 1.1s steps(2, start) infinite;
+}
+
+.doc-editor .ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+@keyframes doc-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.doc-drop-cursor {
+  background: var(--moss);
+}
+
+.doc-editor .ProseMirror ::selection {
+  background: color-mix(in oklab, var(--moss) 22%, transparent);
+}
