@@ -1,7 +1,15 @@
+import { TextHOne, TextHThree, TextHTwo } from "@phosphor-icons/react"
 import { setBlockType } from "prosemirror-commands"
 import { textblockTypeInputRule } from "prosemirror-inputrules"
 
+import {
+  isBlock,
+  turnIntoTextblock,
+} from "@/features/docs/editor/block-commands"
 import type { DocExtension } from "@/features/docs/editor/extension"
+
+const icons = { 1: TextHOne, 2: TextHTwo, 3: TextHThree }
+const sizes = { 1: "Big", 2: "Medium", 3: "Small" }
 
 const levels = [1, 2, 3] as const
 
@@ -32,4 +40,32 @@ export const heading: DocExtension = {
       ])
     ),
   }),
+  blocks: (schema) =>
+    levels.map((level) => ({
+      id: `heading-${level}`,
+      label: `Heading ${level}`,
+      description: `${sizes[level]} section heading.`,
+      icon: icons[level],
+      keywords: `title h${level} section`,
+      shortcut: `${"#".repeat(level)} `,
+      apply: (view) => turnIntoTextblock(view, schema.nodes.heading, { level }),
+      isActive: (state) => isBlock(state, schema.nodes.heading, { level }),
+    })),
+  markdown: {
+    tokens: {
+      heading: {
+        block: "heading",
+        getAttrs: (token) => ({
+          level: Math.min(3, Number(token.tag.slice(1))),
+        }),
+      },
+    },
+    nodes: {
+      heading: (state, node) => {
+        state.write(`${"#".repeat(Number(node.attrs.level))} `)
+        state.renderInline(node)
+        state.closeBlock(node)
+      },
+    },
+  },
 }

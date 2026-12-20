@@ -1,17 +1,13 @@
 import { expect, test } from "@playwright/test"
 
-import { seedBoard, signIn } from "./support/seeded-board"
+import { createBlankPage, openDocs } from "./support/docs"
 
 test("a page written in the docs is still there after a reload", async ({
   page,
 }) => {
-  const seeded = await seedBoard(page, "BASIC")
-  await signIn(page, seeded)
-  await page.goto(`/app/projects/${seeded.projectId}/docs`)
+  await openDocs(page)
 
-  await page.getByRole("button", { name: "New", exact: true }).click()
-  await page.getByRole("menuitem", { name: "Blank page" }).click()
-  await page.waitForURL(/\/docs\/[0-9a-f-]{36}$/)
+  await createBlankPage(page)
 
   await page.getByLabel("Title", { exact: true }).fill("Launch spec")
   const content = page.getByRole("textbox", { name: /^Content of/ })
@@ -39,9 +35,7 @@ test("a page written in the docs is still there after a reload", async ({
 test("a page from a template goes to the trash and comes back", async ({
   page,
 }) => {
-  const seeded = await seedBoard(page, "BASIC")
-  await signIn(page, seeded)
-  await page.goto(`/app/projects/${seeded.projectId}/docs`)
+  await openDocs(page)
 
   await page.getByRole("button", { name: /^Meeting notes/ }).click()
   await page.waitForURL(/\/docs\/[0-9a-f-]{36}$/)

@@ -31,6 +31,7 @@ export function useDocPage(
   // point, so opening a page saves nothing.
   const [content, setContent] = useState<DocContent | null>(null)
   const [lock, setLock] = useState<DocPageLock>(null)
+  const [savedContent, setSavedContent] = useState<DocContent | null>(null)
   const revision = useRef(0)
 
   useEffect(() => {
@@ -72,6 +73,7 @@ export function useDocPage(
           revision.current
         )
         revision.current = saved.revision
+        setSavedContent(next)
       } catch (requestError) {
         if (requestError instanceof ApiError && requestError.status === 409) {
           setLock("conflict")
@@ -83,6 +85,20 @@ export function useDocPage(
   )
 
   const autosave = useAutosave(content, saveContent, { delay: 700 })
+  const hasUnsavedChanges =
+    content !== null && content !== savedContent && lock === null
+
+  // Leaving while a change waits to be saved asks first, and saves it meanwhile.
+  const { flush } = autosave
+  useEffect(() => {
+    if (!hasUnsavedChanges) return
+    const onLeave = (event: BeforeUnloadEvent) => {
+      void flush()
+      event.preventDefault()
+    }
+    window.addEventListener("beforeunload", onLeave)
+    return () => window.removeEventListener("beforeunload", onLeave)
+  }, [flush, hasUnsavedChanges])
 
   const updateDetails = useCallback(
     async (details: DocPageDetails) => {

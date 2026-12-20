@@ -1,12 +1,21 @@
 import { EditorState } from "prosemirror-state"
 import { EditorView } from "prosemirror-view"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
+import { BlockHandle } from "@/features/docs/components/editor-block-handle"
+import { EditorContextMenu } from "@/features/docs/components/editor-context-menu"
+import { SlashMenu } from "@/features/docs/components/editor-slash-menu"
+import {
+  FloatingToolbar,
+  LinkBubble,
+  type ToolbarPanel,
+} from "@/features/docs/components/editor-toolbar"
 import {
   buildDocNodeViews,
   buildDocPlugins,
   docSchema,
 } from "@/features/docs/editor/doc-schema"
+import { slashMenu, type SlashKeys } from "@/features/docs/editor/slash-menu"
 import { cn } from "@/lib/utils"
 import type { DocContent } from "@/types/doc"
 
@@ -27,7 +36,11 @@ const emptyDocument: DocContent = {
   content: [{ type: "paragraph" }],
 }
 
-/** The ProseMirror editor, built from the docs extensions. */
+/**
+ * The ProseMirror editor, built from the docs extensions, with what surrounds
+ * it: the `/` menu, the toolbar over selected text, the link bubble, the
+ * block handle and the right-click menu.
+ */
 export function DocEditor({
   initialContent,
   isEditable,
@@ -35,16 +48,20 @@ export function DocEditor({
   className,
   label,
 }: DocEditorProps) {
+  const frame = useRef<HTMLDivElement>(null)
   const mount = useRef<HTMLDivElement>(null)
-  const view = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
   const editable = useRef(isEditable)
+  const slashKeys = useRef<SlashKeys["current"]>(null)
+  const [view, setView] = useState<EditorView | null>(null)
+  const [state, setState] = useState<EditorState | null>(null)
+  const [panel, setPanel] = useState<ToolbarPanel>(null)
 
   useEffect(() => {
     onChangeRef.current = onChange
     editable.current = isEditable
-    view.current?.setProps({ editable: () => isEditable })
-  }, [isEditable, onChange])
+    view?.setProps({ editable: () => isEditable })
+  }, [isEditable, onChange, view])
 
   useEffect(() => {
     if (!mount.current) return
@@ -52,7 +69,7 @@ export function DocEditor({
     const editor = new EditorView(mount.current, {
       state: EditorState.create({
         doc: docSchema.nodeFromJSON(initialContent ?? emptyDocument),
-        plugins: buildDocPlugins(),
+        plugins: buildDocPlugins([slashMenu(slashKeys)]),
       }),
       nodeViews: buildDocNodeViews(),
       editable: () => editable.current,
@@ -64,20 +81,53 @@ export function DocEditor({
       dispatchTransaction(transaction) {
         const next = editor.state.apply(transaction)
         editor.updateState(next)
+        setState(next)
         if (transaction.docChanged) {
           onChangeRef.current(next.doc.toJSON() as DocContent)
         }
       },
     })
-    view.current = editor
+    setView(editor)
+    setState(editor.state)
+    // Escape in the text closes whatever panel the toolbar had open.
+    const onKey = (event: KeyboardEvent) =>
+      event.key === "Escape" && setPanel(null)
+    editor.dom.addEventListener("keydown", onKey)
 
     return () => {
+      editor.dom.removeEventListener("keydown", onKey)
       editor.destroy()
-      view.current = null
+      setView(null)
     }
     // The editor owns its document once created.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return <div ref={mount} className={cn("doc-editor", className)} />
+  return (
+    <EditorContextMenu
+      view={view}
+      state={state}
+      isEditable={isEditable}
+      onAddLink={() => setPanel("link")}
+    >
+      {/* The frame reaches into the left margin, where the block handle sits,
+          so moving to the handle keeps it shown. */}
+      <div ref={frame} className={cn("relative -ml-16 pl-16", className)}>
+        <div ref={mount} className="doc-editor" />
+        {view && state && isEditable ? (
+          <>
+            <BlockHandle view={view} frame={frame} />
+            <SlashMenu view={view} state={state} keysRef={slashKeys} />
+            <FloatingToolbar
+              view={view}
+              state={state}
+              panel={panel}
+              onPanel={setPanel}
+            />
+            <LinkBubble view={view} state={state} />
+          </>
+        ) : null}
+      </div>
+    </EditorContextMenu>
+  )
 }

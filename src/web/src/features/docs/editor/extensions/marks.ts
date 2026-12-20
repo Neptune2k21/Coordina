@@ -1,4 +1,5 @@
 import { toggleMark } from "prosemirror-commands"
+import { defaultMarkdownSerializer } from "prosemirror-markdown"
 import { InputRule } from "prosemirror-inputrules"
 import type { MarkType } from "prosemirror-model"
 
@@ -24,6 +25,21 @@ function markInputRule(pattern: RegExp, markType: MarkType) {
       .removeStoredMark(markType)
   })
 }
+
+/** The colours text and highlights take, drawn from the Feutre tokens. */
+export const docColors = [
+  { color: "gray", label: "Gray" },
+  { color: "green", label: "Green" },
+  { color: "blue", label: "Blue" },
+  { color: "violet", label: "Violet" },
+  { color: "amber", label: "Amber" },
+  { color: "red", label: "Red" },
+] as const
+
+export type DocColor = (typeof docColors)[number]["color"]
+
+const isDocColor = (value: string | null): value is DocColor =>
+  docColors.some((entry) => entry.color === value)
 
 /** Links people may follow: web, mail and paths inside Coordina, never scripts. */
 export function isSafeHref(href: string) {
@@ -102,6 +118,32 @@ export const marks: DocExtension = {
       parseDOM: [{ tag: "code" }],
       toDOM: () => ["code", 0],
     },
+    textColor: {
+      attrs: { color: { validate: "string" } },
+      parseDOM: [
+        {
+          tag: "span[data-color]",
+          getAttrs: (dom) => {
+            const color = dom.getAttribute("data-color")
+            return isDocColor(color) ? { color } : false
+          },
+        },
+      ],
+      toDOM: (mark) => ["span", { "data-color": String(mark.attrs.color) }, 0],
+    },
+    highlight: {
+      attrs: { color: { validate: "string" } },
+      parseDOM: [
+        {
+          tag: "mark",
+          getAttrs: (dom) => {
+            const color = dom.getAttribute("data-color") ?? "amber"
+            return isDocColor(color) ? { color } : false
+          },
+        },
+      ],
+      toDOM: (mark) => ["mark", { "data-color": String(mark.attrs.color) }, 0],
+    },
   },
   inputRules: (schema) => [
     markInputRule(/(^|[^*])(?:\*\*)([^*]+)(?:\*\*)$/, schema.marks.bold),
@@ -118,4 +160,41 @@ export const marks: DocExtension = {
     "Mod-Shift-s": toggleMark(schema.marks.strike),
     "Mod-e": toggleMark(schema.marks.code),
   }),
+  markdown: {
+    tokens: {
+      em: { mark: "italic" },
+      strong: { mark: "bold" },
+      s: { mark: "strike" },
+      code_inline: { mark: "code", noCloseToken: true },
+      link: {
+        mark: "link",
+        getAttrs: (token) => ({ href: token.attrGet("href") ?? "" }),
+      },
+    },
+    marks: {
+      italic: {
+        open: "*",
+        close: "*",
+        mixable: true,
+        expelEnclosingWhitespace: true,
+      },
+      bold: {
+        open: "**",
+        close: "**",
+        mixable: true,
+        expelEnclosingWhitespace: true,
+      },
+      strike: {
+        open: "~~",
+        close: "~~",
+        mixable: true,
+        expelEnclosingWhitespace: true,
+      },
+      underline: { open: "", close: "" },
+      textColor: { open: "", close: "" },
+      highlight: { open: "", close: "" },
+      code: defaultMarkdownSerializer.marks.code,
+      link: defaultMarkdownSerializer.marks.link,
+    },
+  },
 }

@@ -1,5 +1,5 @@
 import { ArrowLeft, Gear, Kanban, Notebook } from "@phosphor-icons/react"
-import { useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { NavLink } from "react-router"
 
 import { Tag } from "@/components/ui/badge"
@@ -20,8 +20,12 @@ import { ProjectSettings } from "@/features/projects/components/project-settings
 import { getProject } from "@/features/projects/project-api"
 import type { Project } from "@/types/project"
 import { ProjectBoard } from "@/features/board"
-import { DocsView } from "@/features/docs"
 import { useWorkspaces } from "@/features/workspaces"
+
+// The editor and its languages load when the Docs tab first opens.
+const DocsView = lazy(() =>
+  import("@/features/docs").then((docs) => ({ default: docs.DocsView }))
+)
 
 type ProjectShellProps = {
   projectId: string
@@ -166,12 +170,16 @@ export function ProjectShell({
         {view === "board" ? (
           <ProjectBoard project={project} workspace={activeWorkspace} />
         ) : view === "docs" ? (
-          <DocsView
-            projectId={project.id}
-            pageId={docPageId}
-            isReadOnly={project.status === "COMPLETED"}
-            onOpenPage={onOpenDocPage}
-          />
+          <Suspense
+            fallback={<Skeleton className="h-[560px] w-full rounded-xl" />}
+          >
+            <DocsView
+              projectId={project.id}
+              pageId={docPageId}
+              isReadOnly={project.status === "COMPLETED"}
+              onOpenPage={onOpenDocPage}
+            />
+          </Suspense>
         ) : (
           <ProjectSettings
             key={project.id}
