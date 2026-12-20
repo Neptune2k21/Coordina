@@ -2482,6 +2482,660 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/doc-templates": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List page templates
+     * @description Templates a new page can start from. Their content is filled in when a page is created from one.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocTemplateResponse"][]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get a page
+     * @description A page with its document and the revision to send back when saving. Changes nothing.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocPageResponse"]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    /**
+     * Move a page to the trash
+     * @description Moves a page and its subpages to the trash, from where they can be restored.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    /**
+     * Rename or restyle a page
+     * @description Changes a page's title, icon or width.
+     */
+    patch: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["UpdateDocPageRequest"]
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocPageSummaryResponse"]
+          }
+        }
+      }
+    }
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/content": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Save a page's document
+     * @description Replaces the document. Fails with 409 when the page was saved since BaseRevision, so no one's work is overwritten silently.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["SaveDocContentRequest"]
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocContentSavedResponse"]
+          }
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/move": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Move a page
+     * @description Puts a page under another parent or at another position; its subpages move with it.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["MoveDocPageRequest"]
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocPageSummaryResponse"]
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/duplicate": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Duplicate a page
+     * @description Copies a page and its subpages right after it.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocPageSummaryResponse"]
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/restore": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Restore a page from the trash
+     * @description Brings back a page and what went to the trash with it, last under its parent, or at the top level if the parent is gone.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocPageSummaryResponse"]
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/permanent": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Delete a page for good
+     * @description Deletes a page in the trash and what went with it. Only its author or the project's owners can.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/sharing": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get who has access to a page
+     * @description The page's general access and the people invited to it. Its author and the owners of the workspace and project always have full access.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocSharingResponse"]
+          }
+        }
+      }
+    }
+    /**
+     * Change who has access to a page
+     * @description Sets the general access and replaces the invited people. A subpage is never more open than the pages above it. Only the page's author and the owners can.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["UpdateDocSharingRequest"]
+        }
+      }
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocSharingResponse"]
+          }
+        }
+      }
+    }
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/favourite": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Add a page to favourites
+     * @description Adds the page to the user's favourites in this project.
+     */
+    put: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    post?: never
+    /**
+     * Remove a page from favourites
+     * @description Removes the page from the user's favourites.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/visit": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Record a visit
+     * @description Notes that the user opened the page, for their recent pages.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description No Content */
+        204: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get the documents tree
+     * @description The project's live pages and folders in tree order (each after its parent, siblings by position), with the user's favourites and recently opened pages.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocTreeResponse"]
+          }
+        }
+      }
+    }
+    put?: never
+    /**
+     * Create a page or folder
+     * @description Creates a page (optionally from a template) or a folder, under a parent or at the top level.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CreateDocPageRequest"]
+        }
+      }
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocPageResponse"]
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/trash": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List the trash
+     * @description Pages and folders put in the trash, latest first. Their subpages went with them and come back with them.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocPageSummaryResponse"][]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -3070,6 +3724,20 @@ export interface components {
       /** @default true */
       includeExampleCards: boolean
     }
+    CreateDocPageRequest: {
+      /** @enum {null|string} */
+      kind?: "PAGE" | "FOLDER" | null
+      /** Format: uuid */
+      parentId?: null | string
+      title?: null | string
+      icon?: null | string
+      /** @enum {null|string} */
+      template?: "SPEC" | "MEETING_NOTES" | "DECISION_RECORD" | "GUIDE" | null
+      /** @enum {null|string} */
+      access?: "PROJECT_EDIT" | "PROJECT_VIEW" | "INVITED_ONLY" | null
+      /** Format: int32 */
+      position?: null | number
+    }
     CreateProjectRequest: {
       name: string
       description: null | string
@@ -3092,12 +3760,86 @@ export interface components {
       email: string
       name: string
     }
+    DocContentSavedResponse: {
+      /** Format: int32 */
+      revision: number
+      /** Format: uuid */
+      updatedById: string
+      /** Format: date-time */
+      updatedAt: string
+    }
+    DocGrantRequest: {
+      /** Format: uuid */
+      userId?: null | string
+      /** @enum {null|string} */
+      permission?: "VIEW" | "EDIT" | "MANAGE" | null
+    }
+    DocGrantResponse: {
+      /** Format: uuid */
+      userId: string
+      /** @enum {string} */
+      permission: "VIEW" | "EDIT" | "MANAGE"
+    }
+    DocPageResponse: {
+      page: components["schemas"]["DocPageSummaryResponse"]
+      /** Format: int32 */
+      revision: number
+      /** Format: int32 */
+      schemaVersion: number
+      content: null | components["schemas"]["JsonElement"]
+    }
+    DocPageSummaryResponse: {
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      parentId: null | string
+      /** @enum {string} */
+      kind: "PAGE" | "FOLDER"
+      title: string
+      icon: null | string
+      /** @enum {string} */
+      width: "READABLE" | "FULL"
+      /** @enum {string} */
+      access: "PROJECT_EDIT" | "PROJECT_VIEW" | "INVITED_ONLY"
+      /** @enum {string} */
+      permission: "VIEW" | "EDIT" | "MANAGE"
+      /** Format: int32 */
+      position: number
+      /** Format: uuid */
+      createdById: string
+      /** Format: date-time */
+      createdAt: string
+      /** Format: uuid */
+      updatedById: string
+      /** Format: date-time */
+      updatedAt: string
+      /** Format: date-time */
+      trashedAt: null | string
+    }
+    DocSharingResponse: {
+      /** @enum {string} */
+      access: "PROJECT_EDIT" | "PROJECT_VIEW" | "INVITED_ONLY"
+      people: components["schemas"]["DocGrantResponse"][]
+    }
+    DocTemplateResponse: {
+      /** @enum {string} */
+      template: "SPEC" | "MEETING_NOTES" | "DECISION_RECORD" | "GUIDE"
+      name: string
+      description: string
+      icon: string
+    }
+    DocTreeResponse: {
+      pages: components["schemas"]["DocPageSummaryResponse"][]
+      favouriteIds: string[]
+      recentIds: string[]
+    }
     ErrorResponse: {
       message: string
     }
     JoinWorkspaceRequest: {
       inviteCode: string
     }
+    JsonElement: unknown
     LoginRequest: {
       email: string
       password: string
@@ -3105,6 +3847,12 @@ export interface components {
     MoveBoardCardRequest: {
       /** Format: uuid */
       listId: string
+    }
+    MoveDocPageRequest: {
+      /** Format: uuid */
+      parentId?: null | string
+      /** Format: int32 */
+      position?: null | number
     }
     MyWorkItemResponse: {
       project: components["schemas"]["MyWorkProjectResponse"]
@@ -3174,6 +3922,13 @@ export interface components {
       email: string
       password: string
     }
+    SaveDocContentRequest: {
+      content?: unknown
+      /** Format: int32 */
+      schemaVersion?: null | number
+      /** Format: int32 */
+      baseRevision?: null | number
+    }
     UpdateBoardCardCommentRequest: {
       body: null | string
     }
@@ -3205,6 +3960,17 @@ export interface components {
       taskStatus?: "TODO" | "IN_PROGRESS" | "DONE" | null
       /** Format: int32 */
       position?: null | number
+    }
+    UpdateDocPageRequest: {
+      title?: null | string
+      icon?: null | string
+      /** @enum {null|string} */
+      width?: "READABLE" | "FULL" | null
+    }
+    UpdateDocSharingRequest: {
+      /** @enum {null|string} */
+      access?: "PROJECT_EDIT" | "PROJECT_VIEW" | "INVITED_ONLY" | null
+      people?: null | components["schemas"]["DocGrantRequest"][]
     }
     UpdateProfileRequest: {
       name: string

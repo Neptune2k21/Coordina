@@ -3,6 +3,7 @@ using Coordina.Api.Core.Hosting;
 using Coordina.Api.Core.Modules;
 using Coordina.Api.Modules.Auth;
 using Coordina.Api.Modules.Boards;
+using Coordina.Api.Modules.Docs;
 using Coordina.Api.Modules.Health;
 using Coordina.Api.Modules.Insights;
 using Coordina.Api.Modules.Projects;
@@ -24,7 +25,8 @@ builder.Services.AddModules(
   new ProjectsModule(),
   new BoardsModule(),
   new InsightsModule(),
-  new WorkModule());
+  new WorkModule(),
+  new DocsModule());
 
 var app = builder.Build();
 
