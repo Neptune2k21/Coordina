@@ -6,7 +6,7 @@
 @import "@fontsource/fragment-mono";
 @import "./styles/tokens.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme {
   --font-display:
