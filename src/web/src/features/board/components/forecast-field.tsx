@@ -12,6 +12,8 @@ type ForecastFieldProps = {
   onTargetChange: (day: number) => void
   today: string
   height?: number
+  /** Keeps the axis reaching this day when the dots end sooner. */
+  lastDay?: number
 }
 
 const maxColumns = 46
@@ -23,11 +25,12 @@ export function ForecastField({
   onTargetChange,
   today,
   height = 200,
+  lastDay = 0,
 }: ForecastFieldProps) {
   const field = useRef<HTMLDivElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const start = Math.min(0, ...dots)
-  const end = Math.max(targetDay, ...dots) + 2
+  const end = Math.max(lastDay, targetDay, ...dots) + 2
   const step = Math.max(1, Math.ceil((end - start + 1) / maxColumns))
   const columns = Math.ceil((end - start + 1) / step)
   const columnOf = (day: number) => Math.floor((day - start) / step)
