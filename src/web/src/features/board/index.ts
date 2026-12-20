@@ -1,5 +1,6 @@
 export { ProjectBoard } from "@/features/board/components/project-board"
-export { ForecastDemo } from "@/features/board/components/forecast-demo"
+export { LaunchDemo } from "@/features/board/components/launch-demo"
+export { ProductFilm } from "@/features/board/components/product-film"
 export { MilestoneGlance } from "@/features/board/components/milestone-glance"
 export { BoardSettings } from "@/features/board/components/board-settings"
 export { ListPresetEditor } from "@/features/board/components/list-preset-editor"

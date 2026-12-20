@@ -4,8 +4,8 @@ import tokensCss from "./tokens.css?raw"
 
 type Rgba = [number, number, number, number]
 
-function readBlock(selector: string) {
-  const start = tokensCss.indexOf(`${selector} {`)
+function readBlock(opening: string) {
+  const start = tokensCss.indexOf(opening)
   const body = tokensCss.slice(start, tokensCss.indexOf("}", start))
   const values = new Map<string, string>()
 
@@ -16,10 +16,13 @@ function readBlock(selector: string) {
   return values
 }
 
-const light = readBlock(":root")
+const light = readBlock(":root {")
 const themes = {
   light,
-  dark: new Map([...light, ...readBlock(".dark")]),
+  dark: new Map([
+    ...light,
+    ...readBlock("@media (prefers-color-scheme: dark)"),
+  ]),
 }
 
 function rgba(hex: string): Rgba {
