@@ -18,8 +18,7 @@ internal sealed class DocPageGrantEntityConfiguration : IEntityTypeConfiguration
 
     builder.Property(grant => grant.Permission)
       .HasColumnName("permission")
-      .HasConversion(permission => EnumCode.Format(permission), value => EnumCode.Parse<DocPermission>(value))
-      .HasMaxLength(16)
+      .HasEnumCode(16)
       .IsRequired();
 
     builder.Property(grant => grant.CreatedAt).HasColumnName("created_at").IsRequired();

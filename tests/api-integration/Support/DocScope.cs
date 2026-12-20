@@ -8,32 +8,24 @@ public sealed class DocScope
 {
   private readonly ApiTestClient _api;
 
-  private DocScope(ApiTestClient api, AuthResponse owner, WorkspaceResponse workspace, ProjectResponse project)
+  private readonly ProjectScope _project;
+
+  private DocScope(ApiTestClient api, ProjectScope project)
   {
     _api = api;
-    Owner = owner;
-    Workspace = workspace;
-    Project = project;
+    _project = project;
   }
 
-  public AuthResponse Owner { get; }
+  public AuthResponse Owner => _project.Owner;
 
-  public WorkspaceResponse Workspace { get; }
+  public WorkspaceResponse Workspace => _project.Workspace;
 
-  public ProjectResponse Project { get; }
+  public ProjectResponse Project => _project.Project;
 
-  public string DocsPath => $"/workspaces/{Workspace.Id}/projects/{Project.Id}/docs";
+  public string DocsPath => $"{_project.ProjectPath}/docs";
 
-  public static async Task<DocScope> CreateAsync(ApiTestClient api)
-  {
-    ArgumentNullException.ThrowIfNull(api);
-
-    var owner = await api.RegisterAsync("Docs Owner");
-    var workspace = await api.CreateWorkspaceAsync(owner.AccessToken, "Docs Team");
-    var project = await api.CreateProjectAsync(owner.AccessToken, workspace.Id, "Docs");
-
-    return new DocScope(api, owner, workspace, project);
-  }
+  public static async Task<DocScope> CreateAsync(ApiTestClient api) =>
+    new(api, await ProjectScope.CreateAsync(api, "Docs"));
 
   public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, string? token = null) =>
     _api.SendAsync(method, $"{DocsPath}{path}", token ?? Owner.AccessToken, body);

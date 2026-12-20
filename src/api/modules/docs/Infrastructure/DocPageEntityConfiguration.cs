@@ -20,8 +20,7 @@ internal sealed class DocPageEntityConfiguration : IEntityTypeConfiguration<DocP
 
     builder.Property(page => page.Kind)
       .HasColumnName("kind")
-      .HasConversion(kind => EnumCode.Format(kind), value => EnumCode.Parse<DocPageKind>(value))
-      .HasMaxLength(16)
+      .HasEnumCode(16)
       .IsRequired();
 
     builder.Property(page => page.Title)
@@ -35,14 +34,12 @@ internal sealed class DocPageEntityConfiguration : IEntityTypeConfiguration<DocP
 
     builder.Property(page => page.Width)
       .HasColumnName("width")
-      .HasConversion(width => EnumCode.Format(width), value => EnumCode.Parse<DocPageWidth>(value))
-      .HasMaxLength(16)
+      .HasEnumCode(16)
       .IsRequired();
 
     builder.Property(page => page.Access)
       .HasColumnName("access")
-      .HasConversion(access => EnumCode.Format(access), value => EnumCode.Parse<DocPageAccess>(value))
-      .HasMaxLength(16)
+      .HasEnumCode(16)
       .IsRequired();
 
     builder.Property(page => page.Position).HasColumnName("position").IsRequired();

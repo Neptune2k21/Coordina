@@ -25,6 +25,20 @@ public sealed class DocTreeEndpointsTests(ApiTestApplicationFactory factory)
   }
 
   [Fact]
+  public async Task ConcurrentChanges_KeepPositionsWithoutGapsOrRepeats()
+  {
+    var docs = await DocScope.CreateAsync(Api);
+    var first = await docs.CreateAsync("First");
+
+    await Task.WhenAll(Enumerable.Range(0, 12).Select(index => index % 3 == 0
+      ? docs.SendForAsync<DocPageSummaryResponse>(HttpMethod.Post, $"/{first.Id}/move", new { position = index % 5 })
+      : docs.CreateAsync($"Page {index}", position: 0)));
+    var positions = (await docs.TreeAsync()).Pages.Select(page => page.Position).Order();
+
+    Assert.Equal(Enumerable.Range(0, 9), positions);
+  }
+
+  [Fact]
   public async Task Move_RefusesAPlaceInsideItself()
   {
     var docs = await DocScope.CreateAsync(Api);

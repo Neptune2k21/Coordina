@@ -42,10 +42,7 @@ internal sealed class BoardListEntityConfiguration
 
     builder.Property(list => list.TaskStatus)
       .HasColumnName("task_status")
-      .HasConversion(
-        status => EnumCode.Format(status),
-        value => EnumCode.Parse<BoardTaskStatus>(value))
-      .HasMaxLength(16)
+      .HasEnumCode(16)
       .IsRequired();
 
     builder.Property(list => list.CreatedAt)

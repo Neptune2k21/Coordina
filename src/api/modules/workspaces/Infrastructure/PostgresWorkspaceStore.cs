@@ -18,33 +18,11 @@ internal sealed class PostgresWorkspaceStore(CoordinaDbContext dbContext)
 
   private DbSet<WorkspaceInviteEntity> WorkspaceInvites => dbContext.Set<WorkspaceInviteEntity>();
 
-  public async Task<T> RunExclusiveAsync<T>(
+  public Task<T> RunExclusiveAsync<T>(
     Guid workspaceId,
     Func<CancellationToken, Task<T>> action,
-    CancellationToken cancellationToken)
-  {
-    ArgumentNullException.ThrowIfNull(action);
-
-    // Re-entrant like PostgresBoardStore.RunExclusiveAsync. The departure
-    // handlers of other modules write through the same context, so they join
-    // this transaction. The advisory key uses seed 1, boards use 0.
-    await using var transaction = dbContext.Database.CurrentTransaction is null
-      ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
-      : null;
-
-    await dbContext.Database.ExecuteSqlAsync(
-      $"SELECT pg_advisory_xact_lock(hashtextextended({workspaceId.ToString()}, 1))",
-      cancellationToken);
-
-    var result = await action(cancellationToken);
-
-    if (transaction is not null)
-    {
-      await transaction.CommitAsync(cancellationToken);
-    }
-
-    return result;
-  }
+    CancellationToken cancellationToken) =>
+    dbContext.RunExclusiveAsync("workspaces", workspaceId, action, cancellationToken);
 
   public async Task<Workspace> CreateAsync(
     string name,

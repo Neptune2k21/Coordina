@@ -1,4 +1,5 @@
 using Coordina.Api.Modules.Docs.Domain;
+using Coordina.Api.Shared.Ordering;
 
 namespace Coordina.Api.Modules.Docs.Application;
 
@@ -103,9 +104,10 @@ internal sealed class DocTree
       placements.AddRange(Renumber(page.ParentId, LiveChildren(page.ParentId).Where(sibling => sibling.Id != pageId)));
     }
 
-    var siblings = LiveChildren(parentId).Where(sibling => sibling.Id != pageId).ToList();
-    var index = Math.Clamp(position ?? siblings.Count, 0, siblings.Count);
-    siblings.Insert(index, page ?? throw new InvalidOperationException("Only known pages can be placed."));
+    var siblings = OrderedPositions.MoveTo(
+      LiveChildren(parentId),
+      page ?? throw new InvalidOperationException("Only known pages can be placed."),
+      position);
     placements.AddRange(Renumber(parentId, siblings));
 
     return placements;
@@ -118,7 +120,7 @@ internal sealed class DocTree
   public (int Position, IReadOnlyList<DocPlacement> Shifts) MakeRoom(Guid? parentId, int? position, int count = 1)
   {
     var siblings = LiveChildren(parentId);
-    var index = Math.Clamp(position ?? siblings.Count, 0, siblings.Count);
+    var index = OrderedPositions.Slot(position, siblings.Count);
 
     return (index, [.. siblings
       .Skip(index)
@@ -143,10 +145,9 @@ internal sealed class DocTree
       .Max();
 
   private static IReadOnlyList<DocPlacement> Renumber(Guid? parentId, IEnumerable<DocPage> siblings) =>
-    [.. siblings
-      .Select((sibling, index) => (sibling, index))
-      .Where(entry => entry.sibling.Position != entry.index || entry.sibling.ParentId != parentId)
-      .Select(entry => new DocPlacement(entry.sibling.Id, parentId, entry.index))];
+    [.. OrderedPositions
+      .Renumber(siblings, (sibling, index) => sibling.Position == index && sibling.ParentId == parentId)
+      .Select(entry => new DocPlacement(entry.Item.Id, parentId, entry.Position))];
 
   private void Collect(Guid pageId, Func<DocPage, bool> include, List<DocPage> into)
   {

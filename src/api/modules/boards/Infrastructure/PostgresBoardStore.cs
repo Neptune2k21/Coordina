@@ -37,36 +37,11 @@ internal sealed partial class PostgresBoardStore : IBoardStore
 
   private DbSet<BoardCardDependencyEntity> BoardCardDependencies => _dbContext.Set<BoardCardDependencyEntity>();
 
-  public async Task<T> RunExclusiveAsync<T>(
+  public Task<T> RunExclusiveAsync<T>(
     Guid boardId,
     Func<CancellationToken, Task<T>> action,
-    CancellationToken cancellationToken)
-  {
-    ArgumentNullException.ThrowIfNull(action);
-
-    // Re-entrant: a caller already holding the lock reuses its transaction, and
-    // PostgreSQL lets a session take the same advisory lock again.
-    await using var transaction = _dbContext.Database.CurrentTransaction is null
-      ? await _dbContext.Database.BeginTransactionAsync(cancellationToken)
-      : null;
-
-    // An advisory lock only makes other RunExclusiveAsync callers wait for this
-    // board. Locking the board row would also block unrelated writes, and could
-    // deadlock with writes that update a card and then its board. The lock is
-    // released when the transaction ends.
-    await _dbContext.Database.ExecuteSqlAsync(
-      $"SELECT pg_advisory_xact_lock(hashtextextended({boardId.ToString()}, 0))",
-      cancellationToken);
-
-    var result = await action(cancellationToken);
-
-    if (transaction is not null)
-    {
-      await transaction.CommitAsync(cancellationToken);
-    }
-
-    return result;
-  }
+    CancellationToken cancellationToken) =>
+    _dbContext.RunExclusiveAsync("boards", boardId, action, cancellationToken);
 
   public async Task<ProjectBoard?> CreateAsync(
     Guid workspaceId,

@@ -15,32 +15,11 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
 
   private DbSet<DocPageGrantEntity> Grants => dbContext.Set<DocPageGrantEntity>();
 
-  public async Task<T> RunExclusiveAsync<T>(
+  public Task<T> RunExclusiveAsync<T>(
     Guid projectId,
     Func<CancellationToken, Task<T>> action,
-    CancellationToken cancellationToken)
-  {
-    ArgumentNullException.ThrowIfNull(action);
-
-    await using var transaction = dbContext.Database.CurrentTransaction is null
-      ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
-      : null;
-
-    // Only other tree changes of this project wait; the key differs from the
-    // boards' locks, which hash a board id alone.
-    await dbContext.Database.ExecuteSqlAsync(
-      $"SELECT pg_advisory_xact_lock(hashtextextended({"docs:" + projectId}, 0))",
-      cancellationToken);
-
-    var result = await action(cancellationToken);
-
-    if (transaction is not null)
-    {
-      await transaction.CommitAsync(cancellationToken);
-    }
-
-    return result;
-  }
+    CancellationToken cancellationToken) =>
+    dbContext.RunExclusiveAsync("docs", projectId, action, cancellationToken);
 
   public async Task<DocTree> LoadTreeAsync(Guid projectId, CancellationToken cancellationToken) =>
     new(await Select(Pages.AsNoTracking().Where(page => page.ProjectId == projectId))
