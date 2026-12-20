@@ -11,7 +11,8 @@ export const featureDependencies = {
   auth: [],
   workspaces: ["auth"],
   board: ["auth", "workspaces"],
-  projects: ["auth", "workspaces", "board"],
+  docs: ["auth", "workspaces"],
+  projects: ["auth", "workspaces", "board", "docs"],
   work: ["auth", "workspaces", "board", "projects"],
 }
 

@@ -1,4 +1,4 @@
-import { ArrowLeft, Gear, Kanban } from "@phosphor-icons/react"
+import { ArrowLeft, Gear, Kanban, Notebook } from "@phosphor-icons/react"
 import { useCallback, useEffect, useState } from "react"
 import { NavLink } from "react-router"
 
@@ -20,16 +20,19 @@ import { ProjectSettings } from "@/features/projects/components/project-settings
 import { getProject } from "@/features/projects/project-api"
 import type { Project } from "@/types/project"
 import { ProjectBoard } from "@/features/board"
+import { DocsView } from "@/features/docs"
 import { useWorkspaces } from "@/features/workspaces"
 
 type ProjectShellProps = {
   projectId: string
   view: ProjectView
+  /** The document open in the Docs view, if any. */
+  docPageId?: string
+  onOpenDocPage: (pageId: string | null) => void
   onBack: () => void
 }
 
-// Docs is not here: it is a product of its own, not a v0 screen.
-type ProjectView = "board" | "settings"
+type ProjectView = "board" | "docs" | "settings"
 
 const views: Array<{
   id: ProjectView
@@ -38,10 +41,17 @@ const views: Array<{
   icon: React.ComponentType<{ className?: string }>
 }> = [
   { id: "board", label: "Board", path: "", icon: Kanban },
+  { id: "docs", label: "Docs", path: "/docs", icon: Notebook },
   { id: "settings", label: "Settings", path: "/settings", icon: Gear },
 ]
 
-export function ProjectShell({ projectId, view, onBack }: ProjectShellProps) {
+export function ProjectShell({
+  projectId,
+  view,
+  docPageId,
+  onOpenDocPage,
+  onBack,
+}: ProjectShellProps) {
   const { session } = useAuth()
   const { activeWorkspace, activeWorkspaceId } = useWorkspaces()
   const [project, setProject] = useState<Project | null>(null)
@@ -155,6 +165,13 @@ export function ProjectShell({ projectId, view, onBack }: ProjectShellProps) {
       <div className="min-w-0">
         {view === "board" ? (
           <ProjectBoard project={project} workspace={activeWorkspace} />
+        ) : view === "docs" ? (
+          <DocsView
+            projectId={project.id}
+            pageId={docPageId}
+            isReadOnly={project.status === "COMPLETED"}
+            onOpenPage={onOpenDocPage}
+          />
         ) : (
           <ProjectSettings
             key={project.id}

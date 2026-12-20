@@ -58,6 +58,33 @@ features/board/
 Workflow state comes from each list's `taskStatus`. List titles are display text
 only.
 
+`src/web/src/features/docs` holds the documents space and its editor:
+
+```text
+features/docs/
+  api/docs-api.ts              HTTP calls only
+  model/
+    doc-tree.ts                nesting, ancestors, where a dropped page lands
+    doc-icons.ts               the Phosphor icons offered for pages (ph:name ids)
+  editor/
+    extension.ts               what one extension brings: schema, shortcuts, views, plugins
+    extensions/                one file per block or set of marks
+    doc-schema.ts              the schema and plugins built from the extensions, and its version
+  hooks/                       the tree and its changes; one page, saved as it is written
+  components/                  sidebar tree, page view, editor, sharing and trash dialogs
+```
+
+The editor is ProseMirror, used as a library: every block is a `DocExtension`
+with its node or mark specs, its typed shortcuts (`# `, `- `, `[] `, `**bold**`),
+its keys and, when it needs one, a node view. Two extensions binding the same
+key are tried in the order of `docExtensions`. `docSchemaVersion` must match the
+API's; change it, with a migration, whenever a stored document would read
+differently.
+
+A page saves a moment after each change, from the revision it was loaded at. If
+someone saved in between, the API refuses the save and the page asks for a
+reload instead of overwriting their work. Opening a page saves nothing.
+
 ## Frontend architecture
 
 The web application mirrors the API's feature-oriented structure with shared contracts and infrastructure:

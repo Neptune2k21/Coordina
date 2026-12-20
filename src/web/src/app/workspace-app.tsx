@@ -69,6 +69,10 @@ function WorkspaceAppContent() {
         <Route path="projects" element={<ProjectsRoute />} />
         <Route path="projects/:projectId" element={<ProjectRoute />} />
         <Route path="projects/:projectId/:view" element={<ProjectRoute />} />
+        <Route
+          path="projects/:projectId/docs/:pageId"
+          element={<ProjectRoute />}
+        />
         <Route path="settings" element={<SettingsRoute />} />
         <Route
           path="workspace-settings"
@@ -111,9 +115,10 @@ function ProjectsRoute() {
 
 function ProjectRoute() {
   const navigate = useNavigate()
-  const { projectId = "", view } = useParams()
+  const { projectId = "", view, pageId } = useParams()
+  const isDocs = view === "docs" || pageId !== undefined
 
-  if (view !== undefined && view !== "settings") {
+  if (view !== undefined && view !== "settings" && view !== "docs") {
     return <Navigate to={`/app/projects/${projectId}`} replace />
   }
 
@@ -121,7 +126,11 @@ function ProjectRoute() {
     <ProjectShell
       key={projectId}
       projectId={projectId}
-      view={view === "settings" ? "settings" : "board"}
+      view={isDocs ? "docs" : view === "settings" ? "settings" : "board"}
+      docPageId={pageId}
+      onOpenDocPage={(id) =>
+        void navigate(`/app/projects/${projectId}/docs${id ? `/${id}` : ""}`)
+      }
       onBack={() => void navigate("/app/projects")}
     />
   )
