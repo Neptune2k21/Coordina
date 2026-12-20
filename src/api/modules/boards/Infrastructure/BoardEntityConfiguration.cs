@@ -32,10 +32,7 @@ internal sealed class BoardEntityConfiguration
 
     builder.Property(board => board.Template)
       .HasColumnName("template")
-      .HasConversion(
-        template => EnumCode.Format(template),
-        value => EnumCode.Parse<BoardTemplate>(value))
-      .HasMaxLength(24)
+      .HasEnumCode(24)
       .IsRequired();
 
     builder.Property(board => board.CreatedAt)

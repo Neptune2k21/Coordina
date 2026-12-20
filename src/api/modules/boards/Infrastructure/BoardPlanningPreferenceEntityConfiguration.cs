@@ -24,14 +24,7 @@ internal sealed class BoardPlanningPreferenceEntityConfiguration
 
     builder.Property(preference => preference.MaxSize)
       .HasColumnName("max_size")
-      .HasConversion(
-        size => size == null
-          ? null
-          : EnumCode.Format(size.Value),
-        value => string.IsNullOrWhiteSpace(value)
-          ? null
-          : EnumCode.Parse<CardSize>(value))
-      .HasMaxLength(4);
+      .HasEnumCode(4);
 
     builder.Property(preference => preference.Context)
       .HasColumnName("context")

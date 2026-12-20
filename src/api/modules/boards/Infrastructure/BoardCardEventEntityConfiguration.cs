@@ -32,10 +32,7 @@ internal sealed class BoardCardEventEntityConfiguration
 
     builder.Property(cardEvent => cardEvent.Kind)
       .HasColumnName("kind")
-      .HasConversion(
-        kind => EnumCode.Format(kind),
-        value => EnumCode.Parse<BoardCardEventKind>(value))
-      .HasMaxLength(24)
+      .HasEnumCode(24)
       .IsRequired();
 
     builder.Property(cardEvent => cardEvent.FromValue)

@@ -140,16 +140,18 @@ src/api/modules/<feature>
 
 Modules build on two foundation layers instead of re-implementing plumbing:
 `src/api/core` (module contract, results, HTTP mapping, current user,
-persistence) and `src/api/shared` (validation, text and enum helpers). See
-`docs/architecture.mdx` for the full list.
+persistence, exclusive locks) and `src/api/shared` (business building blocks:
+validation, text, enum codes, ordering). See `docs/architecture.mdx` for the
+full list. When a second module needs something a module wrote for itself,
+move it to `shared` (or `core` if it is plumbing) instead of copying it.
 
 When adding backend behavior:
 
 1. Put business rules in `Application`.
 2. Keep HTTP request and response shapes in `Contracts`.
-3. Keep EF entities, their `IEntityTypeConfiguration`, and database queries in `Infrastructure`.
+3. Keep EF entities, their `IEntityTypeConfiguration`, and database queries in `Infrastructure`. Store enum columns with `HasEnumCode(maxLength)`, and serialize writes that read then change shared state (such as positions) with `RunExclusiveAsync(scope, id, …)`.
 4. Return `Result`/`Result<T>` from services (`return Error.NotFound();`) instead of throwing for normal user-facing outcomes.
-5. Build field errors with `ValidationErrors` (`Required`, `MaxLength`, `Code<TEnum>` for enum fields), normalize input with `TextNormalizer`, and format enums with `EnumCode`.
+5. Build field errors with `ValidationErrors` (`Required`, `MaxLength`, `Code<TEnum>` for enum fields), normalize input with `TextNormalizer`, format enums with `EnumCode`, and keep user-ordered items with `OrderedPositions`.
 6. Map endpoint groups with `MapApiGroup`, which requires an authenticated user. Mark public endpoints with `AllowAnonymous()` and add them to `EndpointAuthorizationTests`.
 7. In endpoints, take `CurrentUser` and map results with `ToOkResult`, `ToCreatedResult`, or `ToNoContentResult`.
 8. Inject `TimeProvider` instead of reading `DateTimeOffset.UtcNow`.

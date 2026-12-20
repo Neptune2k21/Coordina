@@ -27,10 +27,7 @@ internal sealed class WorkspaceMemberEntityConfiguration
 
     builder.Property(member => member.Role)
       .HasColumnName("role")
-      .HasConversion(
-        role => EnumCode.Format(role),
-        value => EnumCode.Parse<WorkspaceRole>(value))
-      .HasMaxLength(16)
+      .HasEnumCode(16)
       .IsRequired();
 
     builder.Property(member => member.JoinedAt)

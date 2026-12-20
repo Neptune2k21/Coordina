@@ -46,28 +46,14 @@ internal sealed class BoardCardEntityConfiguration
 
     builder.Property(card => card.Priority)
       .HasColumnName("priority")
-      .HasConversion(
-        priority => priority == null
-          ? null
-          : EnumCode.Format(priority.Value),
-        value => string.IsNullOrWhiteSpace(value)
-          ? null
-          : EnumCode.Parse<BoardCardPriority>(value))
-      .HasMaxLength(12);
+      .HasEnumCode(12);
 
     builder.Property(card => card.DueDate)
       .HasColumnName("due_date");
 
     builder.Property(card => card.Size)
       .HasColumnName("size")
-      .HasConversion(
-        size => size == null
-          ? null
-          : EnumCode.Format(size.Value),
-        value => string.IsNullOrWhiteSpace(value)
-          ? null
-          : EnumCode.Parse<CardSize>(value))
-      .HasMaxLength(4);
+      .HasEnumCode(4);
 
     builder.Property(card => card.MilestoneDate)
       .HasColumnName("milestone_date");

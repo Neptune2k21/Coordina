@@ -1,0 +1,119 @@
+---
+title: "Documents"
+description: "A project's pages and folders: the tree, documents, the trash, favourites and templates."
+---
+
+Each project has its own documents: pages and folders in a tree, as deep as ten
+levels. A page holds a document; a folder only groups pages. Every route lives
+under the project and starts from its access rules: a completed project is
+read-only and non-members get `404`. Within the project, each page says who may
+use it (see [Sharing](#sharing)).
+
+## API surface
+
+```http
+GET    /doc-templates
+GET    /workspaces/{workspaceId}/projects/{projectId}/docs
+POST   /workspaces/{workspaceId}/projects/{projectId}/docs
+       { "title": "Checkout spec", "parentId": "…", "template": "SPEC" }
+GET    /workspaces/{workspaceId}/projects/{projectId}/docs/trash
+GET    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}
+PATCH  /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}
+       { "title": "Checkout", "icon": "ph:shopping-cart", "width": "FULL" }
+PUT    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/content
+       { "content": { "type": "doc", "content": [] }, "schemaVersion": 1, "baseRevision": 3 }
+POST   /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/move
+       { "parentId": "…", "position": 0 }
+POST   /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/duplicate
+DELETE /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}
+POST   /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/restore
+DELETE /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/permanent
+PUT    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/favourite
+DELETE /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/favourite
+POST   /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/visit
+GET    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/sharing
+PUT    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/sharing
+       { "access": "INVITED_ONLY", "people": [{ "userId": "…", "permission": "EDIT" }] }
+```
+
+## Sharing
+
+Each page has a general access, for everyone in the project:
+
+| Access | Everyone in the project |
+| --- | --- |
+| `PROJECT_EDIT` (default) | reads and edits |
+| `PROJECT_VIEW` | reads |
+| `INVITED_ONLY` | sees nothing |
+
+People can also be invited to a page, with `VIEW` or `EDIT`; an invitation only
+ever adds to the general access. A page with `INVITED_ONLY` and nobody invited
+is private to its author.
+
+What a user may do with a page is the lowest of what they may do with it and
+with every page above it: a subpage is never more open than its parents, so a
+private page hides everything inside it, and an invitation to a page opens its
+subpages too.
+
+| Permission | Allows |
+| --- | --- |
+| `VIEW` | reading the page, adding it to favourites |
+| `EDIT` | and editing, moving, duplicating into, trashing and restoring it |
+| `MANAGE` | and changing who has access, deleting it for good |
+
+The page's author has `MANAGE` on it. **Owners of the workspace and of the
+project have `MANAGE` on every page**, private ones included. Every page in a
+response carries its `access` and the signed-in user's `permission`, so a
+client can show what is allowed.
+
+Pages a user may not see are left out everywhere (tree, trash, favourites,
+recent pages) and answer `404`; a page they may see but not change answers
+`403`. Positions sent by a client count only the siblings it sees, so hidden
+pages keep their place. When a member leaves the workspace, their invitations
+are withdrawn.
+
+## The tree
+
+`GET .../docs` returns the live pages in tree order: each page after its
+parent, siblings by `position`. It also returns the signed-in user's
+favourites and their eight most recently opened pages (recorded by
+`POST .../visit`), so a sidebar renders from one request.
+
+Creating or moving a page without a `position` puts it last among its
+siblings; with one, the siblings after it shift down. A page cannot move
+into itself or one of its subpages, and its subpages always move with it.
+
+## Documents
+
+A page's `content` is the editor's JSON: a node of type `doc` whose nodes each
+have a `type` and may have `attrs`, `marks`, `text` (text nodes only) and
+`content`. The API refuses anything else, documents over 2 MB and nesting
+deeper than 64 levels. Which node types exist is the editor's schema;
+`schemaVersion` names it, and a save in another version is refused, so an
+outdated editor cannot write an older shape.
+
+Every save sends `baseRevision`, the revision the editor started from. If
+someone saved in between, the API answers `409` instead of overwriting their
+work; reload the page to continue from the latest revision.
+
+## Trash
+
+Deleting a page moves it to the trash with its subpages. `GET .../trash` lists
+what was put there, latest first; restoring a page brings back what went with
+it, last under its parent, or at the top level if the parent is gone. A
+subpage trashed on its own stays in the trash until restored itself.
+
+Only a page in the trash can be deleted for good, by someone with `MANAGE` on it.
+
+## Icons
+
+A page's icon is an icon id, `set:name` in kebab case, as
+[Iconify](https://iconify.design) names them. Only Phosphor icons (`ph:`) are
+accepted, the set the whole interface draws with, so pages look like the rest
+of Coordina. Emoji and free text are refused.
+
+## Templates
+
+`GET /doc-templates` lists the templates a page can start from: spec, meeting
+notes, decision record and guide. A page created from one takes its document,
+and its name and icon unless the request gives them.

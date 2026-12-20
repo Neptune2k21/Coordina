@@ -13,7 +13,7 @@ and a native C++ graph engine handles dependency analysis behind a stable C ABI.
 src/
   api/            ASP.NET Core API (modular monolith)
     core/          Kernel every module plugs into (modules, results, HTTP, security, persistence)
-    shared/        Pure helpers reused by modules (validation, text, enum codes)
+    shared/        Business building blocks reused by modules (validation, text, enum codes, ordering)
     modules/
       auth/        Accounts, JWT issuance, password hashing
       workspaces/  Tenancy, membership, invites
@@ -21,6 +21,7 @@ src/
       boards/      Boards, lists with workflow status, cards (single source of project work)
       insights/    What the engine makes of a board: plan, advice, what-if, learning
       work/        "My work": a user's cards across a workspace, ranked by the boards' planning
+      docs/        A project's pages and folders, with sharing per page
       health/      Liveness and readiness (database) checks
   graph-engine/   C++20 native library (forecasts, plans, advice, learned durations)
   web/            React + Vite application
@@ -48,15 +49,19 @@ and the primitives every endpoint relies on:
 | `Http` | `MapApiGroup` (authenticated by default) and `ToOkResult`, `ToCreatedResult`, `ToNoContentResult`: the only result-to-HTTP mapping |
 | `Security` | `CurrentUser`, bound straight from the validated JWT as an endpoint parameter |
 | `Time` | `GetUtcToday` for date rules on top of the injected `TimeProvider` |
-| `Persistence` | `CoordinaDbContext`, Postgres options and the EF migrations |
+| `Persistence` | `CoordinaDbContext`, Postgres options, the EF migrations, and `RunExclusiveAsync`: a transaction holding an advisory lock on one resource (`"boards"`, `boardId`), for writes that read then change shared state such as positions |
 | `Configuration` | `.env` loading |
 
-**`src/api/shared` is the toolbox.** Helpers with no infrastructure dependency:
-`ValidationErrors` (field errors with the API's standard wording, including
-enum fields whose "must be A, B, or C" message is generated from the enum),
-`TextNormalizer` (trim-to-null, distinct non-blank lists) and `EnumCode`
-(UPPER_SNAKE_CASE codes such as `IN_PROGRESS`, used for API payloads and
-database columns alike).
+**`src/api/shared` is the toolbox.** Business building blocks every module can
+reuse, so the same rule is written once:
+
+| Folder | Provides |
+| --- | --- |
+| `Validation` | `ValidationErrors`: field errors with the API's standard wording, including enum fields whose "must be A, B, or C" message is generated from the enum |
+| `Text` | `TextNormalizer`: trim-to-null, distinct non-blank lists |
+| `Enums` | `EnumCode`: UPPER_SNAKE_CASE codes such as `IN_PROGRESS`, for API payloads and database columns alike; `HasEnumCode(maxLength)` stores an enum column that way |
+| `Ordering` | `OrderedPositions`: positions from 0 without gaps for user-ordered items (`Slot`, `MoveTo`, `Renumber`), used by board lists and document pages |
+| `OpenApi` | `EnumCodes<T>`: lists an enum's codes in the OpenAPI schema |
 
 ## Repository structure
 

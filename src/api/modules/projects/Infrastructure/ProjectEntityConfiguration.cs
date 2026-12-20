@@ -48,10 +48,7 @@ internal sealed class ProjectEntityConfiguration
 
     builder.Property(project => project.Status)
       .HasColumnName("status")
-      .HasConversion(
-        status => EnumCode.Format(status),
-        value => EnumCode.Parse<ProjectStatus>(value))
-      .HasMaxLength(16)
+      .HasEnumCode(16)
       .IsRequired();
 
     builder.Property(project => project.CreatedAt)

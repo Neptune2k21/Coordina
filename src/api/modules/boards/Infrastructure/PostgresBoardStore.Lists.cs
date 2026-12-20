@@ -1,6 +1,7 @@
 using Coordina.Api.Modules.Boards.Application;
 using Coordina.Api.Modules.Boards.Domain;
 using Microsoft.EntityFrameworkCore;
+using Coordina.Api.Shared.Ordering;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
@@ -121,9 +122,7 @@ internal sealed partial class PostgresBoardStore
     list.Title = update.Title;
     list.TaskStatus = update.TaskStatus;
     list.UpdatedAt = updatedAt;
-    lists.Remove(list);
-    lists.Insert(Math.Clamp(update.Position, 0, lists.Count), list);
-    Renumber(lists);
+    Renumber(OrderedPositions.MoveTo(lists, list, update.Position));
 
     if (update.CardCompletion is { } completion)
     {
@@ -242,11 +241,11 @@ internal sealed partial class PostgresBoardStore
       .ThenBy(list => list.CreatedAt)
       .ToListAsync(cancellationToken);
 
-  private static void Renumber(List<BoardListEntity> lists)
+  private static void Renumber(IEnumerable<BoardListEntity> lists)
   {
-    for (var position = 0; position < lists.Count; position++)
+    foreach (var (list, position) in OrderedPositions.Renumber(lists, (list, index) => list.Position == index))
     {
-      lists[position].Position = position;
+      list.Position = position;
     }
   }
 

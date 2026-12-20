@@ -10,30 +10,25 @@ public sealed class BoardScope
 {
   private readonly ApiTestClient _api;
 
-  private BoardScope(
-    ApiTestClient api,
-    AuthResponse owner,
-    WorkspaceResponse workspace,
-    ProjectResponse project,
-    BoardResponse board)
+  private readonly ProjectScope _project;
+
+  private BoardScope(ApiTestClient api, ProjectScope project, BoardResponse board)
   {
     _api = api;
-    Owner = owner;
-    Workspace = workspace;
-    Project = project;
+    _project = project;
     Board = board;
   }
 
-  public AuthResponse Owner { get; }
+  public AuthResponse Owner => _project.Owner;
 
-  public WorkspaceResponse Workspace { get; }
+  public WorkspaceResponse Workspace => _project.Workspace;
 
-  public ProjectResponse Project { get; }
+  public ProjectResponse Project => _project.Project;
 
   /// <summary>The board as it was created.</summary>
   public BoardResponse Board { get; }
 
-  public string ProjectPath => $"/workspaces/{Workspace.Id}/projects/{Project.Id}";
+  public string ProjectPath => _project.ProjectPath;
 
   public string BoardPath => $"{ProjectPath}/boards/{Board.Id}";
 
@@ -51,12 +46,10 @@ public sealed class BoardScope
   {
     ArgumentNullException.ThrowIfNull(api);
 
-    var owner = await api.RegisterAsync("Board Owner");
-    var workspace = await api.CreateWorkspaceAsync(owner.AccessToken, "Board Team");
-    var project = await api.CreateProjectAsync(owner.AccessToken, workspace.Id, "Board");
-    var board = await api.CreateBoardAsync(owner.AccessToken, workspace.Id, project.Id, template, customListTitles);
+    var project = await ProjectScope.CreateAsync(api, "Board");
+    var board = await api.CreateBoardAsync(project.Owner.AccessToken, project.Workspace.Id, project.Project.Id, template, customListTitles);
 
-    return new BoardScope(api, owner, workspace, project, board);
+    return new BoardScope(api, project, board);
   }
 
   public Task<AuthResponse> AddMemberAsync() => _api.AddMemberAsync(Owner.AccessToken, Workspace.Id);
