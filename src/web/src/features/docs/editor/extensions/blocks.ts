@@ -1,11 +1,13 @@
-import { setBlockType, wrapIn } from "prosemirror-commands"
-import {
-  InputRule,
-  textblockTypeInputRule,
-  wrappingInputRule,
-} from "prosemirror-inputrules"
+import { Minus, Quotes } from "@phosphor-icons/react"
+import { wrapIn } from "prosemirror-commands"
+import { InputRule, wrappingInputRule } from "prosemirror-inputrules"
 import { TextSelection } from "prosemirror-state"
 
+import {
+  insertLeaf,
+  isInside,
+  wrapInto,
+} from "@/features/docs/editor/block-commands"
 import type { DocExtension } from "@/features/docs/editor/extension"
 
 /** Quotes, typed with `>` and a space. */
@@ -24,45 +26,25 @@ export const blockquote: DocExtension = {
     wrappingInputRule(/^\s*>\s$/, schema.nodes.blockquote),
   ],
   keymap: (schema) => ({ "Mod-Shift-b": wrapIn(schema.nodes.blockquote) }),
-}
-
-/** Code, typed with three backticks; an optional language follows them. */
-export const codeBlock: DocExtension = {
-  name: "codeBlock",
-  nodes: {
-    codeBlock: {
-      group: "block",
-      content: "text*",
-      marks: "",
-      code: true,
-      defining: true,
-      attrs: { language: { default: null } },
-      parseDOM: [
-        {
-          tag: "pre",
-          preserveWhitespace: "full",
-          getAttrs: (dom) => ({ language: dom.dataset.language ?? null }),
-        },
-      ],
-      toDOM: (node) => [
-        "pre",
-        node.attrs.language
-          ? { "data-language": String(node.attrs.language) }
-          : {},
-        ["code", 0],
-      ],
+  blocks: (schema) => [
+    {
+      id: "quote",
+      label: "Quote",
+      description: "Words someone said or wrote.",
+      icon: Quotes,
+      keywords: "blockquote citation",
+      shortcut: "> ",
+      apply: (view) => wrapInto(view, schema.nodes.blockquote),
+      isActive: (state) => isInside(state, schema.nodes.blockquote),
+    },
+  ],
+  markdown: {
+    tokens: { blockquote: { block: "blockquote" } },
+    nodes: {
+      blockquote: (state, node) =>
+        state.wrapBlock("> ", null, node, () => state.renderContent(node)),
     },
   },
-  inputRules: (schema) => [
-    textblockTypeInputRule(
-      /^```([a-z0-9+#-]*)\s$/i,
-      schema.nodes.codeBlock,
-      (match) => ({
-        language: match[1] || null,
-      })
-    ),
-  ],
-  keymap: (schema) => ({ "Mod-Alt-c": setBlockType(schema.nodes.codeBlock) }),
 }
 
 /** A divider, typed with three dashes. */
@@ -88,4 +70,25 @@ export const horizontalRule: DocExtension = {
       )
     }),
   ],
+  blocks: (schema) => [
+    {
+      id: "divider",
+      label: "Divider",
+      description: "A line between sections.",
+      icon: Minus,
+      keywords: "separator line rule hr",
+      shortcut: "---",
+      apply: (view) => insertLeaf(view, schema.nodes.horizontalRule),
+      isActive: () => false,
+    },
+  ],
+  markdown: {
+    tokens: { hr: { node: "horizontalRule" } },
+    nodes: {
+      horizontalRule: (state, node) => {
+        state.write("---")
+        state.closeBlock(node)
+      },
+    },
+  },
 }

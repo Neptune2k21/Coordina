@@ -41,8 +41,16 @@ function type(view: EditorView, text: string) {
   }
 }
 
-const blocks = (view: EditorView) =>
-  (view.state.doc.toJSON() as DocContent).content?.map((node) => node.type)
+/** The blocks of the page, without the empty line always kept at its end. */
+const blocks = (view: EditorView) => {
+  const all = (view.state.doc.toJSON() as DocContent).content ?? []
+  const last = all.at(-1)
+  const trimmed =
+    all.length > 1 && last?.type === "paragraph" && !last.content
+      ? all.slice(0, -1)
+      : all
+  return trimmed.map((node) => node.type)
+}
 
 describe("the editor's schema", () => {
   it("reads the documents the API's templates start with", () => {

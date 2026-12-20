@@ -1,0 +1,151 @@
+import MarkdownIt from "markdown-it"
+import {
+  MarkdownParser,
+  MarkdownSerializer,
+  type ParseSpec,
+} from "prosemirror-markdown"
+import { Slice, type Node, type Schema } from "prosemirror-model"
+import { Plugin } from "prosemirror-state"
+
+import type {
+  DocExtension,
+  DocMarkdown,
+  MarkSerializerSpec,
+} from "@/features/docs/editor/extension"
+import { calloutTones } from "@/features/docs/editor/extensions/callout"
+import type { DocContent } from "@/types/doc"
+
+/** Reads and writes documents as Markdown, from what each extension declares. */
+export type DocMarkdownCodec = {
+  parse: (markdown: string) => Node
+  serialize: (doc: Node) => string
+}
+
+function textOf(node: DocContent) {
+  return (node.content ?? []).map((child) => child.text ?? "").join("")
+}
+
+/** Drops `count` characters from the start of a paragraph's text. */
+function dropStart(paragraph: DocContent, count: number): DocContent {
+  const [first, ...rest] = paragraph.content ?? []
+  if (!first?.text) return paragraph
+  const text = first.text.slice(count)
+  return { ...paragraph, content: text ? [{ ...first, text }, ...rest] : rest }
+}
+
+/**
+ * What Markdown has no token for: `- [ ] task` lists become to-do lists, and
+ * GitHub alerts (`> [!NOTE]`) become callouts.
+ */
+function shapeExtras(node: DocContent): DocContent {
+  const content = node.content?.map(shapeExtras)
+  const shaped = { ...node, ...(content ? { content } : {}) }
+
+  if (
+    shaped.type === "bulletList" &&
+    content?.every((item) =>
+      /^\[[ xX]\]\s/.test(textOf(item.content?.[0] ?? { type: "paragraph" }))
+    )
+  ) {
+    return {
+      type: "taskList",
+      content: content.map((item) => {
+        const [first, ...rest] = item.content ?? []
+        return {
+          type: "taskItem",
+          attrs: { checked: /^\[[xX]\]/.test(textOf(first)) },
+          content: [dropStart(first, 4), ...rest],
+        }
+      }),
+    }
+  }
+
+  const alert =
+    shaped.type === "blockquote"
+      ? /^\[!(\w+)\]\s*/.exec(textOf(content?.[0] ?? { type: "paragraph" }))
+      : null
+  const tone =
+    alert &&
+    calloutTones.find((entry) => entry.alert === alert[1].toUpperCase())
+  if (alert && tone && content) {
+    const first = dropStart(content[0], alert[0].length)
+    const rest =
+      (first.content?.length ?? 0) > 0
+        ? [first, ...content.slice(1)]
+        : content.slice(1)
+    return {
+      type: "callout",
+      attrs: { tone: tone.tone },
+      content: rest.length > 0 ? rest : [{ type: "paragraph" }],
+    }
+  }
+
+  return shaped
+}
+
+export function buildDocMarkdown(
+  schema: Schema,
+  extensions: DocExtension[]
+): DocMarkdownCodec {
+  const tokens: Record<string, ParseSpec> = {}
+  const nodes: NonNullable<DocMarkdown["nodes"]> = {}
+  const marks: Record<string, MarkSerializerSpec> = {}
+  for (const { markdown } of extensions) {
+    Object.assign(tokens, markdown?.tokens)
+    Object.assign(nodes, markdown?.nodes)
+    Object.assign(marks, markdown?.marks)
+  }
+
+  // Tables and images come with their own blocks; until then they read as text.
+  const markdownIt = new MarkdownIt("default", {
+    html: false,
+    linkify: false,
+  }).disable(["table", "image"])
+  const parser = new MarkdownParser(schema, markdownIt, tokens)
+  const serializer = new MarkdownSerializer(nodes, marks)
+
+  return {
+    parse: (markdown) =>
+      schema.nodeFromJSON(
+        shapeExtras(parser.parse(markdown).toJSON() as DocContent)
+      ),
+    serialize: (doc) => serializer.serialize(doc, { tightLists: true }),
+  }
+}
+
+const markdownHints =
+  /^(#{1,6} |[-*+] |\d+[.)] |> |```|---\s*$)|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^)\s]+\)|`[^`\n]+`/m
+const structuredHtml = /<(h[1-6]|ul|ol|li|table|blockquote|pre)\b/i
+
+/** Whether pasted text is Markdown worth reading as such. */
+export function looksLikeMarkdown(text: string) {
+  return markdownHints.test(text)
+}
+
+/**
+ * Pastes Markdown as blocks. Rich HTML, from Coordina itself or another
+ * editor, keeps going through the schema's own parsing, as does anything
+ * pasted inside code.
+ */
+export function markdownPaste(codec: DocMarkdownCodec) {
+  return new Plugin({
+    props: {
+      handlePaste: (view, event) => {
+        const text = event.clipboardData?.getData("text/plain") ?? ""
+        const html = event.clipboardData?.getData("text/html") ?? ""
+        if (view.state.selection.$from.parent.type.spec.code) return false
+        if (html.includes("data-pm-slice") || structuredHtml.test(html))
+          return false
+        if (!looksLikeMarkdown(text)) return false
+
+        const doc = codec.parse(text)
+        view.dispatch(
+          view.state.tr
+            .replaceSelection(new Slice(doc.content, 1, 1))
+            .scrollIntoView()
+        )
+        return true
+      },
+    },
+  })
+}

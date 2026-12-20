@@ -1,3 +1,4 @@
+import { CheckSquare } from "@phosphor-icons/react"
 import { wrappingInputRule } from "prosemirror-inputrules"
 import type { Node } from "prosemirror-model"
 import {
@@ -7,6 +8,7 @@ import {
 } from "prosemirror-schema-list"
 import type { EditorView, NodeView } from "prosemirror-view"
 
+import { isInside, turnIntoList } from "@/features/docs/editor/block-commands"
 import type { DocExtension } from "@/features/docs/editor/extension"
 
 /** A to-do item: a checkbox the reader can tick, beside its content. */
@@ -112,4 +114,25 @@ export const taskList: DocExtension = {
   nodeViews: () => ({
     taskItem: (node, view, getPos) => new TaskItemView(node, view, getPos),
   }),
+  blocks: (schema) => [
+    {
+      id: "task-list",
+      label: "To-do list",
+      description: "Tasks to tick off.",
+      icon: CheckSquare,
+      keywords: "todo checklist checkbox tasks",
+      shortcut: "[] ",
+      apply: (view) => turnIntoList(view, schema.nodes.taskList),
+      isActive: (state) => isInside(state, schema.nodes.taskList),
+    },
+  ],
+  markdown: {
+    nodes: {
+      taskList: (state, node) => state.renderList(node, "  ", () => "- "),
+      taskItem: (state, node) => {
+        state.write(node.attrs.checked ? "[x] " : "[ ] ")
+        state.renderContent(node)
+      },
+    },
+  },
 }

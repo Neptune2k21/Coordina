@@ -12,14 +12,21 @@ import type { DocExtension } from "@/features/docs/editor/extension"
 import { base } from "@/features/docs/editor/extensions/base"
 import {
   blockquote,
-  codeBlock,
   horizontalRule,
 } from "@/features/docs/editor/extensions/blocks"
+import { callout } from "@/features/docs/editor/extensions/callout"
+import { codeBlock } from "@/features/docs/editor/extensions/code-block"
 import { heading } from "@/features/docs/editor/extensions/heading"
 import { lists } from "@/features/docs/editor/extensions/lists"
 import { marks } from "@/features/docs/editor/extensions/marks"
 import { placeholder } from "@/features/docs/editor/extensions/placeholder"
 import { taskList } from "@/features/docs/editor/extensions/task-list"
+import { toggle } from "@/features/docs/editor/extensions/toggle"
+import { trailingParagraph } from "@/features/docs/editor/extensions/trailing-paragraph"
+import {
+  buildDocMarkdown,
+  markdownPaste,
+} from "@/features/docs/editor/doc-markdown"
 
 /**
  * The version of the document shape these extensions write. The API refuses
@@ -35,10 +42,13 @@ export const docExtensions: DocExtension[] = [
   taskList,
   lists,
   blockquote,
+  callout,
+  toggle,
   codeBlock,
   horizontalRule,
   marks,
   placeholder,
+  trailingParagraph,
 ]
 
 export function buildDocSchema(extensions = docExtensions) {
@@ -54,6 +64,13 @@ export function buildDocSchema(extensions = docExtensions) {
 }
 
 export const docSchema = buildDocSchema()
+
+export const docMarkdown = buildDocMarkdown(docSchema, docExtensions)
+
+/** Every block the menus offer, in the order of the extensions. */
+export const docBlocks = docExtensions.flatMap(
+  (extension) => extension.blocks?.(docSchema) ?? []
+)
 
 /** Every extension's keys, where two extensions sharing a key try theirs in order. */
 function mergedKeymap(schema: Schema, extensions: DocExtension[]) {
@@ -72,11 +89,18 @@ function mergedKeymap(schema: Schema, extensions: DocExtension[]) {
   )
 }
 
+/**
+ * The editor's plugins. `first` go before everything, so menus open over the
+ * text can take keys such as Enter before the blocks do.
+ */
 export function buildDocPlugins(
+  first: Plugin[] = [],
   schema = docSchema,
   extensions = docExtensions
 ): Plugin[] {
   return [
+    ...first,
+    markdownPaste(docMarkdown),
     inputRules({
       rules: extensions.flatMap(
         (extension) => extension.inputRules?.(schema) ?? []
