@@ -3022,6 +3022,97 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Add an image or a file to a page
+     * @description Uploads a file (the form field `file`) to a page the user can edit. Images (PNG, JPEG, GIF, WebP, AVIF) show inline; other files download. 25 MB at most unless configured. What a file is comes from its content, not from the type sent with it; images lose their metadata, such as where a photo was taken. Programs and infected files are refused. Answers 409 when the project or the user has no storage left.
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+        }
+        cookie?: never
+      }
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            file?: components["schemas"]["IFormFile"]
+          }
+        }
+      }
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocFileResponse"]
+          }
+        }
+      }
+    }
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files/{fileId}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get a page's image or file
+     * @description Sends the file to someone who can read the page. Never served through a public link. Answers 409 while the file waits for the antivirus, and once a virus was found in it.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+          pageId: string
+          fileId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content?: never
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/workspaces/{workspaceId}/projects/{projectId}/docs": {
     parameters: {
       query?: never
@@ -3768,6 +3859,20 @@ export interface components {
       /** Format: date-time */
       updatedAt: string
     }
+    DocFileResponse: {
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      pageId: string
+      name: string
+      contentType: string
+      /** Format: int64 */
+      size: number
+      isImage: boolean
+      isReady: boolean
+      /** Format: date-time */
+      createdAt: string
+    }
     DocGrantRequest: {
       /** Format: uuid */
       userId?: null | string
@@ -3797,6 +3902,7 @@ export interface components {
       kind: "PAGE" | "FOLDER"
       title: string
       icon: null | string
+      cover: null | string
       /** @enum {string} */
       width: "READABLE" | "FULL"
       /** @enum {string} */
@@ -3836,6 +3942,8 @@ export interface components {
     ErrorResponse: {
       message: string
     }
+    /** Format: binary */
+    IFormFile: string
     JoinWorkspaceRequest: {
       inviteCode: string
     }
@@ -3964,6 +4072,7 @@ export interface components {
     UpdateDocPageRequest: {
       title?: null | string
       icon?: null | string
+      cover?: null | string
       /** @enum {null|string} */
       width?: "READABLE" | "FULL" | null
     }

@@ -7,6 +7,7 @@ namespace Coordina.Api.Modules.Docs.Application;
 
 internal sealed class DocPageService(
   IDocPageStore pages,
+  IDocFileStore files,
   DocContextLoader contexts,
   TimeProvider clock) : IDocPageService
 {
@@ -104,10 +105,11 @@ internal sealed class DocPageService(
 
     var errors = DocRules.ValidateDetails(request.Title, request.Icon)
       .Code<DocPageWidth>("Width", request.Width, "Width", out var width)
+      .MaxLength("Cover", request.Cover, "Cover", DocCover.MaxLength)
       .AddIf(
-        request is { Title: null, Icon: null, Width: null },
+        request is { Title: null, Icon: null, Width: null, Cover: null },
         "Title",
-        "Change the title, the icon or the width.");
+        "Change the title, the icon, the cover or the width.");
 
     if (errors.HasErrors)
     {
@@ -128,14 +130,29 @@ internal sealed class DocPageService(
       return Error.Conflict(TrashedMessage);
     }
 
+    var cover = TextNormalizer.TrimToNull(request.Cover);
+
+    if (cover is not null && !await IsCoverOfAsync(projectId, pageId, cover, cancellationToken))
+    {
+      return Error.Validation(
+        "Cover",
+        "Cover must be a gradient (gradient:moss, sky, dusk, sand, rose or slate) or an image of this page (file:{id}).");
+    }
+
     await pages.UpdateDetailsAsync(
       pageId,
       request.Title?.Trim() ?? page.Title,
       request.Icon is null ? page.Icon : TextNormalizer.TrimToNull(request.Icon),
+      request.Cover is null ? page.Cover : cover,
       width ?? page.Width,
       userId,
       clock.GetUtcNow(),
       cancellationToken);
+
+    if (request.Cover is not null && cover != page.Cover)
+    {
+      await TrackFilesAsync(pageId, await pages.FindContentAsync(pageId, cancellationToken), cover, cancellationToken);
+    }
 
     var updated = await pages.FindAsync(projectId, pageId, cancellationToken);
 
@@ -172,14 +189,20 @@ internal sealed class DocPageService(
       return conflict;
     }
 
+    var content = request.Content!.Value.GetRawText();
     var savedAt = clock.GetUtcNow();
     var saved = await pages.SaveContentAsync(
       pageId,
-      request.Content!.Value.GetRawText(),
+      content,
       request.BaseRevision!.Value,
       userId,
       savedAt,
       cancellationToken);
+
+    if (saved)
+    {
+      await TrackFilesAsync(pageId, content, found.Value.Page.Cover, cancellationToken);
+    }
 
     return saved
       ? Result.Success(new DocContentSavedResponse(request.BaseRevision.Value + 1, userId, savedAt))
@@ -256,6 +279,7 @@ internal sealed class DocPageService(
       kind,
       request.Title?.Trim() ?? definition?.Name ?? string.Empty,
       TextNormalizer.TrimToNull(request.Icon) ?? definition?.Icon,
+      null,
       DocPageWidth.Readable,
       access ?? DocPageAccess.ProjectEdit,
       position,
@@ -268,6 +292,32 @@ internal sealed class DocPageService(
     return page is null
       ? Error.NotFound()
       : Result.Success(DocResponseMapper.ToResponse(page, DocPermission.Manage, content));
+  }
+
+  /// <summary>Notes which of the page's files it still shows, so the others are removed in time.</summary>
+  private async Task TrackFilesAsync(Guid pageId, string? content, string? cover, CancellationToken cancellationToken)
+  {
+    var all = await files.ListAsync([pageId], cancellationToken);
+
+    if (all.Count > 0)
+    {
+      await files.TrackUseAsync(
+        pageId,
+        [.. all.Select(file => file.Id).Where(id => DocFileCopies.IsShown(id, content, cover))],
+        clock.GetUtcNow(),
+        cancellationToken);
+    }
+  }
+
+  private async Task<bool> IsCoverOfAsync(Guid projectId, Guid pageId, string cover, CancellationToken cancellationToken)
+  {
+    if (DocCover.GradientOf(cover) is not null)
+    {
+      return true;
+    }
+
+    return DocCover.FileOf(cover) is { } fileId
+      && await files.FindAsync(projectId, pageId, fileId, cancellationToken) is { IsImage: true };
   }
 
   private static Error? Unwritable(DocPage page) =>

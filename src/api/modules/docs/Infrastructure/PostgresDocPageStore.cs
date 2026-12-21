@@ -62,6 +62,7 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
       Kind = page.Kind,
       Title = page.Title,
       Icon = page.Icon,
+      Cover = page.Cover,
       Width = page.Width,
       Access = page.Access,
       Position = page.Position,
@@ -95,6 +96,7 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
     Guid pageId,
     string title,
     string? icon,
+    string? cover,
     DocPageWidth width,
     Guid userId,
     DateTimeOffset updatedAt,
@@ -104,6 +106,7 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
       .ExecuteUpdateAsync(setters => setters
         .SetProperty(page => page.Title, title)
         .SetProperty(page => page.Icon, icon)
+        .SetProperty(page => page.Cover, cover)
         .SetProperty(page => page.Width, width)
         .SetProperty(page => page.UpdatedById, userId)
         .SetProperty(page => page.UpdatedAt, updatedAt),
@@ -301,6 +304,7 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
       page.Kind,
       page.Title,
       page.Icon,
+      page.Cover,
       page.Width,
       page.Access,
       page.Position,

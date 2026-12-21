@@ -6,6 +6,7 @@ namespace Coordina.Api.Modules.Docs.Application;
 
 internal sealed class DocTreeService(
   IDocPageStore pages,
+  IDocFileStore files,
   DocContextLoader contexts,
   TimeProvider clock) : IDocTreeService
 {
@@ -63,6 +64,7 @@ internal sealed class DocTreeService(
       var subtree = context.Tree.LiveSubtree(pageId).Where(entry => context.Permissions.CanView(entry.Id)).ToList();
       var contents = await pages.FindContentsAsync([.. subtree.Select(entry => entry.Id)], token);
       var copies = subtree.ToDictionary(entry => entry.Id, _ => Guid.NewGuid());
+      var fileCopies = DocFileCopies.For(await files.ListAsync(copies.Keys, token), copies, contents, subtree);
       var (position, shifts) = context.Tree.MakeRoom(page.ParentId, page.Position + 1);
       var inserts = subtree.Select(entry => new DocPageInsert(
         copies[entry.Id],
@@ -70,12 +72,14 @@ internal sealed class DocTreeService(
         entry.Kind,
         entry.Id == pageId ? CopyTitle(entry.Title) : entry.Title,
         entry.Icon,
+        fileCopies.Rewrite(entry.Cover),
         entry.Width,
         entry.Access,
         entry.Id == pageId ? position : entry.Position,
-        contents.GetValueOrDefault(entry.Id)));
+        fileCopies.Rewrite(contents.GetValueOrDefault(entry.Id))));
 
       await pages.InsertAsync(projectId, [.. inserts], shifts, userId, clock.GetUtcNow(), token);
+      await files.InsertAsync(fileCopies.Files, token);
       return await SummaryAsync(projectId, copies[pageId], DocPermission.Manage, token);
     }, cancellationToken);
 

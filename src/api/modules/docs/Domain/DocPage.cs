@@ -14,6 +14,7 @@ internal sealed record DocPage(
   DocPageKind Kind,
   string Title,
   string? Icon,
+  string? Cover,
   DocPageWidth Width,
   DocPageAccess Access,
   int Position,

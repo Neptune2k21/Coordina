@@ -28,3 +28,6 @@ coverage.cobertura.xml
 
 # Pinned tools installed by make (cpp-tools)
 .tools/
+
+# Files uploaded to a local API (Storage:LocalPath, data/files by default).
+src/api/data/

@@ -11,6 +11,7 @@ internal sealed class DocPageEntity
   public DocPageKind Kind { get; set; }
   public required string Title { get; set; }
   public string? Icon { get; set; }
+  public string? Cover { get; set; }
   public DocPageWidth Width { get; set; }
   public DocPageAccess Access { get; set; }
   public int Position { get; set; }

@@ -3697,6 +3697,123 @@
         }
       }
     },
+    "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files": {
+      "post": {
+        "tags": [
+          "Docs"
+        ],
+        "summary": "Add an image or a file to a page",
+        "description": "Uploads a file (the form field \u0060file\u0060) to a page the user can edit. Images (PNG, JPEG, GIF, WebP, AVIF) show inline; other files download. 25 MB at most unless configured. What a file is comes from its content, not from the type sent with it; images lose their metadata, such as where a photo was taken. Programs and infected files are refused. Answers 409 when the project or the user has no storage left.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocFileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files/{fileId}": {
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "summary": "Get a page\u0027s image or file",
+        "description": "Sends the file to someone who can read the page. Never served through a public link. Answers 409 while the file waits for the antivirus, and once a virus was found in it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/workspaces/{workspaceId}/projects/{projectId}/docs": {
       "get": {
         "tags": [
@@ -6172,6 +6289,49 @@
           }
         }
       },
+      "DocFileResponse": {
+        "required": [
+          "id",
+          "pageId",
+          "name",
+          "contentType",
+          "size",
+          "isImage",
+          "isReady",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "isImage": {
+            "type": "boolean"
+          },
+          "isReady": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "DocGrantRequest": {
         "type": "object",
         "properties": {
@@ -6256,6 +6416,7 @@
           "kind",
           "title",
           "icon",
+          "cover",
           "width",
           "access",
           "permission",
@@ -6290,6 +6451,12 @@
             "type": "string"
           },
           "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cover": {
             "type": [
               "null",
               "string"
@@ -6439,6 +6606,10 @@
             "type": "string"
           }
         }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
       },
       "JoinWorkspaceRequest": {
         "required": [
@@ -6959,6 +7130,12 @@
             ]
           },
           "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cover": {
             "type": [
               "null",
               "string"

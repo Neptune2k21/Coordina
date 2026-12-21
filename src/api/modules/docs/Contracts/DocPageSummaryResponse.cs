@@ -14,6 +14,7 @@ internal sealed record DocPageSummaryResponse(
   [property: EnumCodes<DocPageKind>] string Kind,
   string Title,
   string? Icon,
+  string? Cover,
   [property: EnumCodes<DocPageWidth>] string Width,
   [property: EnumCodes<DocPageAccess>] string Access,
   [property: EnumCodes<DocPermission>] string Permission,

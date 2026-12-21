@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using Coordina.Api.Core.Http;
 using Coordina.Api.Core.Persistence;
+using Coordina.Api.Core.Scanning;
+using Coordina.Api.Core.Storage;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Scalar.AspNetCore;
 
@@ -45,7 +47,10 @@ internal static class CoreHostingExtensions
     });
 
     services.AddPostgres(configuration);
+    services.AddFileStorage(configuration, environment);
+    services.AddFileScanning(configuration, environment);
     services.AddAuthRateLimiting(configuration, environment);
+    services.AddUploadRateLimiting(configuration, environment);
     services.AddAuthorization();
     services.AddOpenApi();
 
@@ -64,9 +69,10 @@ internal static class CoreHostingExtensions
     }
 
     app.UseCors(WebAppCorsPolicy);
-    // After CORS, so the browser can read a 429 and show its message.
-    app.UseRateLimiter();
     app.UseAuthentication();
+    // After CORS, so the browser can read a 429 and show its message, and
+    // after authentication, since uploads are limited per user.
+    app.UseRateLimiter();
     app.UseAuthorization();
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference("/api-docs", options =>

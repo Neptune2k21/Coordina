@@ -92,6 +92,7 @@ public sealed class DocTreeTests
       DocPageKind.Page,
       $"Page {position}",
       null,
+      null,
       DocPageWidth.Readable,
       DocPageAccess.ProjectEdit,
       position,
