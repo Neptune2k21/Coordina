@@ -1,6 +1,7 @@
-import { apiRequest } from "@/lib/api"
+import { ApiError, apiRequest } from "@/lib/api"
 import type {
   DocContent,
+  DocFile,
   DocContentSaved,
   DocGrant,
   DocPage,
@@ -73,6 +74,7 @@ export function getDocPage(scope: DocsScope, pageId: string) {
 export type DocPageDetails = {
   title?: string
   icon?: string
+  cover?: string
   width?: DocPageWidth
 }
 
@@ -159,5 +161,39 @@ export function updateDocSharing(
   return send<DocSharing>(scope, `/${pageId}/sharing`, "PUT", {
     access,
     people,
+  })
+}
+
+/** Adds an image or a file to a page; a refusal says why, as the API put it. */
+export async function uploadDocFile(
+  scope: DocsScope,
+  pageId: string,
+  file: File
+) {
+  const form = new FormData()
+  form.append("file", file)
+  try {
+    return await apiRequest<DocFile>(docsPath(scope, `/${pageId}/files`), {
+      accessToken: scope.accessToken,
+      method: "POST",
+      body: form,
+      errorMessage: "The file could not be added.",
+    })
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error
+    const reason =
+      error.status === 413
+        ? `${file.name} is too large.`
+        : error.errors?.File?.[0]
+    throw reason ? new ApiError(reason, error.status, error.errors) : error
+  }
+}
+
+/** A page's image or file, as bytes: files are never served through a public link. */
+export function getDocFile(scope: DocsScope, pageId: string, fileId: string) {
+  return apiRequest<Blob>(docsPath(scope, `/${pageId}/files/${fileId}`), {
+    accessToken: scope.accessToken,
+    responseAs: "blob",
+    errorMessage: "The file could not be loaded.",
   })
 }

@@ -1,3 +1,4 @@
+import { CaretRight } from "@phosphor-icons/react"
 import type * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
@@ -89,8 +90,52 @@ function DropdownMenuSeparator({
   )
 }
 
+const DropdownMenuSub = DropdownMenuPrimitive.Sub
+
+function DropdownMenuSubTrigger({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger>) {
+  return (
+    <DropdownMenuPrimitive.SubTrigger
+      data-slot="dropdown-menu-sub-trigger"
+      className={cn(
+        "relative flex min-h-9 cursor-default items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-[14px] outline-none select-none focus:bg-tray data-[state=open]:bg-tray [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted",
+        className
+      )}
+      {...props}
+    >
+      {children}
+      <CaretRight aria-hidden className="ml-auto size-3.5!" />
+    </DropdownMenuPrimitive.SubTrigger>
+  )
+}
+
+function DropdownMenuSubContent({
+  className,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  return (
+    <DropdownMenuPrimitive.Portal>
+      <DropdownMenuPrimitive.SubContent
+        data-slot="dropdown-menu-sub-content"
+        sideOffset={6}
+        className={cn(
+          "z-50 grid min-w-52 gap-px overflow-hidden rounded-md p-1.5 text-ink glass data-[state=open]:animate-menu-in",
+          className
+        )}
+        {...props}
+      />
+    </DropdownMenuPrimitive.Portal>
+  )
+}
+
 export {
   DropdownMenu,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,

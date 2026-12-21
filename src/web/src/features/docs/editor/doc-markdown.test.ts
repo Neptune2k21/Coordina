@@ -76,6 +76,7 @@ describe("Markdown", () => {
     ["- item", true],
     ["Some **bold** text", true],
     ["[a link](https://x.y)", true],
+    ["| Step | Date |\n| --- | --- |\n| Beta | Mar 1 |", true],
     ["Just a sentence.", false],
     ["Price: 3 * 4 = 12", false],
   ])("tells Markdown in %j: %s", (text, expected) => {

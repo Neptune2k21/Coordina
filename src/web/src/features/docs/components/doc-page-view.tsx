@@ -14,8 +14,13 @@ import { Tag } from "@/components/ui/badge"
 import { Button, IconButton } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { DocsScope } from "@/features/docs/api/docs-api"
+import {
+  AddCoverButton,
+  DocCoverBanner,
+} from "@/features/docs/components/doc-cover"
 import { DocEditor } from "@/features/docs/components/doc-editor"
 import { DocIcon, DocIconPicker } from "@/features/docs/components/doc-icon"
+import { useDocFiles } from "@/features/docs/hooks/use-doc-files"
 import { useDocPage } from "@/features/docs/hooks/use-doc-page"
 import { ancestorsOf, titleOf, untitled } from "@/features/docs/model/doc-tree"
 import { useAutosave, type AutosaveStatus } from "@/lib/use-autosave"
@@ -45,6 +50,7 @@ export function DocPageView({
   onDetailsSaved,
 }: DocPageViewProps) {
   const doc = useDocPage(scope, pageId, onDetailsSaved)
+  const files = useDocFiles(scope, pageId)
   const { flush } = doc
 
   // Leaving the page or the tab saves what is still waiting.
@@ -74,6 +80,14 @@ export function DocPageView({
 
   return (
     <article className="grid gap-6">
+      {summary.cover ? (
+        <DocCoverBanner
+          cover={summary.cover}
+          files={files}
+          canEdit={canEdit}
+          onChange={(cover) => void doc.updateDetails({ cover })}
+        />
+      ) : null}
       <header className="flex flex-wrap items-center gap-2">
         <Breadcrumbs
           pages={ancestorsOf(pages, pageId)}
@@ -131,6 +145,12 @@ export function DocPageView({
         )}
       >
         {doc.lock ? <LockNotice lock={doc.lock} /> : null}
+        {canEdit && !summary.cover ? (
+          <AddCoverButton
+            files={files}
+            onChange={(cover) => void doc.updateDetails({ cover })}
+          />
+        ) : null}
         <DocIconPicker
           icon={summary.icon}
           kind={summary.kind}
@@ -147,6 +167,7 @@ export function DocPageView({
           label={`Content of ${titleOf(summary)}`}
           initialContent={doc.page.content}
           isEditable={canEdit}
+          files={files}
           onChange={doc.setContent}
           className="pt-3"
         />

@@ -22,6 +22,7 @@ import {
   useEditorFocus,
   useViewportTick,
 } from "@/features/docs/hooks/use-editor-overlay"
+import { canTurnInto } from "@/features/docs/editor/block-groups"
 import { docBlocks } from "@/features/docs/editor/doc-schema"
 import { docColors } from "@/features/docs/editor/extensions/marks"
 import {
@@ -62,7 +63,7 @@ const formats: Array<{
 ]
 
 /** Blocks text can turn into from the toolbar: the ones that keep it as text. */
-const textBlocks = docBlocks.filter((block) => block.id !== "divider")
+const textBlocks = docBlocks.filter(canTurnInto)
 
 export type ToolbarPanel = "turn" | "color" | "link" | null
 

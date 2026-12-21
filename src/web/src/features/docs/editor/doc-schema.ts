@@ -23,6 +23,9 @@ import { placeholder } from "@/features/docs/editor/extensions/placeholder"
 import { taskList } from "@/features/docs/editor/extensions/task-list"
 import { toggle } from "@/features/docs/editor/extensions/toggle"
 import { trailingParagraph } from "@/features/docs/editor/extensions/trailing-paragraph"
+import { table } from "@/features/docs/editor/extensions/table"
+import { columns } from "@/features/docs/editor/extensions/columns"
+import { media } from "@/features/docs/editor/extensions/media"
 import {
   buildDocMarkdown,
   markdownPaste,
@@ -45,6 +48,9 @@ export const docExtensions: DocExtension[] = [
   callout,
   toggle,
   codeBlock,
+  table,
+  columns,
+  media,
   horizontalRule,
   marks,
   placeholder,

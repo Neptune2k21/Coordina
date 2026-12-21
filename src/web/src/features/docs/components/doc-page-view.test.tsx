@@ -16,6 +16,7 @@ const summary: DocPageSummary = {
   kind: "PAGE",
   title: "Launch",
   icon: null,
+  cover: null,
   width: "READABLE",
   access: "PROJECT_EDIT",
   permission: "MANAGE",

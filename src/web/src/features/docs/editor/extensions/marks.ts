@@ -84,7 +84,11 @@ export const marks: DocExtension = {
       toDOM: (mark) => [
         "a",
         {
-          href: String(mark.attrs.href),
+          // A document can come from outside this editor: an unsafe link
+          // shows as text that goes nowhere.
+          href: isSafeHref(String(mark.attrs.href))
+            ? String(mark.attrs.href)
+            : null,
           rel: "noopener noreferrer nofollow",
           target: "_blank",
         },
