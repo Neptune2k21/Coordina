@@ -14,7 +14,7 @@ public static class SourceTree
     var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
     while (directory is not null
-      && !File.Exists(Path.Combine(directory.FullName, "Coordina.sln")))
+      && !File.Exists(Path.Combine(directory.FullName, "Coordina.slnx")))
     {
       directory = directory.Parent;
     }

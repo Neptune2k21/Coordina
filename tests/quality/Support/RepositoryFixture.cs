@@ -26,11 +26,11 @@ internal static class RepositoryFixture
   {
     var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
-    while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Coordina.sln")))
+    while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Coordina.slnx")))
     {
       directory = directory.Parent;
     }
 
-    return directory?.FullName ?? throw new InvalidOperationException("Coordina.sln not found.");
+    return directory?.FullName ?? throw new InvalidOperationException("Coordina.slnx not found.");
   }
 }
