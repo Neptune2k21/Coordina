@@ -59,6 +59,68 @@ Cors__AllowedOrigins__1=https://beta.example.com
   `https://app.example.com/` (trailing slash) or a path stops the API at
   startup, since it could never match.
 
+## File storage
+
+Images and files added to documents are stored on the API's disk by default,
+in `src/api/data/files` (ignored by git). In a container, mount a volume there,
+or point the storage to an S3-compatible bucket (AWS, OVHcloud, Cloudflare R2,
+MinIO…):
+
+```dotenv
+Storage__Provider=S3
+Storage__S3__ServiceUrl=https://s3.gra.io.cloud.ovh.net
+Storage__S3__Region=gra
+Storage__S3__Bucket=coordina-files
+Storage__S3__AccessKey=...
+Storage__S3__SecretKey=...
+```
+
+- `Storage__LocalPath` changes the folder of the local storage, relative to the
+  API's content root unless absolute.
+- `Storage__MaxFileBytes` sets the largest upload; 25 MB by default.
+- `Storage__MaxProjectBytes` sets what the files of one project may take
+  together, 2 GB by default, and `Storage__MaxUserBytes` what one user may store
+  across every project, 5 GB by default.
+- `RateLimiting__Uploads__PermitLimit` and `RateLimiting__Uploads__WindowSeconds`
+  set how many files one user may send; 60 per 60 seconds by default.
+- Every minute the API scans the files waiting for the antivirus and removes
+  those no page shows any more. Set `Storage__Upkeep=false` to turn it off; the
+  tests do.
+- `Storage__S3__ForcePathStyle` is `true` by default, which most providers other
+  than AWS expect; leave `ServiceUrl` empty to use AWS itself.
+- Files are never public: the API sends them to people who can read their page.
+- The tests run the S3 driver against `adobe/s3mock` (`docker/compose.test.yml`,
+  port `S3_TEST_PORT`, 9190 by default).
+
+## File scanning
+
+Uploaded files are scanned by [ClamAV](https://www.clamav.net), an open source
+antivirus that runs in a container of its own:
+
+```dotenv
+FileScanning__Provider=ClamAv
+FileScanning__Host=localhost
+FileScanning__Port=3310
+```
+
+- In `Development`, files are not scanned unless `Provider` is `ClamAv`. Start
+  ClamAV with `make docker-scan-up`: it takes about 1.5 GB of memory, and some
+  minutes to download its signatures the first time. It updates them itself.
+- In any other environment the API refuses to start until `Provider` is set:
+  `ClamAv`, or `None` to accept files without scanning them.
+- Files stored while scanning was off are scanned once it is turned on, and
+  cannot be opened until then.
+- `FileScanning__RescanDays` is how often stored files are scanned again, since
+  the antivirus learns about new threats; 7 by default, 0 for never.
+- `FileScanning__TimeoutSeconds` is how long a scan may take; 60 by default.
+- Keep ClamAV's `StreamMaxLength` (100 MB in `docker/compose.yml`) above
+  `Storage__MaxFileBytes`: it gives no verdict on a larger file, which then
+  stays closed.
+- ClamAV opens hostile files, so keep it away from the rest: no public port, no
+  network shared with the database.
+- The tests run the real engine with one signature, the harmless EICAR test
+  file (`docker/compose.test.yml`, port `CLAMAV_TEST_PORT`, 3311 by default).
+
 ## Sign-in rate limit
 
 `POST /auth/login` and `POST /auth/register` share a limit per client IP. Past

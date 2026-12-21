@@ -88,7 +88,8 @@ into itself or one of its subpages, and its subpages always move with it.
 A page's `content` is the editor's JSON: a node of type `doc` whose nodes each
 have a `type` and may have `attrs`, `marks`, `text` (text nodes only) and
 `content`. The API refuses anything else, documents over 2 MB and nesting
-deeper than 64 levels. Which node types exist is the editor's schema;
+deeper than 64 levels. It also refuses links other than web addresses
+(`http`, `https`), `mailto:` and paths, so a page can never carry a script. Which node types exist is the editor's schema;
 `schemaVersion` names it, and a save in another version is refused, so an
 outdated editor cannot write an older shape.
 
@@ -104,6 +105,63 @@ it, last under its parent, or at the top level if the parent is gone. A
 subpage trashed on its own stays in the trash until restored itself.
 
 Only a page in the trash can be deleted for good, by someone with `MANAGE` on it.
+
+## Images, files and covers
+
+```http
+POST   /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files   (multipart, field "file")
+GET    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files/{fileId}
+```
+
+A file belongs to a page: adding one needs `EDIT` on the page, reading it
+`VIEW`. Files are 25 MB at most unless the server says otherwise
+([File storage](/environment#file-storage)).
+
+What a file is comes from its first bytes, not from the type or the extension
+sent with it. PNG, JPEG, GIF, WebP and AVIF images are sent back as such, to
+show in the page; anything else, SVG and HTML included, is sent as a download
+(`application/octet-stream`, `Content-Disposition: attachment`). Every file
+carries `X-Content-Type-Options: nosniff` and a `Content-Security-Policy` that
+allows nothing, so a file can never run as a page of Coordina. File names lose
+any folder, control character and text direction mark.
+
+Before anything is stored:
+
+- **Images lose their metadata**: where and when a photo was taken, the device,
+  comments, and whatever is hidden after the picture. Only its colours and
+  orientation stay, and its pixels are untouched. This covers the image types
+  above and HEIC; other files, videos included, are kept as they are.
+- **Programs are refused**, whatever they are named (`.exe`, `.msi`, `.bat`…).
+- **Every file is scanned for viruses** when the server has an antivirus
+  ([File scanning](/environment#file-scanning)). An infected file is refused.
+  If the antivirus does not answer, the file is kept but nobody can open it
+  until it is scanned: `isReady` is `false` in the upload's answer. Files are
+  scanned again every week, and one found infected later is removed.
+
+Browsers may keep a file but ask for it again each time
+(`Cache-Control: private, no-cache`, with an `ETag`), so someone who loses
+access to the page loses its files at once.
+
+| Refused with | When |
+| --- | --- |
+| `400` | the file is empty, over the size limit, a program, a damaged image, or infected |
+| `409` | the project, or the user across all projects, has no storage left; when reading, the file waits for its scan or was removed as infected |
+| `413` | the request is far over the size limit; it is not read to the end |
+| `429` | the user sent too many files in a short time |
+
+Deleting a page for good, its project or its workspace takes its files out of
+reach at once; their bytes are removed from the storage about an hour later. A
+file taken out of its page is kept seven days, so an undo finds it, then
+removed.
+
+A page's `cover` is one of six gradients, `gradient:moss`, `sky`, `dusk`,
+`sand`, `rose` or `slate`, or `file:{id}`, an image uploaded to that page. An
+empty cover removes it.
+
+A duplicated page has its own copy of the images, files and cover it shows,
+read with the new page's permissions. Copies share the same stored bytes, so
+they take no more storage, and stay when the original is deleted. An image or a
+file pasted from another page is copied too, if the user can read it there.
 
 ## Icons
 
