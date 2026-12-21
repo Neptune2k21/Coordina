@@ -81,6 +81,42 @@ describe("tables", () => {
     )
     expect(docMarkdown.serialize(doc)).toBe(markdown)
   })
+
+  it.each([
+    String.raw`a\|b`,
+    String.raw`C:\temp\ `.trim(),
+    String.raw`\\|\\`,
+    "*stars* and __init__",
+    "[click](https://coordina.app)",
+    "`code`",
+  ])("keep the text of a cell through Markdown: %s", (text) => {
+    const cells = (type: string, first: string): DocContent => ({
+      type: "tableRow",
+      content: [first, "next"].map((value) => ({
+        type,
+        content: [paragraph(value)],
+      })),
+    })
+    const doc = docSchema.nodeFromJSON({
+      type: "doc",
+      content: [
+        {
+          type: "table",
+          content: [cells("tableHeader", "Head"), cells("tableCell", text)],
+        },
+      ],
+    })
+
+    const row = docMarkdown
+      .parse(docMarkdown.serialize(doc))
+      .firstChild!.child(1)
+
+    expect(row.childCount).toBe(2)
+    expect((row.child(0).toJSON() as DocContent).content).toEqual([
+      paragraph(text),
+    ])
+    expect(row.child(1).textContent).toBe("next")
+  })
 })
 
 describe("columns", () => {

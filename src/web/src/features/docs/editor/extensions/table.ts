@@ -78,11 +78,14 @@ function insertTable(view: EditorView, rows = 3, columns = 3) {
   view.focus()
 }
 
-/** A cell's text for Markdown: its paragraphs on one line, pipes escaped. */
+/** A cell's text for Markdown: its paragraphs on one line, kept literal. */
 function cellText(cell: Node) {
   const lines: string[] = []
   cell.forEach((paragraph) => lines.push(paragraph.textContent))
-  return lines.join(" ").replace(/\|/g, "\\|").trim()
+  return lines
+    .join(" ")
+    .replace(/[\\|`*_~[\]]/g, "\\$&")
+    .trim()
 }
 
 /**
