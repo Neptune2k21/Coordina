@@ -2,7 +2,7 @@
 
 .PHONY: api-migrations-check e2e-api e2e-db graph-engine-configure
 
-SOLUTION := Coordina.sln
+SOLUTION := Coordina.slnx
 API_PROJECT := src/api/Coordina.Api.csproj
 API_UNIT_TEST_PROJECT := tests/api-unit/Coordina.Api.Unit.Tests.csproj
 API_INTEGRATION_TEST_PROJECT := tests/api-integration/Coordina.Api.Integration.Tests.csproj

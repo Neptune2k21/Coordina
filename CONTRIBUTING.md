@@ -21,7 +21,7 @@ Install dependencies:
 
 ```bash
 pnpm --dir src/web install
-dotnet restore Coordina.sln -m:1
+dotnet restore Coordina.slnx -m:1
 dotnet tool restore
 ```
 

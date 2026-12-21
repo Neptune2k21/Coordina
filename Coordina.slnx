@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/api/Coordina.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/analyzers/Coordina.Analyzers.Tests.csproj" />
+    <Project Path="tests/api-integration/Coordina.Api.Integration.Tests.csproj" />
+    <Project Path="tests/api-unit/Coordina.Api.Unit.Tests.csproj" />
+    <Project Path="tests/quality/Coordina.Quality.Tests.csproj" />
+    <Project Path="tests/support/Coordina.Testing.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/analyzers/Coordina.Analyzers/Coordina.Analyzers.csproj" />
+    <Project Path="tools/quality/Coordina.Quality/Coordina.Quality.csproj" />
+  </Folder>
+</Solution>
