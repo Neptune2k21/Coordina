@@ -3,7 +3,6 @@ using Coordina.Api.Modules.Auth.Infrastructure;
 using Coordina.Api.Modules.Workspaces.Application;
 using Coordina.Api.Modules.Workspaces.Domain;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Coordina.Api.Modules.Workspaces.Infrastructure;
 
@@ -267,11 +266,7 @@ internal sealed class PostgresWorkspaceStore(CoordinaDbContext dbContext)
     {
       await dbContext.SaveChangesAsync(cancellationToken);
     }
-    catch (DbUpdateException exception)
-      when (exception.InnerException is PostgresException
-      {
-        SqlState: PostgresErrorCodes.UniqueViolation
-      })
+    catch (DbUpdateException exception) when (exception.IsUniqueViolation())
     {
       await transaction.RollbackAsync(cancellationToken);
       dbContext.ChangeTracker.Clear();

@@ -18,14 +18,14 @@ internal static class AuthEndpoints
       .Produces<AuthResponse>(StatusCodes.Status201Created)
       .ProducesProblem(StatusCodes.Status429TooManyRequests)
       .AllowAnonymous()
-      .RequireRateLimiting(AuthRateLimiting.Policy)
+      .RequireRateLimiting(RateLimiting.Auth)
       .WithSummary("Create a workspace account")
       .WithDescription("Creates a user account, returns an access token and sets the refresh cookie. Limited per client IP, with login: 429 with Retry-After beyond the limit.");
     group.MapPost("/login", Login)
       .Produces<AuthResponse>(StatusCodes.Status200OK)
       .ProducesProblem(StatusCodes.Status429TooManyRequests)
       .AllowAnonymous()
-      .RequireRateLimiting(AuthRateLimiting.Policy)
+      .RequireRateLimiting(RateLimiting.Auth)
       .WithSummary("Sign in")
       .WithDescription("Authenticates a user, returns an access token and sets the refresh cookie. Limited per client IP, with register: 429 with Retry-After beyond the limit.");
     group.MapPost("/refresh", Refresh)
@@ -50,7 +50,7 @@ internal static class AuthEndpoints
     group.MapPost("/me/password", ChangePassword)
       .Produces(StatusCodes.Status204NoContent)
       .ProducesProblem(StatusCodes.Status429TooManyRequests)
-      .RequireRateLimiting(AuthRateLimiting.Policy)
+      .RequireRateLimiting(RateLimiting.Auth)
       .WithSummary("Change password")
       .WithDescription("Replaces the password after checking the current one: a wrong one is a 400 on currentPassword, so the caller stays signed in. Signs out every other session; the one of the refresh cookie, if sent, stays. Their access tokens still work until they expire. Limited per client IP, with login and register.");
 

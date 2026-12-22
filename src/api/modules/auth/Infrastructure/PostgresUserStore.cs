@@ -2,7 +2,6 @@ using Coordina.Api.Core.Persistence;
 using Coordina.Api.Modules.Auth.Application;
 using Coordina.Api.Modules.Auth.Domain;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Coordina.Api.Modules.Auth.Infrastructure;
 
@@ -57,11 +56,7 @@ internal sealed class PostgresUserStore(CoordinaDbContext dbContext) : IUserStor
     {
       await dbContext.SaveChangesAsync(cancellationToken);
     }
-    catch (DbUpdateException exception)
-      when (exception.InnerException is PostgresException
-      {
-        SqlState: PostgresErrorCodes.UniqueViolation
-      })
+    catch (DbUpdateException exception) when (exception.IsUniqueViolation())
     {
       return false;
     }

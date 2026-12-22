@@ -58,7 +58,7 @@ public sealed class ApiTestApplicationFactory : WebApplicationFactory<Program>, 
 
   protected override void ConfigureWebHost(IWebHostBuilder builder)
   {
-    builder.UseEnvironment(CoreHostingExtensions.TestingEnvironment);
+    builder.UseEnvironment(HostEnvironmentExtensions.TestingEnvironment);
     builder.UseSetting("Cors:AllowedOrigins:0", WebAppOrigin);
     builder.UseSetting(BoardsModule.SnapshotSetting, "false");
     builder.UseSetting(DocsModule.UpkeepSetting, "false");

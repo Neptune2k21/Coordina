@@ -11,7 +11,6 @@ namespace Coordina.Api.Core.Hosting;
 /// <summary>Cross-cutting services and middleware shared by every module.</summary>
 internal static class CoreHostingExtensions
 {
-  public const string TestingEnvironment = "Testing";
   private const string WebAppCorsPolicy = "WebApp";
 
   public static IServiceCollection AddCore(
@@ -49,8 +48,7 @@ internal static class CoreHostingExtensions
     services.AddPostgres(configuration);
     services.AddFileStorage(configuration, environment);
     services.AddFileScanning(configuration, environment);
-    services.AddAuthRateLimiting(configuration, environment);
-    services.AddUploadRateLimiting(configuration, environment);
+    services.AddRateLimiting(configuration, environment);
     services.AddAuthorization();
     services.AddOpenApi();
 
