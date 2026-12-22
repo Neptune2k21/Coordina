@@ -707,3 +707,171 @@
   width: 16px;
   height: 16px;
 }
+
+/* Mentions: a name in the text that carries what it points at. */
+.doc-editor .doc-mention {
+  display: inline-flex;
+  /* The name sets the baseline, so it stays on the line's; icons center. */
+  align-items: baseline;
+  gap: 0.3em;
+  max-width: 100%;
+  padding: 0 0.4em;
+  border-radius: 7px;
+  background: var(--tray);
+  color: var(--ink);
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.55;
+  vertical-align: baseline;
+  white-space: normal;
+  text-align: left;
+  transition:
+    background-color var(--dur-state),
+    scale var(--dur-press) var(--ease-spring);
+}
+.doc-editor button.doc-mention:active {
+  scale: 0.96;
+}
+.doc-editor button.doc-mention[data-state="open"] {
+  background: var(--moss-soft);
+}
+.doc-editor button.doc-mention {
+  cursor: pointer;
+}
+.doc-editor button.doc-mention:hover {
+  background: var(--moss-soft);
+}
+.doc-editor button.doc-mention:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.doc-editor .doc-mention > svg,
+.doc-editor .doc-mention > .doc-mention-face {
+  flex: none;
+  align-self: center;
+}
+.doc-editor .doc-mention > svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.doc-editor .doc-mention[data-done] {
+  color: var(--muted);
+}
+.doc-editor .doc-mention[data-done] .doc-mention-name {
+  text-decoration: line-through;
+  text-decoration-color: var(--line-control);
+}
+.doc-editor .doc-mention[data-gone] {
+  color: var(--muted);
+  font-weight: 500;
+}
+.doc-editor .doc-mention-face {
+  width: 2.1em;
+  height: 2.1em;
+  font-size: 0.6em;
+}
+.doc-editor .doc-mention-tile {
+  flex: none;
+  align-self: center;
+  width: 0.72em;
+  height: 0.95em;
+  margin-right: 0.1em;
+  border-radius: 0.24em;
+}
+.doc-editor .doc-mention-fact {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--muted);
+}
+.doc-editor .ProseMirror-selectednode > .doc-mention {
+  box-shadow: 0 0 0 2px var(--moss);
+}
+.doc-editor span[data-type="mention"].ProseMirror-selectednode {
+  outline: none;
+}
+
+/* Card lists: a piece of the board inside the page. */
+.doc-editor div[data-type="card-list"] {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  line-height: 1.5;
+}
+.doc-editor div[data-type="card-list"] ul {
+  padding: 6px;
+  list-style: none;
+}
+.doc-editor div[data-type="card-list"] li + li {
+  margin-top: 0;
+}
+
+/* Decisions: what was settled, set apart from what is still discussed. */
+.doc-editor div[data-type="decision"] {
+  display: grid;
+  gap: 0.35em;
+  padding: 0.75em 1em 0.85em;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--moss);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.doc-editor .doc-decision-body {
+  min-width: 0;
+  font-weight: 500;
+}
+.doc-editor .doc-decision-body > * + * {
+  margin-top: 0.4em;
+}
+
+/* What was just put in the page lands there. */
+.doc-editor span[data-landing] > .doc-mention {
+  animation: doc-land var(--dur-move) var(--ease-spring);
+}
+.doc-editor div[data-landing] {
+  animation: doc-settle var(--dur-move) var(--ease-spring-soft);
+}
+.doc-editor div[data-landing] .doc-decision-seal {
+  animation: doc-seal 620ms var(--ease-spring) 120ms backwards;
+}
+.doc-editor div[data-landing] .doc-decision-seal svg {
+  transform-origin: 20% 80%;
+  animation: doc-knock 560ms var(--ease-out) 180ms backwards;
+}
+@keyframes doc-land {
+  from {
+    background: var(--moss-soft);
+    transform: translateY(-5px) scale(0.9);
+  }
+}
+@keyframes doc-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+@keyframes doc-seal {
+  0% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  80% {
+    box-shadow: 0 0 0 7px var(--moss-soft);
+  }
+}
+@keyframes doc-knock {
+  0%,
+  30% {
+    transform: rotate(-38deg);
+  }
+  62% {
+    transform: rotate(9deg);
+  }
+  78% {
+    transform: rotate(-7deg);
+  }
+}

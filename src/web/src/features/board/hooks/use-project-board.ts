@@ -21,9 +21,9 @@ import {
   defaultPlanningPreferences,
   type PlanningPreferences,
 } from "@/features/board/model/planning-preferences"
+import { shortDate } from "@/lib/dates"
 import { ApiError } from "@/lib/api"
 import { toast } from "@/lib/toast"
-import { shortDate } from "@/features/board/model/board-format"
 import { draftFromCard, toCardInput } from "@/features/board/model/card-draft"
 import type { Project } from "@/types/project"
 import type {

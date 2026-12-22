@@ -3,7 +3,6 @@ using Coordina.Api.Modules.Auth.Infrastructure;
 using Coordina.Api.Modules.Boards.Application;
 using Coordina.Api.Modules.Boards.Domain;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Coordina.Api.Modules.Boards.Infrastructure;
 
@@ -75,11 +74,7 @@ internal sealed partial class PostgresBoardStore : IBoardStore
     {
       await _dbContext.SaveChangesAsync(cancellationToken);
     }
-    catch (DbUpdateException exception)
-      when (exception.InnerException is PostgresException
-      {
-        SqlState: PostgresErrorCodes.UniqueViolation
-      })
+    catch (DbUpdateException exception) when (exception.IsUniqueViolation())
     {
       // Another request created this project's board first.
       _dbContext.ChangeTracker.Clear();

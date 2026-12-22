@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api"
 import { useWorkspaces } from "@/features/workspaces/workspace-context"
 import type { WorkspaceInvite } from "@/types/workspace"
-import { uiLocale } from "@/lib/locale"
+import { dateAndTime } from "@/lib/dates"
 import { inviteLink } from "@/lib/pending-invite"
 import { toast } from "@/lib/toast"
 
@@ -78,12 +78,8 @@ export function WorkspaceInvitePanel() {
             </Button>
           </div>
           <p className="text-caption text-muted">
-            Works once, for one person, until{" "}
-            {new Intl.DateTimeFormat(uiLocale, {
-              dateStyle: "medium",
-              timeStyle: "short",
-            }).format(new Date(invite.expiresAt))}
-            . Make one link per person.
+            Works once, for one person, until {dateAndTime(invite.expiresAt)}.
+            Make one link per person.
           </p>
         </div>
       ) : null}

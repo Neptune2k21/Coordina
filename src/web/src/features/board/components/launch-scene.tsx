@@ -15,7 +15,6 @@ import {
   useLayoutChanges,
   useTweened,
 } from "@/features/board/components/story-motion"
-import { shortDate } from "@/features/board/model/board-format"
 import {
   addDays,
   chanceBy,
@@ -31,6 +30,7 @@ import {
   type StoryFrame,
 } from "@/features/board/model/launch-story"
 import { isOnTrack, percent } from "@/features/board/model/milestones"
+import { shortDate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 
 const team = Object.values(cast)

@@ -63,11 +63,22 @@ Next, data uses Fragment Mono (`font-mono`).
 
 ### Motion
 
-Three speeds: `--dur-press` (140 ms) for press and release, `--dur-state`
+Four speeds: `--dur-instant` (75 ms) for what must follow the hand,
+`--dur-press` (140 ms) for press and release, `--dur-state`
 (260 ms) for state changes, `--dur-move` (520 ms) for anything that travels.
 Use `ease-spring` for presses and toasts, `ease-spring-soft` for travel and
 `ease-out` for color and opacity. Under reduced motion every duration
 collapses.
+
+Motion answers a gesture and shows what it changed:
+
+- A menu's highlight slides between lines (`components/ui/glider.tsx`).
+- A list that changes moves its rows to their new place
+  (`lib/use-list-motion.ts`).
+- A choice shows its result before it is made: `components/ui/picker.tsx`
+  reports the option pointed at.
+- What someone just put in a page lands there; what was already there does not
+  move when the page opens.
 
 ## Words
 

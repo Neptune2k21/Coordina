@@ -18,9 +18,7 @@ internal sealed class WebAppCorsOptions
 
     // A deployed API without origins would reject every browser call, which
     // looks like an outage rather than a missing setting.
-    if (AllowedOrigins.Length == 0
-      && !environment.IsDevelopment()
-      && !environment.IsEnvironment(CoreHostingExtensions.TestingEnvironment))
+    if (AllowedOrigins.Length == 0 && environment.IsDeployed())
     {
       throw new InvalidOperationException(
         "Cors:AllowedOrigins is required outside Development. "

@@ -4,7 +4,6 @@ import { Avatar } from "@/components/ui/avatar"
 import { ChanceFigure } from "@/features/board/components/film-parts"
 import { ForecastField } from "@/features/board/components/forecast-field"
 import { MilestoneStatusTagFor } from "@/features/board/components/milestone-glance"
-import { shortDate } from "@/features/board/model/board-format"
 import { doubtLines, type DoubtFrame } from "@/features/board/model/film-story"
 import {
   addDays,
@@ -19,6 +18,7 @@ import {
   showDay,
   storyToday,
 } from "@/features/board/model/launch-story"
+import { shortDate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 
 const certain = Array.from({ length: dotsPerForecast }, () => showDay)

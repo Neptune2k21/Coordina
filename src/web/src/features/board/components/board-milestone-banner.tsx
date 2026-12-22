@@ -17,7 +17,6 @@ import { MilestoneScopeDialog } from "@/features/board/components/milestone-scop
 import { MilestoneStaffingDialog } from "@/features/board/components/milestone-staffing-dialog"
 import type { MilestoneScopeActions } from "@/features/board/hooks/use-milestone-scope"
 import type { MilestoneStaffingActions } from "@/features/board/hooks/use-milestone-staffing"
-import { shortDate } from "@/features/board/model/board-format"
 import {
   LikelyDates,
   MilestoneStatusTag,
@@ -35,6 +34,7 @@ import {
   orderMilestones,
   percent,
 } from "@/features/board/model/milestones"
+import { shortDate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 import type { BoardLearning, BoardMilestone } from "@/types/task"
 import type { WorkspaceMember } from "@/types/workspace"

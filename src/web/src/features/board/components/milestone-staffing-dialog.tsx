@@ -13,13 +13,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import type { MilestoneStaffingActions } from "@/features/board/hooks/use-milestone-staffing"
-import { shortDate, userLabel } from "@/features/board/model/board-format"
+import { userLabel } from "@/features/board/model/board-format"
 import {
   chosenChanges,
   describeChange,
   describeGain,
   describeReason,
 } from "@/features/board/model/milestone-staffing"
+import { shortDate } from "@/lib/dates"
 import { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import type { BoardMilestone, BoardMilestoneStaffing } from "@/types/task"

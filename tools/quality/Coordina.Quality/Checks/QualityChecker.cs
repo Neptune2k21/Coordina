@@ -21,5 +21,5 @@ internal sealed class QualityChecker(IReadOnlyList<Rule> rules)
       .ThenBy(violation => violation.Rule.Id, StringComparer.Ordinal)
       .ToArray();
 
-  public static bool Covers(string path) => RepositoryPaths.IsCode(path);
+  public static bool Covers(string path) => RepositoryPaths.IsCode(path) || RepositoryPaths.IsStylesheet(path);
 }

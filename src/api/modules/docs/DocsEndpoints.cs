@@ -4,8 +4,6 @@ using Coordina.Api.Core.Security;
 using Coordina.Api.Core.Storage;
 using Coordina.Api.Modules.Docs.Application;
 using Coordina.Api.Modules.Docs.Contracts;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
 
 namespace Coordina.Api.Modules.Docs;
 
@@ -30,8 +28,6 @@ internal static class DocsEndpoints
     return app;
   }
 
-  private const long FormOverheadBytes = 64 * 1024;
-
   private static void MapTree(RouteGroupBuilder docs)
   {
     docs.MapGet("/", GetTree)
@@ -49,6 +45,10 @@ internal static class DocsEndpoints
       .WithSummary("List the trash")
       .WithDescription("Pages and folders put in the trash, latest first. Their subpages went with them and come back with them.");
 
+    docs.MapGet("/backlinks", ListBacklinks)
+      .Produces<IReadOnlyList<DocBacklinkResponse>>(StatusCodes.Status200OK)
+      .WithSummary("List the pages that mention something")
+      .WithDescription("The pages the user can read that mention a card (milestones included), a page or a person, latest change first, with the sentences around the mentions and the decisions that name it. `kind` is CARD, PAGE or PERSON.");
   }
 
   private static void MapPage(RouteGroupBuilder page)
@@ -96,16 +96,11 @@ internal static class DocsEndpoints
 
   private static void MapFiles(RouteGroupBuilder page)
   {
-    // The request stops being read past the largest file, plus room for the
-    // form around it; DocFileRules then says why a file just over is refused.
-    var maxRequestBytes = ((IEndpointRouteBuilder)page).ServiceProvider.GetRequiredService<FileStorageOptions>().MaxFileBytes + FormOverheadBytes;
+    // DocFileRules says why a file just over the limit is refused.
+    var maxFileBytes = ((IEndpointRouteBuilder)page).ServiceProvider.GetRequiredService<FileStorageOptions>().MaxFileBytes;
 
     page.MapPost("/files", Upload)
-      .DisableAntiforgery()
-      .RequireRateLimiting(UploadRateLimiting.Policy)
-      .WithMetadata(new RequestSizeLimitAttribute(maxRequestBytes))
-      .WithFormOptions(multipartBodyLengthLimit: maxRequestBytes)
-      .Accepts<IFormFile>("multipart/form-data")
+      .AcceptsUpload(maxFileBytes)
       .Produces<DocFileResponse>(StatusCodes.Status201Created)
       .WithSummary("Add an image or a file to a page")
       .WithDescription("Uploads a file (the form field `file`) to a page the user can edit. Images (PNG, JPEG, GIF, WebP, AVIF) show inline; other files download. 25 MB at most unless configured. What a file is comes from its content, not from the type sent with it; images lose their metadata, such as where a photo was taken. Programs and infected files are refused. Answers 409 when the project or the user has no storage left.");
@@ -155,6 +150,9 @@ internal static class DocsEndpoints
 
   private static async Task<IResult> ListTrash(Guid workspaceId, Guid projectId, CurrentUser user, IDocTreeService tree, CancellationToken cancellationToken) =>
     (await tree.ListTrashAsync(workspaceId, projectId, user.Id, cancellationToken)).ToOkResult();
+
+  private static async Task<IResult> ListBacklinks(Guid workspaceId, Guid projectId, string? kind, Guid? targetId, CurrentUser user, IDocBacklinkService backlinks, CancellationToken cancellationToken) =>
+    (await backlinks.ListAsync(workspaceId, projectId, kind, targetId, user.Id, cancellationToken)).ToOkResult();
 
   private static async Task<IResult> Get(Guid workspaceId, Guid projectId, Guid pageId, CurrentUser user, IDocPageService docs, CancellationToken cancellationToken) =>
     (await docs.GetAsync(workspaceId, projectId, pageId, user.Id, cancellationToken)).ToOkResult();
@@ -209,7 +207,7 @@ internal static class DocsEndpoints
     return result.ToCreatedResult(saved => $"/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files/{saved.Id}");
   }
 
-  private static async Task<IResult> Download(Guid workspaceId, Guid projectId, Guid pageId, Guid fileId, CurrentUser user, IDocFileService files, HttpContext http, CancellationToken cancellationToken)
+  private static async Task<IResult> Download(Guid workspaceId, Guid projectId, Guid pageId, Guid fileId, CurrentUser user, IDocFileService files, CancellationToken cancellationToken)
   {
     var result = await files.OpenAsync(workspaceId, projectId, pageId, fileId, user.Id, cancellationToken);
 
@@ -219,19 +217,12 @@ internal static class DocsEndpoints
     }
 
     var file = result.Value;
-    http.Response.Headers.XContentTypeOptions = "nosniff";
-    // Opened on its own, a file can run nothing and load nothing.
-    http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
-    http.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
-    // Kept by the browser but asked for again each time: someone who lost
-    // access, or the next person on the same computer, gets nothing from it.
-    http.Response.Headers.CacheControl = "private, no-cache";
 
-    return Results.Stream(
+    return new UntrustedFileHttpResult(
       file.Content,
       file.ContentType,
       file.IsInline ? null : file.Name,
-      entityTag: new EntityTagHeaderValue($"\"{fileId:N}\""));
+      version: $"{fileId:N}");
   }
 
   private static async Task<IResult> Visit(Guid workspaceId, Guid projectId, Guid pageId, CurrentUser user, IDocPageService docs, CancellationToken cancellationToken) =>

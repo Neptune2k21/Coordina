@@ -1,9 +1,10 @@
 import { CopySimple, Trash } from "@phosphor-icons/react"
+import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
-import { formatDateTime, userLabel } from "@/features/board/model/board-format"
+import { userLabel } from "@/features/board/model/board-format"
 import { CardCommentsSection } from "@/features/board/components/card-comments-section"
 import { CardDependenciesSection } from "@/features/board/components/card-dependencies-section"
 import {
@@ -19,6 +20,7 @@ import type {
   BoardCardInput,
   BoardCardSubtask,
 } from "@/types/task"
+import { dateAndTime } from "@/lib/dates"
 import type { WorkspaceMember } from "@/types/workspace"
 
 type CardSidePanelProps = {
@@ -29,6 +31,8 @@ type CardSidePanelProps = {
   currentUserId: string | null
   dependencyAnalysis: BoardCardDependencyAnalysis | null
   dependencyCandidates: BoardCard[]
+  /** The decisions and pages about this card. */
+  docs?: ReactNode
   isLoadingDependencyAnalysis: boolean
   isReadOnly: boolean
   isSaving: boolean
@@ -67,6 +71,7 @@ export function CardSidePanel({
   currentUserId,
   dependencyAnalysis,
   dependencyCandidates,
+  docs,
   isLoadingDependencyAnalysis,
   isReadOnly,
   isSaving,
@@ -193,9 +198,7 @@ export function CardSidePanel({
           {card.completedBy ? (
             <p className="pl-8 text-caption text-muted">
               Done by {userLabel(card.completedBy)}
-              {card.completedAt
-                ? ` on ${formatDateTime(card.completedAt)}`
-                : ""}
+              {card.completedAt ? ` on ${dateAndTime(card.completedAt)}` : ""}
             </p>
           ) : null}
         </section>
@@ -228,6 +231,7 @@ export function CardSidePanel({
           setSubtaskInput={setSubtaskInput}
           subtaskInput={subtaskInput}
         />
+        {docs}
         <CardCommentsSection
           addComment={addComment}
           canDeleteAnyComment={canDeleteAnyComment}

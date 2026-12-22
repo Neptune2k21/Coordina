@@ -9,8 +9,8 @@ import {
   isCardDueSoon,
   isCardOverdue,
 } from "@/features/board/model/board-selectors"
-import { shortDate } from "@/features/board/model/board-format"
 import { cardSizeHints } from "@/features/board/model/card-size"
+import { shortDate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 import type { BoardCard as Card } from "@/types/task"
 

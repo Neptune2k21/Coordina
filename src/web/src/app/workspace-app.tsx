@@ -131,6 +131,9 @@ function ProjectRoute() {
       onOpenDocPage={(id) =>
         void navigate(`/app/projects/${projectId}/docs${id ? `/${id}` : ""}`)
       }
+      onOpenCard={(cardId) =>
+        void navigate(`/app/projects/${projectId}?card=${cardId}`)
+      }
       onBack={() => void navigate("/app/projects")}
     />
   )

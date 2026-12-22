@@ -46,10 +46,12 @@ and the primitives every endpoint relies on:
 | `Modules` | `IModule` (`AddServices`, `MapEndpoints`) and `AddModules`/`MapModules` |
 | `Hosting` | `AddCore`/`UseCore`: CORS, persistence, authorization, OpenAPI, `TimeProvider`, ProblemDetails for unhandled exceptions |
 | `Results` | `Result`, `Result<T>` and `Error` (validation, unauthorized, forbidden, not found, conflict) |
-| `Http` | `MapApiGroup` (authenticated by default) and `ToOkResult`, `ToCreatedResult`, `ToNoContentResult`: the only result-to-HTTP mapping |
+| `Http` | `MapApiGroup` (authenticated by default) and `ToOkResult`, `ToCreatedResult`, `ToNoContentResult`: the only result-to-HTTP mapping. `RateLimiting`: the limits an endpoint opts in to. `AcceptsUpload` and `UntrustedFileHttpResult`: the only way a file comes in and goes out, with its size, rate and security headers |
 | `Security` | `CurrentUser`, bound straight from the validated JWT as an endpoint parameter |
 | `Time` | `GetUtcToday` for date rules on top of the injected `TimeProvider` |
-| `Persistence` | `CoordinaDbContext`, Postgres options, the EF migrations, and `RunExclusiveAsync`: a transaction holding an advisory lock on one resource (`"boards"`, `boardId`), for writes that read then change shared state such as positions |
+| `Background` | `PeriodicWorker`: work repeated while the API runs, where a failure is logged and the next turn tries again |
+| `Storage`, `Scanning` | `IFileStorage` (a local folder or an S3 bucket) and `IFileScanner` (ClamAV) |
+| `Persistence` | `CoordinaDbContext`, Postgres options, the EF migrations, `IsUniqueViolation` for a save another request got to first, and `RunExclusiveAsync`: a transaction holding an advisory lock on one resource (`"boards"`, `boardId`), for writes that read then change shared state such as positions |
 | `Configuration` | `.env` loading |
 
 **`src/api/shared` is the toolbox.** Business building blocks every module can
@@ -128,9 +130,9 @@ goes to `core`; a reusable, side-effect-free helper goes to `shared`; anything
 that knows about a business concept (workspaces, projects, boards) stays in its
 module. Promote code to `shared` once a second module needs it, not before.
 
-The conventions above are enforced by Roslyn analyzers (`CQ6001` to `CQ6005`
-in `tools/analyzers`) and by `EndpointAuthorizationTests` and
-`ModuleRegistrationTests`; `CONTRIBUTING.md` lists what each one checks.
+The conventions above are enforced by Roslyn analyzers (`CQ6001` to `CQ6010`
+in `tools/analyzers`) and by `EndpointAuthorizationTests`,
+`ModuleRegistrationTests` and `UploadEndpointTests`; `CONTRIBUTING.md` lists what each one checks.
 
 ## Backend rules
 
@@ -138,13 +140,16 @@ in `tools/analyzers`) and by `EndpointAuthorizationTests` and
 
 | Layer | Contents | May reference |
 | --- | --- | --- |
-| `Domain` | Immutable domain records and enums | Nothing outside the module |
-| `Application` | Services, store interfaces | Other modules' `Application`/`Domain`, `core`, `shared` |
-| `Infrastructure` | EF Core entities, configurations, stores | Its own `Application`/`Domain` |
-| `Contracts` | Request/response DTOs | Its own `Domain` |
+| `Domain` | Immutable domain records and enums | `Domain` only |
+| `Application` | Services, store interfaces | Other modules' `Application`/`Domain`/`Contracts`, `core`, `shared` |
+| `Infrastructure` | EF Core entities, configurations, stores | Its own `Application`/`Domain`, other modules' entities |
+| `Contracts` | Request/response DTOs | `Domain` and `Contracts`, its own or another module's |
 
-**Dependency direction is one-way.** `boards → projects → workspaces → auth`.
-A module lower in the chain never references one above it. A new module
+**Dependency direction is one-way.** `boards → projects → workspaces → auth`,
+with `docs` on `projects`, and `insights` and `work` on `boards`. A module lower
+in the chain never references one above it: `CQ6007` holds the list and fails the
+build. When a lower module must tell a higher one something, it declares an
+interface the higher one implements, like `IWorkspaceDepartureHandler`. A new module
 implements `IModule` and is added to the list passed to `AddModules` in
 `Program.cs`; the host never wires a module's internals.
 

@@ -1,5 +1,6 @@
 import {
   Image,
+  Kanban,
   ListBullets,
   Table,
   TextHTwo,
@@ -21,6 +22,8 @@ export type DocBlockGroup = {
 /** One line of a block menu: a block, or a group that opens on its blocks. */
 export type DocMenuEntry =
   { kind: "block"; block: DocBlock } | { kind: "group"; group: DocBlockGroup }
+
+const projectIds = ["mention", "card-list", "decision"]
 
 const groups: Array<Omit<DocBlockGroup, "blocks"> & { members: string[] }> = [
   {
@@ -50,6 +53,13 @@ const groups: Array<Omit<DocBlockGroup, "blocks"> & { members: string[] }> = [
     description: "A picture or any file.",
     icon: Image,
     members: ["image", "file"],
+  },
+  {
+    id: "project",
+    label: "From the project",
+    description: "Mentions, live cards, decisions.",
+    icon: Kanban,
+    members: projectIds,
   },
 ]
 
@@ -96,7 +106,21 @@ export function menuEntries(
   return entries
 }
 
+/** The blocks tied to the project, which the `/` menu shows apart. */
+export const projectBlocks = projectIds
+  .map((id) => docBlocks.find((block) => block.id === id))
+  .filter((block): block is DocBlock => block !== undefined)
+
+export const isProjectBlock = (block: DocBlock) => projectIds.includes(block.id)
+
 /** Blocks a block can turn into: not the ones that only stand on their own. */
 export function canTurnInto(block: DocBlock) {
-  return !["divider", "table", "image", "file"].includes(block.id)
+  return ![
+    "divider",
+    "table",
+    "image",
+    "file",
+    "mention",
+    "card-list",
+  ].includes(block.id)
 }

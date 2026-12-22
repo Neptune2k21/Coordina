@@ -33,6 +33,11 @@ internal static class RepositoryPaths
       || path.EndsWith(".tsx", StringComparison.Ordinal))
     && !IsGenerated(path);
 
+  public static bool IsStylesheet(string path) =>
+    path.StartsWith("src/web/src/", StringComparison.Ordinal)
+    && path.EndsWith(".css", StringComparison.Ordinal)
+    && !IsGenerated(path);
+
   public static bool IsGraphEngineSource(string path) =>
     (path.StartsWith("src/graph-engine/", StringComparison.Ordinal)
       || path.StartsWith("tests/graph-engine/", StringComparison.Ordinal))

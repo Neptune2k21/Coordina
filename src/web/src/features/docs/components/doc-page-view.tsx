@@ -18,11 +18,14 @@ import {
   AddCoverButton,
   DocCoverBanner,
 } from "@/features/docs/components/doc-cover"
+import { DocBacklinks } from "@/features/docs/components/doc-backlinks"
 import { DocEditor } from "@/features/docs/components/doc-editor"
 import { DocIcon, DocIconPicker } from "@/features/docs/components/doc-icon"
+import { DocProgressBar } from "@/features/docs/components/doc-progress-bar"
 import { useDocFiles } from "@/features/docs/hooks/use-doc-files"
 import { useDocPage } from "@/features/docs/hooks/use-doc-page"
 import { ancestorsOf, titleOf, untitled } from "@/features/docs/model/doc-tree"
+import type { ProjectLinks } from "@/features/docs/model/project-links"
 import { useAutosave, type AutosaveStatus } from "@/lib/use-autosave"
 import { cn } from "@/lib/utils"
 import type { DocPageSummary } from "@/types/doc"
@@ -31,8 +34,12 @@ type DocPageViewProps = {
   scope: DocsScope
   pageId: string
   pages: DocPageSummary[]
+  /** What the page can mention, as it is now. */
+  links: ProjectLinks
+  onRefreshLinks: () => void
   isFavourite: boolean
   onOpen: (page: DocPageSummary) => void
+  onOpenCard: (cardId: string) => void
   onFavourite: (page: DocPageSummary, isFavourite: boolean) => void
   onShare: (page: DocPageSummary) => void
   onDetailsSaved: (summary: DocPageSummary) => void
@@ -43,8 +50,11 @@ export function DocPageView({
   scope,
   pageId,
   pages,
+  links,
+  onRefreshLinks,
   isFavourite,
   onOpen,
+  onOpenCard,
   onFavourite,
   onShare,
   onDetailsSaved,
@@ -163,14 +173,29 @@ export function DocPageView({
           isEditable={canEdit}
           onSave={(title) => doc.updateDetails({ title })}
         />
+        <DocProgressBar
+          content={doc.content ?? doc.page.content}
+          links={links}
+        />
         <DocEditor
           label={`Content of ${titleOf(summary)}`}
           initialContent={doc.page.content}
           isEditable={canEdit}
           files={files}
           onChange={doc.setContent}
+          project={{
+            pageId,
+            links,
+            refresh: onRefreshLinks,
+            onOpen: (kind, id) => {
+              if (kind === "card") return onOpenCard(id)
+              const page = links.pages.get(id)
+              if (page) onOpen(page)
+            },
+          }}
           className="pt-3"
         />
+        <DocBacklinks scope={scope} pageId={pageId} onOpen={onOpen} />
       </div>
     </article>
   )

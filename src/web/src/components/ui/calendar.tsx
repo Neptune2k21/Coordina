@@ -2,8 +2,8 @@ import { CaretLeft, CaretRight } from "@phosphor-icons/react"
 import { useMemo, useState } from "react"
 
 import { IconButton } from "@/components/ui/button"
+import { dateFromKey, longDate, monthAndYear, todayDateKey } from "@/lib/dates"
 import { cn } from "@/lib/utils"
-import { uiLocale } from "@/lib/locale"
 
 type CalendarProps = {
   value?: string | null
@@ -20,14 +20,14 @@ export function Calendar({
   minValue,
   className,
 }: CalendarProps) {
-  const selected = value ? fromDateKey(value) : null
+  const selected = value ? dateFromKey(value) : null
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const base = selected ?? new Date()
     return new Date(base.getFullYear(), base.getMonth(), 1)
   })
 
   const days = useMemo(() => buildMonthGrid(visibleMonth), [visibleMonth])
-  const today = toDateKey(new Date())
+  const today = todayDateKey()
 
   function shiftMonth(delta: number) {
     setVisibleMonth(
@@ -52,10 +52,7 @@ export function Calendar({
           onClick={() => shiftMonth(-1)}
         />
         <div className="min-w-0 flex-1 truncate text-center text-body-strong">
-          {visibleMonth.toLocaleDateString(uiLocale, {
-            month: "long",
-            year: "numeric",
-          })}
+          {monthAndYear(visibleMonth)}
         </div>
         <IconButton
           type="button"
@@ -75,7 +72,7 @@ export function Calendar({
           </div>
         ))}
         {days.map((day) => {
-          const key = toDateKey(day.date)
+          const key = todayDateKey(day.date)
           const isSelected = key === value
           const isDisabled = minValue ? key < minValue : false
           const isToday = key === today
@@ -84,6 +81,7 @@ export function Calendar({
             <button
               key={key}
               type="button"
+              aria-label={longDate(key)}
               aria-pressed={isSelected}
               aria-current={isToday ? "date" : undefined}
               className={cn(
@@ -121,17 +119,4 @@ function buildMonthGrid(month: Date) {
       isCurrentMonth: date.getMonth() === month.getMonth(),
     }
   })
-}
-
-function fromDateKey(value: string) {
-  const [year, month, day] = value.split("-").map(Number)
-  return new Date(year, month - 1, day)
-}
-
-function toDateKey(date: Date) {
-  const year = date.getFullYear()
-  const month = `${date.getMonth() + 1}`.padStart(2, "0")
-  const day = `${date.getDate()}`.padStart(2, "0")
-
-  return `${year}-${month}-${day}`
 }

@@ -32,6 +32,7 @@ PUT    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/favourite
 DELETE /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/favourite
 POST   /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/visit
 GET    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/sharing
+GET    /workspaces/{workspaceId}/projects/{projectId}/docs/backlinks?kind=CARD&targetId={cardId}
 PUT    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/sharing
        { "access": "INVITED_ONLY", "people": [{ "userId": "…", "permission": "EDIT" }] }
 ```
@@ -96,6 +97,34 @@ outdated editor cannot write an older shape.
 Every save sends `baseRevision`, the revision the editor started from. If
 someone saved in between, the API answers `409` instead of overwriting their
 work; reload the page to continue from the latest revision.
+
+## Tied to the work
+
+Three kinds of node tie a document to its project. They hold ids, and the
+editor shows what the ids point at as it is now: a renamed card changes in
+every page, and a finished one shows as done.
+
+| Node | Attributes | Shows |
+| --- | --- | --- |
+| `mention` | `kind` (`person`, `card` or `page`), `id`, `label` | a person, a card with its status, size and owners, a milestone with its date and chance to meet it, or a page |
+| `cardList` | `milestoneId`, `listId`, `assigneeId`, each an id or `null` | the board's cards that match every filter set; a milestone brings all the work it waits for |
+| `decision` | `date` (`2027-03-04`), `authorId`, `authorName` | what was decided, when and by whom |
+
+`label` is the name at the time of writing, shown once the card or the person
+is gone. For a page it stays empty: a reader who may not open the page sees that
+one is mentioned, never its title.
+
+A page that mentions cards shows how many of them are done under its title.
+
+`GET .../docs/backlinks` answers the other way: the pages that mention a `CARD`,
+a `PAGE` or a `PERSON`, latest first, with up to three sentences around the
+mentions and the decisions it is mentioned in. A card shows those decisions and
+pages on the board, so the cards a decision affects are simply those named in
+it. Pages the user may not see are left out, and pages in the trash too.
+
+Copied as Markdown, a mention is a link such as `[Checkout](coordina:card/{id})`
+and a decision a quote that starts with `[!DECISION]`. Pasted back into a page,
+they are the same mention and decision again.
 
 ## Trash
 

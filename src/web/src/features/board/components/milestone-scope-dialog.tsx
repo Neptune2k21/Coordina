@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/dialog"
 import { ChanceShift } from "@/features/board/components/milestone-glance"
 import type { MilestoneScopeActions } from "@/features/board/hooks/use-milestone-scope"
-import { shortDate } from "@/features/board/model/board-format"
 import { describeAlsoRemoved } from "@/features/board/model/milestone-scope"
+import { shortDate } from "@/lib/dates"
 import { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import type {

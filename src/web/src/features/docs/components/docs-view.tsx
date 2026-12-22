@@ -12,6 +12,7 @@ import {
 } from "@/features/docs/components/docs-sidebar"
 import { useDocsScope } from "@/features/docs/hooks/use-docs-scope"
 import { useDocsTree } from "@/features/docs/hooks/use-docs-tree"
+import { useProjectLinks } from "@/features/docs/hooks/use-project-links"
 import { isWithin, placementFor } from "@/features/docs/model/doc-tree"
 import type { DocPageSummary, DocTemplate } from "@/types/doc"
 
@@ -22,7 +23,10 @@ type DocsViewProps = {
   /** A completed project's documents can be read, not changed. */
   isReadOnly: boolean
   onOpenPage: (pageId: string | null) => void
+  onOpenCard: (cardId: string) => void
 }
+
+const noPages: DocPageSummary[] = []
 
 /** A project's documents: the tree beside the open page. */
 export function DocsView({
@@ -30,6 +34,7 @@ export function DocsView({
   pageId,
   isReadOnly,
   onOpenPage,
+  onOpenCard,
 }: DocsViewProps) {
   const scope = useDocsScope(projectId)
   const docs = useDocsTree(scope)
@@ -45,7 +50,8 @@ export function DocsView({
       .catch(() => undefined)
   }, [accessToken])
 
-  const pages = docs.tree?.pages ?? []
+  const pages = docs.tree?.pages ?? noPages
+  const { links, refresh } = useProjectLinks(scope, pages)
   const favouriteIds = docs.tree?.favouriteIds ?? []
   const { create } = docs
 
@@ -117,8 +123,11 @@ export function DocsView({
             scope={scope}
             pageId={pageId}
             pages={pages}
+            links={links}
+            onRefreshLinks={refresh}
             isFavourite={favouriteIds.includes(pageId)}
             onOpen={open}
+            onOpenCard={onOpenCard}
             onFavourite={(page, isFavourite) =>
               void docs.setFavourite(page.id, isFavourite)
             }

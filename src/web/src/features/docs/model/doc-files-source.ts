@@ -1,7 +1,8 @@
-import type { DocsScope } from "@/features/docs/api/docs-api"
-
 /** A page's address as text, for what is copied from it. */
-export function docFilesSource(scope: DocsScope, pageId: string) {
+export function docFilesSource(
+  scope: { workspaceId: string; projectId: string },
+  pageId: string
+) {
   return [scope.workspaceId, scope.projectId, pageId].join("/")
 }
 

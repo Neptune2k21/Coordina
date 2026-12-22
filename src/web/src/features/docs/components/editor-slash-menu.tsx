@@ -4,45 +4,58 @@ import type { EditorView } from "prosemirror-view"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
+import { Glider } from "@/components/ui/glider"
+import { ProjectShelf } from "@/features/docs/components/project-shelf"
 import {
+  isProjectBlock,
   menuEntries,
+  projectBlocks,
   type DocMenuEntry,
 } from "@/features/docs/editor/block-groups"
 import { matchBlocks } from "@/features/docs/editor/block-search"
 import type { DocBlock } from "@/features/docs/editor/extension"
-import {
-  slashKey,
-  slashQuery,
-  type SlashKeys,
-} from "@/features/docs/editor/slash-menu"
+import { slashQuery } from "@/features/docs/editor/menu-queries"
+import type { MenuKeys } from "@/features/docs/editor/typed-query"
 import { useViewportTick } from "@/features/docs/hooks/use-editor-overlay"
+import type { ProjectLinks } from "@/features/docs/model/project-links"
 import { cn } from "@/lib/utils"
 
 type Cursor = { for: string; index: number; sub: number | null }
 
 /**
- * The block menu that opens on `/`. Without a query it shows the blocks with
- * related ones grouped (headings, lists, tables and columns…), each group
- * opening on hover or →; typing searches every block directly.
+ * The block menu that opens on `/`. Without a query it opens on the project's
+ * own blocks, then the others with related ones grouped (headings, lists,
+ * tables and columns…), each group opening on hover or →; typing searches
+ * every block directly.
  */
 export function SlashMenu({
   view,
   state,
+  links,
   keysRef,
 }: {
   view: EditorView
   state: EditorState
-  keysRef: SlashKeys
+  links: ProjectLinks
+  keysRef: MenuKeys
 }) {
-  const query = slashQuery(state)
+  const query = slashQuery.of(state)
   const text = query?.query.trim() ?? ""
   const entries = useMemo<DocMenuEntry[]>(
     () =>
       text
         ? matchBlocks(text).map((block) => ({ kind: "block", block }))
-        : menuEntries(),
+        : [
+            ...projectBlocks.map((block): DocMenuEntry => ({
+              kind: "block",
+              block,
+            })),
+            ...menuEntries((block) => !isProjectBlock(block)),
+          ],
     [text]
   )
+  // Without a query the first entries stand side by side, on the shelf.
+  const shelf = text ? 0 : projectBlocks.length
   const queryKey = query ? `${query.from}:${query.query}` : ""
   const [cursor, setCursor] = useState<Cursor>({ for: "", index: 0, sub: null })
   const current =
@@ -70,13 +83,18 @@ export function SlashMenu({
   useEffect(() => {
     keysRef.current = (event) => {
       if (event.key === "Escape") {
-        view.dispatch(view.state.tr.setMeta(slashKey, "dismiss"))
+        slashQuery.dismiss(view)
         return true
       }
       if (entries.length === 0) return false
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         const step = event.key === "ArrowDown" ? 1 : -1
-        if (group && sub !== null) {
+        if (index < shelf || (index === shelf && step < 0 && sub === null)) {
+          move({
+            index: index === shelf ? 0 : step > 0 ? shelf : entries.length - 1,
+            sub: null,
+          })
+        } else if (group && sub !== null) {
           move({
             sub: (sub + step + group.blocks.length) % group.blocks.length,
           })
@@ -86,6 +104,14 @@ export function SlashMenu({
             sub: null,
           })
         }
+        return true
+      }
+      if (
+        index < shelf &&
+        (event.key === "ArrowRight" || event.key === "ArrowLeft")
+      ) {
+        const step = event.key === "ArrowRight" ? 1 : -1
+        move({ index: (index + step + shelf) % shelf })
         return true
       }
       if (event.key === "ArrowRight" && group) {
@@ -113,7 +139,7 @@ export function SlashMenu({
   const isDeadEnd =
     query !== null && entries.length === 0 && query.query.endsWith(" ")
   useEffect(() => {
-    if (isDeadEnd) view.dispatch(view.state.tr.setMeta(slashKey, "dismiss"))
+    if (isDeadEnd) slashQuery.dismiss(view)
   }, [isDeadEnd, view])
 
   // The group's blocks open beside the group's own line, wherever the list scrolled.
@@ -153,16 +179,25 @@ export function SlashMenu({
         role="listbox"
         aria-label="Insert a block"
         ref={list}
-        className="grid max-h-80 w-72 animate-menu-in gap-px overflow-y-auto rounded-md border border-line bg-surface p-1.5 elevation-2"
+        className="relative grid max-h-[380px] w-80 origin-top-left animate-menu-in grid-cols-[minmax(0,1fr)] gap-px overflow-y-auto rounded-md border border-line bg-surface p-1.5 elevation-2"
       >
-        <p className="px-2 pt-1 pb-1.5 text-caption font-semibold text-muted">
-          {entries.length > 0
-            ? text
-              ? "Blocks"
-              : "Insert"
-            : "No block matches"}
-        </p>
+        <Glider at={index < shelf ? "shelf" : `${queryKey}:${index}`} />
+        {shelf > 0 ? (
+          <ProjectShelf
+            blocks={projectBlocks}
+            links={links}
+            selected={index}
+            onPoint={(position) => move({ index: position, sub: null })}
+            onPick={pick}
+          />
+        ) : null}
+        {entries.length === 0 ? (
+          <p className="px-2 py-1.5 text-caption text-muted">
+            No block by that name
+          </p>
+        ) : null}
         {entries.map((item, position) => {
+          if (position < shelf) return null
           const shown = item.kind === "block" ? item.block : item.group
           return (
             <button
@@ -185,9 +220,12 @@ export function SlashMenu({
                   ? pick(item.block)
                   : move({ index: position, sub: 0 })
               }
-              className="flex items-center gap-3 rounded-sm px-2 py-1.5 text-left outline-none aria-selected:bg-tray"
+              className="relative flex items-center gap-3 rounded-sm px-2 py-1.5 text-left outline-none active:scale-[0.985] motion-safe:transition-transform motion-safe:duration-(--dur-press)"
             >
-              <BlockIcon icon={shown.icon} />
+              <BlockIcon
+                icon={shown.icon}
+                isProject={item.kind === "block" && isProjectBlock(item.block)}
+              />
               <span className="grid min-w-0 flex-1">
                 <span className="truncate text-[14px] font-semibold">
                   {shown.label}
@@ -211,9 +249,10 @@ export function SlashMenu({
         <div
           role="listbox"
           aria-label={group.label}
-          className="grid w-64 animate-menu-in gap-px rounded-md border border-line bg-surface p-1.5 elevation-2"
+          className="relative grid w-64 animate-menu-in gap-px rounded-md border border-line bg-surface p-1.5 elevation-2"
           style={{ marginTop: subTop }}
         >
+          <Glider at={`${group.id}:${sub}`} />
           {group.blocks.map((block, position) => (
             <button
               key={block.id}
@@ -222,7 +261,7 @@ export function SlashMenu({
               aria-selected={position === sub}
               onMouseEnter={() => move({ sub: position })}
               onClick={() => pick(block)}
-              className="flex items-center gap-3 rounded-sm px-2 py-1.5 text-left outline-none aria-selected:bg-tray"
+              className="relative flex items-center gap-3 rounded-sm px-2 py-1.5 text-left outline-none active:scale-[0.985] motion-safe:transition-transform motion-safe:duration-(--dur-press)"
             >
               <BlockIcon icon={block.icon} />
               <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
@@ -242,9 +281,20 @@ export function SlashMenu({
   )
 }
 
-function BlockIcon({ icon: Icon }: { icon: DocBlock["icon"] }) {
+function BlockIcon({
+  icon: Icon,
+  isProject = false,
+}: {
+  icon: DocBlock["icon"]
+  isProject?: boolean
+}) {
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-ink-2">
+    <span
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-ink-2",
+        isProject && "border-transparent bg-moss-soft text-moss"
+      )}
+    >
       <Icon aria-hidden weight="duotone" className="size-[18px]" />
     </span>
   )

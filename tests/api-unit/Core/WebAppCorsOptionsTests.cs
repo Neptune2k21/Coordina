@@ -19,7 +19,7 @@ public sealed class WebAppCorsOptionsTests
 
   [Theory]
   [InlineData("Development")]
-  [InlineData(CoreHostingExtensions.TestingEnvironment)]
+  [InlineData(HostEnvironmentExtensions.TestingEnvironment)]
   public void NoOrigins_OnADeveloperMachine_IsAllowed(string environment)
   {
     new WebAppCorsOptions().Validate(Environment(environment));

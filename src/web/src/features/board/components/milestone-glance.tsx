@@ -3,13 +3,13 @@ import { ArrowRight, CaretRight } from "@phosphor-icons/react"
 import { Tag } from "@/components/ui/badge"
 import { MiniForecast } from "@/features/board/components/forecast-field"
 import { useMilestoneForecast } from "@/features/board/hooks/use-milestone-forecast"
-import { shortDate } from "@/features/board/model/board-format"
 import {
   isOnTrack,
   milestoneStatusLabels,
   milestoneStatusTone,
   percent,
 } from "@/features/board/model/milestones"
+import { shortDate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 import type { BoardMilestone } from "@/types/task"
 

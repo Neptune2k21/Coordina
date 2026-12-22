@@ -2,7 +2,7 @@ import { ArrowsHorizontal } from "@phosphor-icons/react"
 import { useMemo, useRef, useState } from "react"
 
 import { addDays } from "@/features/board/model/forecast-dots"
-import { shortDate } from "@/features/board/model/board-format"
+import { shortDate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 
 type ForecastFieldProps = {
@@ -71,7 +71,7 @@ export function ForecastField({
         ref={field}
         className={cn(
           "[container-type:inline-size] relative h-full cursor-ew-resize touch-pan-y select-none",
-          isDragging && "[&_[data-target]]:duration-75"
+          isDragging && "[&_[data-target]]:duration-(--dur-instant)"
         )}
         onPointerDown={(event) => {
           setIsDragging(true)

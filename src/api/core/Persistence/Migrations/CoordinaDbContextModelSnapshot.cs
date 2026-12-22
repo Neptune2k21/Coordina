@@ -16,7 +16,7 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221214748_ScanDocFiles";
+    public override string LastMigrationId => "20261222184243_AddDocReferences";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -835,6 +835,51 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("doc_page_visits");
             });
 
+        modelBuilder.Entity("Coordina.Api.Modules.Docs.Infrastructure.DocReferenceEntity", b =>
+            {
+                b.Property<Guid>("PageId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("page_id");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer")
+                    .HasColumnName("position");
+
+                b.Property<Guid?>("DecidedById")
+                    .HasColumnType("uuid")
+                    .HasColumnName("decided_by_id");
+
+                b.Property<DateOnly?>("DecidedOn")
+                    .HasColumnType("date")
+                    .HasColumnName("decided_on");
+
+                b.Property<string>("Excerpt")
+                    .IsRequired()
+                    .HasMaxLength(240)
+                    .HasColumnType("character varying(240)")
+                    .HasColumnName("excerpt");
+
+                b.Property<bool>("IsDecision")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_decision");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasColumnName("kind");
+
+                b.Property<Guid>("TargetId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("target_id");
+
+                b.HasKey("PageId", "Position");
+
+                b.HasIndex("TargetId", "Kind");
+
+                b.ToTable("doc_references");
+            });
+
         modelBuilder.Entity("Coordina.Api.Modules.Projects.Infrastructure.ProjectEntity", b =>
             {
                 b.Property<Guid>("Id")
@@ -1197,10 +1242,21 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Page");
             });
 
+        modelBuilder.Entity("Coordina.Api.Modules.Docs.Infrastructure.DocReferenceEntity", b =>
+            {
+                b.HasOne("Coordina.Api.Modules.Docs.Infrastructure.DocPageEntity", "Page")
+                    .WithMany()
+                    .HasForeignKey("PageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Page");
+            });
+
         modelBuilder.Entity("Coordina.Api.Modules.Projects.Infrastructure.ProjectEntity", b =>
             {
                 b.HasOne("Coordina.Api.Modules.Workspaces.Infrastructure.WorkspaceEntity", "Workspace")
-                    .WithMany("Projects")
+                    .WithMany()
                     .HasForeignKey("WorkspaceId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
@@ -1256,8 +1312,6 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Invites");
 
                 b.Navigation("Members");
-
-                b.Navigation("Projects");
             });
 #pragma warning restore 612, 618
     }

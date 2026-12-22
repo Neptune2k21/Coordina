@@ -1,11 +1,11 @@
 import { useMemo } from "react"
 
-import { todayDateKey } from "@/features/board/model/dates"
 import {
   daysBetween,
   forecastCurve,
   forecastDots,
 } from "@/features/board/model/forecast-dots"
+import { todayDateKey } from "@/lib/dates"
 import type { BoardMilestone } from "@/types/task"
 
 /** The milestone's forecast as dots, in days from today, and where its target falls. */

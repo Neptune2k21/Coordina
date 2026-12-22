@@ -152,4 +152,42 @@ public sealed class StructureRulesTests
   {
     Assert.Empty(RuleHarness.Check(new NolintReasonRule(), "src/web/src/lib/utils.ts", "// NOLINT"));
   }
+
+  [Theory]
+  [InlineData("  background: color-mix(in oklab, var(--moss) 22%, transparent);")]
+  [InlineData("  animation: doc-seal 620ms var(--ease-spring) 120ms backwards;")]
+  [InlineData("  /* was color: #ffffff */")]
+  [InlineData("#add { color: var(--ink); }")]
+  public void Stylesheet_UsingTheTheme_IsAllowed(string line)
+  {
+    Assert.Empty(RuleHarness.Check(new StylesheetTokensRule(), "src/web/src/features/docs/components/doc-editor.css", line));
+  }
+
+  [Theory]
+  [InlineData("  color: #2F6B45;", "Use a Feutre token such as var(--moss) instead of '#2F6B45'.")]
+  [InlineData("  border: 1px solid rgb(0 0 0 / 10%);", "Use a Feutre token such as var(--moss) instead of 'rgb(0 0 0 / 10%)'.")]
+  [InlineData("  transition: scale 1s cubic-bezier(0, 0, 1, 1);", "Use var(--ease-out), var(--ease-spring) or var(--ease-spring-soft) instead of a cubic-bezier.")]
+  public void Stylesheet_WithItsOwnValue_IsReported(string line, string expected)
+  {
+    Assert.Equal(
+      [expected],
+      RuleHarness.Messages(new StylesheetTokensRule(), "src/web/src/features/docs/components/doc-editor.css", line));
+  }
+
+  [Fact]
+  public void Stylesheet_ReportsTheLineAfterAComment()
+  {
+    var violation = Assert.Single(RuleHarness.Check(
+      new StylesheetTokensRule(),
+      "src/web/src/features/docs/components/doc-editor.css",
+      "/* two\n   lines */\np { color: #fff; }"));
+
+    Assert.Equal(3, violation.Line);
+  }
+
+  [Fact]
+  public void Stylesheet_OfTheTheme_HoldsTheValues()
+  {
+    Assert.Empty(RuleHarness.Check(new StylesheetTokensRule(), "src/web/src/styles/tokens.css", "  --moss: #2f6b45;"));
+  }
 }

@@ -54,3 +54,10 @@ public sealed record DocFileResponse(
   bool IsImage,
   bool IsReady,
   DateTimeOffset CreatedAt);
+
+public sealed record DocBacklinkResponse(
+  DocPageSummaryResponse Page,
+  string[] Excerpts,
+  DocDecisionResponse[] Decisions);
+
+public sealed record DocDecisionResponse(string Text, DateOnly? DecidedOn, string? DecidedById);

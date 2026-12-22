@@ -9,24 +9,13 @@ import { MilestoneGlance } from "@/features/board"
 import { ProjectDot } from "@/features/projects"
 import { useMyWork } from "@/features/work/use-my-work"
 import { useWorkspaces } from "@/features/workspaces"
-import { uiLocale } from "@/lib/locale"
+import { fullDay, shortDate } from "@/lib/dates"
 import type { MyWorkItem, MyWorkMilestone } from "@/types/work"
 
 type MyWorkPageProps = {
   onOpenCard: (projectId: string, cardId: string) => void
   onOpenMilestone: (projectId: string, cardId: string) => void
 }
-
-const todayLabel = new Intl.DateTimeFormat(uiLocale, {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-})
-const dueLabel = new Intl.DateTimeFormat(uiLocale, {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-})
 
 /** The morning page: where the milestones stand, then my cards, then the free ones. */
 export function MyWorkPage({ onOpenCard, onOpenMilestone }: MyWorkPageProps) {
@@ -38,7 +27,7 @@ export function MyWorkPage({ onOpenCard, onOpenMilestone }: MyWorkPageProps) {
       <header className="grid gap-1">
         <h1 className="font-display text-title-1">My work</h1>
         <p className="text-body text-ink-2">
-          {todayLabel.format(new Date())}
+          {fullDay(new Date())}
           {activeWorkspace ? ` · ${activeWorkspace.name}` : ""}
         </p>
       </header>
@@ -241,7 +230,7 @@ function WorkItem({
         </span>
         {item.dueDate ? (
           <Tag tone="neutral" className="font-mono">
-            {dueLabel.format(new Date(item.dueDate))}
+            {shortDate(item.dueDate)}
           </Tag>
         ) : null}
       </span>

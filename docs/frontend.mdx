@@ -31,6 +31,21 @@ Workspace screens use shared shadcn-style primitives: `Card`, `Button`,
 `Dialog`, `DropdownMenu`, `Input`, `Textarea`, `Badge`, `Skeleton`, `Field`,
 and `Separator`.
 
+Some things are done in one place only, and ESLint (`src/web/lint`) refuses
+them anywhere else:
+
+| To | Use |
+| --- | --- |
+| Offer a choice | `Picker` in `components/ui/picker.tsx`, not a `<select>` |
+| Pick a day | `DatePicker` in `components/ui/date-picker.tsx`, not `<input type="date">` |
+| Write a date | `lib/dates.ts` |
+| Animate | The Feutre durations and easings; `lib/motion.ts` from code |
+| Call the API | `lib/api.ts` |
+| Show an icon | Phosphor, never an emoji |
+
+Inside a feature, `model`, `api` and `editor` never import `hooks` or
+`components`, and `hooks` never import `components`.
+
 ## Board feature
 
 `src/web/src/features/board` is split by reason for change:
@@ -43,7 +58,7 @@ features/board/
     board-updates.ts           immutable optimistic transforms
     card-draft.ts              card form rules: change detection, validation, labels
     board-format.ts            display helpers
-    dates.ts, labels.ts        shared primitives
+    labels.ts                  shared primitives
     planning-insights.ts       plan explanations and tags
   hooks/
     use-board-resource.ts      board, members, graph, dependency analysis loading
@@ -66,6 +81,7 @@ features/docs/
   model/
     doc-tree.ts                nesting, ancestors, where a dropped page lands
     doc-icons.ts               the Phosphor icons offered for pages (ph:name ids)
+    project-links.ts           the people, cards, milestones and pages a page can mention
   editor/
     extension.ts               what one extension brings: schema, shortcuts, views, plugins,
                                menu entries (blocks) and Markdown
@@ -74,7 +90,9 @@ features/docs/
                                from the extensions, and the schema version
     block-commands.ts          turning, inserting, moving and deleting blocks
     doc-markdown.ts            Markdown in and out, and pasting Markdown as blocks
-    slash-menu.ts              the plugin that opens the / menu
+    typed-query.ts             a menu that opens on a typed character; menu-queries.ts has / and @
+    project-context.ts         gives the editor its project, and draws node views with React
+    entity-links.ts            the coordina: links that stand for mentions in Markdown
     code-highlighter.ts        highlight.js with the offered languages, loaded on demand
   hooks/                       the tree and its changes; one page, saved as it is written
   components/                  sidebar tree, page view, editor, sharing and trash dialogs
@@ -97,8 +115,20 @@ Images and files go through `editor/doc-files.ts`: a plugin gives node views
 the page's file services (upload, load, download) and adds files pasted or
 dropped into the page. Images are fetched with the session and shown from blob
 addresses, since files are never public. Block menus gather related blocks in
-groups (`editor/block-groups.ts`): Heading, List, Table & columns, Image & file;
+groups (`editor/block-groups.ts`): Heading, List, Table & columns, Image & file,
+From the project;
 typing after `/` still searches every block directly.
+
+Mentions, card lists and decisions store ids, and `hooks/use-project-links.ts`
+reads what they point at: when the tab opens, when the user comes back to the
+window and when the `@` menu opens. Their node views only make room in the
+document; `components/editor-project-views.tsx` draws them all from one React
+tree, through portals, so they update together without touching the document.
+`components/card-tiles.tsx` draws cards in miniature, for a page's progress and
+for the board above a card list. `/` opens on the project's own blocks
+(`project-shelf.tsx`), shown with its people and cards.
+`docs` reads the board through `@/features/board`, never the reverse: the
+project shell gives the board the section that shows a card's pages.
 
 The production build carries a `Content-Security-Policy` (`vite.config.ts`):
 scripts only from the app itself, calls only to `VITE_API_URL`. A new outside

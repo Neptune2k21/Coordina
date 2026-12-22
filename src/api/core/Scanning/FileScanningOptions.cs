@@ -29,9 +29,7 @@ internal sealed class FileScanningOptions
   {
     var options = configuration.GetSection(SectionName).Get<FileScanningOptions>() ?? new FileScanningOptions();
 
-    if (options.Provider is null
-      && !environment.IsDevelopment()
-      && !environment.IsEnvironment(CoreHostingExtensions.TestingEnvironment))
+    if (options.Provider is null && environment.IsDeployed())
     {
       throw new InvalidOperationException(
         "Set FileScanning:Provider to ClamAv, with FileScanning:Host, or to None to accept files without scanning them.");

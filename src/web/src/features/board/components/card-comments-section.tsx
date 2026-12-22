@@ -5,7 +5,8 @@ import { Avatar } from "@/components/ui/avatar"
 import { Button, IconButton } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { Textarea } from "@/components/ui/textarea"
-import { formatDateTime, userLabel } from "@/features/board/model/board-format"
+import { userLabel } from "@/features/board/model/board-format"
+import { dateAndTime } from "@/lib/dates"
 import type { BoardCard, BoardCardComment } from "@/types/task"
 
 type CardCommentsSectionProps = {
@@ -72,11 +73,9 @@ export function CardCommentsSection({
                 <div className="grid gap-1">
                   <div className="flex min-h-6 items-center gap-2 text-caption text-muted">
                     <span className="text-label text-ink">{author}</span>
-                    <span>{formatDateTime(comment.createdAt)}</span>
+                    <span>{dateAndTime(comment.createdAt)}</span>
                     {comment.editedAt ? (
-                      <span
-                        title={`Edited ${formatDateTime(comment.editedAt)}`}
-                      >
+                      <span title={`Edited ${dateAndTime(comment.editedAt)}`}>
                         (edited)
                       </span>
                     ) : null}

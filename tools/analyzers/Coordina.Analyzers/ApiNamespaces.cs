@@ -27,6 +27,12 @@ internal static class ApiNamespaces
     return end < 0 ? rest : rest.Substring(0, end);
   }
 
+  /// <summary>The layer of a module a namespace is in, such as <c>Domain</c>, or <c>null</c> at the module's root.</summary>
+  public static string? LayerOf(string? name) =>
+    ModuleOf(name) is { } module && name!.Length > Modules.Length + module.Length + 2
+      ? name.Substring(Modules.Length + module.Length + 2).Split('.')[0]
+      : null;
+
   /// <summary>True when one segment of <paramref name="name"/> is <paramref name="segment"/>.</summary>
   public static bool HasSegment(string? name, string segment) =>
     name is not null && Array.IndexOf(name.Split('.'), segment) >= 0;

@@ -11,9 +11,21 @@ export const featureDependencies = {
   auth: [],
   workspaces: ["auth"],
   board: ["auth", "workspaces"],
-  docs: ["auth", "workspaces"],
+  docs: ["auth", "workspaces", "board"],
   projects: ["auth", "workspaces", "board", "docs"],
   work: ["auth", "workspaces", "board", "projects"],
+}
+
+/**
+ * The folders of a feature each of its folders may not import. What the
+ * feature knows (model, api, editor) stays apart from how it shows, so it is
+ * tested without rendering anything.
+ */
+const closedFolders = {
+  model: ["api", "editor", "hooks", "components"],
+  api: ["editor", "hooks", "components"],
+  editor: ["api", "hooks", "components"],
+  hooks: ["components"],
 }
 
 const sharedFolders = ["components", "lib", "types"]
@@ -57,35 +69,47 @@ function restrict(files, patterns) {
  * ESLint configs that keep the web app layered: the app layer composes
  * features, features use each other only through their index.ts and in the
  * order of {@link featureDependencies}, and shared code never reaches into a
- * feature. Each file matches exactly one config, because a later
+ * feature. Each config is complete on its own, because a later
  * no-restricted-imports replaces an earlier one instead of adding to it.
  *
  * Dynamic import() is not checked, so a lazily loaded page can still be
  * imported from inside its feature and stay in its own chunk.
  */
 export function moduleBoundaries(features) {
-  const featureConfigs = features.map((feature) => {
+  const featureConfigs = features.flatMap((feature) => {
     const allowed = featureDependencies[feature] ?? []
+    const patterns = [
+      parentImport,
+      appImport,
+      {
+        regex: `^@/features/${feature}$`,
+        message:
+          "Import the file itself; a feature's index.ts is for the code outside it.",
+      },
+      ...features
+        .filter((other) => other !== feature && !allowed.includes(other))
+        .map((other) => ({
+          regex: `^@/features/${other}(/.*)?$`,
+          message: `'${feature}' may not depend on '${other}'. Features depend only on the ones listed for them in lint/module-boundaries.js.`,
+        })),
+      ...allowed.map(deepImport),
+    ]
 
-    return restrict(
-      [`src/features/${feature}/**`],
-      [
-        parentImport,
-        appImport,
-        {
-          regex: `^@/features/${feature}$`,
-          message:
-            "Import the file itself; a feature's index.ts is for the code outside it.",
-        },
-        ...features
-          .filter((other) => other !== feature && !allowed.includes(other))
-          .map((other) => ({
-            regex: `^@/features/${other}(/.*)?$`,
-            message: `'${feature}' may not depend on '${other}'. Features depend only on the ones listed for them in lint/module-boundaries.js.`,
-          })),
-        ...allowed.map(deepImport),
-      ]
-    )
+    return [
+      restrict([`src/features/${feature}/**`], patterns),
+      ...Object.entries(closedFolders).map(([folder, closed]) =>
+        restrict(
+          [`src/features/${feature}/${folder}/**`],
+          [
+            ...patterns,
+            {
+              regex: `^@/features/${feature}/(${closed.join("|")})/`,
+              message: `A feature's ${folder} may not use its ${closed.join(", ")}: move what they share into ${folder} or model.`,
+            },
+          ]
+        )
+      ),
+    ]
   })
 
   return [

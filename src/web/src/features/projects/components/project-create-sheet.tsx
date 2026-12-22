@@ -1,7 +1,9 @@
+import { CalendarBlank, X } from "@phosphor-icons/react"
 import { useId, useState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button, IconButton } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
+import { fieldControl, Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { FieldError } from "@/components/ui/field"
@@ -12,13 +14,9 @@ import {
 } from "@/features/board"
 import { projectErrorMessage } from "@/features/projects/project-details"
 import type { NewProject } from "@/features/projects/use-projects"
+import { longDate, todayDateKey } from "@/lib/dates"
+import { cn } from "@/lib/utils"
 import type { Project } from "@/types/project"
-
-function today() {
-  const now = new Date()
-  const pad = (value: number) => String(value).padStart(2, "0")
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
 
 type ProjectCreateSheetProps = {
   open: boolean
@@ -38,14 +36,14 @@ export function ProjectCreateSheet({
 }: ProjectCreateSheetProps) {
   const formId = useId()
   const [name, setName] = useState("")
-  const [targetDate, setTargetDate] = useState("")
+  const [targetDate, setTargetDate] = useState<string | null>(null)
   const [lists, setLists] = useState(() => presetLists("simple"))
   const [error, setError] = useState<string | null>(null)
   const titles = cleanListTitles(lists)
 
   function reset() {
     setName("")
-    setTargetDate("")
+    setTargetDate(null)
     setLists(presetLists("simple"))
     setError(null)
   }
@@ -57,7 +55,7 @@ export function ProjectCreateSheet({
     try {
       const project = await onCreate({
         name: name.trim(),
-        targetDate: targetDate || null,
+        targetDate,
         lists: titles,
       })
       reset()
@@ -115,15 +113,47 @@ export function ProjectCreateSheet({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor={`${formId}-date`}>When must it ship?</Label>
-            <Input
-              id={`${formId}-date`}
-              type="date"
-              min={today()}
-              value={targetDate}
-              onChange={(event) => setTargetDate(event.target.value)}
-              aria-describedby={`${formId}-date-hint`}
-            />
+            <Label id={`${formId}-date-label`} htmlFor={`${formId}-date`}>
+              When must it ship?
+            </Label>
+            <div className="relative flex items-center">
+              <DatePicker
+                value={targetDate}
+                minValue={todayDateKey()}
+                onPick={setTargetDate}
+              >
+                <button
+                  id={`${formId}-date`}
+                  type="button"
+                  aria-labelledby={`${formId}-date-label ${formId}-date-value`}
+                  aria-describedby={`${formId}-date-hint`}
+                  className={cn(
+                    fieldControl,
+                    "flex h-[42px] cursor-pointer items-center gap-2.5 text-left aria-expanded:border-moss",
+                    !targetDate && "text-muted"
+                  )}
+                >
+                  <CalendarBlank aria-hidden className="size-4 text-muted" />
+                  <span
+                    key={targetDate}
+                    id={`${formId}-date-value`}
+                    className="animate-rise"
+                  >
+                    {targetDate ? longDate(targetDate) : "Pick a day"}
+                  </span>
+                </button>
+              </DatePicker>
+              {targetDate ? (
+                <IconButton
+                  type="button"
+                  label="Clear the date"
+                  size="sm"
+                  icon={<X />}
+                  onClick={() => setTargetDate(null)}
+                  className="absolute right-1.5"
+                />
+              ) : null}
+            </div>
             <p id={`${formId}-date-hint`} className="text-caption text-muted">
               Optional. With a date, Coordina forecasts your chance of making
               it.
