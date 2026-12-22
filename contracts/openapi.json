@@ -3947,6 +3947,65 @@
           }
         }
       }
+    },
+    "/workspaces/{workspaceId}/projects/{projectId}/docs/backlinks": {
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "summary": "List the pages that mention something",
+        "description": "The pages the user can read that mention a card (milestones included), a page or a person, latest change first, with the sentences around the mentions and the decisions that name it. \u0060kind\u0060 is CARD, PAGE or PERSON.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocBacklinkResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6267,6 +6326,31 @@
           }
         }
       },
+      "DocBacklinkResponse": {
+        "required": [
+          "page",
+          "excerpts",
+          "decisions"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/DocPageSummaryResponse"
+          },
+          "excerpts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocDecisionResponse"
+            }
+          }
+        }
+      },
       "DocContentSavedResponse": {
         "required": [
           "revision",
@@ -6286,6 +6370,33 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "DocDecisionResponse": {
+        "required": [
+          "text",
+          "decidedOn",
+          "decidedById"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "decidedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "decidedById": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },

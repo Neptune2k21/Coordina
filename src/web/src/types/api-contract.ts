@@ -3227,6 +3227,51 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/backlinks": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List the pages that mention something
+     * @description The pages the user can read that mention a card (milestones included), a page or a person, latest change first, with the sentences around the mentions and the decisions that name it. `kind` is CARD, PAGE or PERSON.
+     */
+    get: {
+      parameters: {
+        query?: {
+          kind?: string
+          targetId?: string
+        }
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocBacklinkResponse"][]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -3851,6 +3896,11 @@ export interface components {
       email: string
       name: string
     }
+    DocBacklinkResponse: {
+      page: components["schemas"]["DocPageSummaryResponse"]
+      excerpts: string[]
+      decisions: components["schemas"]["DocDecisionResponse"][]
+    }
     DocContentSavedResponse: {
       /** Format: int32 */
       revision: number
@@ -3858,6 +3908,13 @@ export interface components {
       updatedById: string
       /** Format: date-time */
       updatedAt: string
+    }
+    DocDecisionResponse: {
+      text: string
+      /** Format: date */
+      decidedOn: null | string
+      /** Format: uuid */
+      decidedById: null | string
     }
     DocFileResponse: {
       /** Format: uuid */

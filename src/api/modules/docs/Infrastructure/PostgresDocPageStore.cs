@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coordina.Api.Modules.Docs.Infrastructure;
 
-internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPageStore
+internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext, IDocReferenceStore references) : IDocPageStore
 {
   private DbSet<DocPageEntity> Pages => dbContext.Set<DocPageEntity>();
 
@@ -75,6 +75,11 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
     }));
 
     await dbContext.SaveChangesAsync(cancellationToken);
+
+    foreach (var page in pages)
+    {
+      await references.ReplaceAsync(page.Id, DocReferences.Of(page.Content), cancellationToken);
+    }
   }
 
   public async Task PlaceAsync(IReadOnlyCollection<DocPlacement> placements, CancellationToken cancellationToken)
@@ -120,6 +125,12 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
     DateTimeOffset updatedAt,
     CancellationToken cancellationToken)
   {
+    await using var transaction = dbContext.Database.CurrentTransaction is null
+      ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
+      : null;
+
+    // Until the transaction ends the page's row is held, so what two saves
+    // mention is indexed in the order they were saved.
     var saved = await Pages
       .Where(page => page.Id == pageId && page.Revision == baseRevision)
       .ExecuteUpdateAsync(setters => setters
@@ -128,6 +139,16 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext) : IDocPa
         .SetProperty(page => page.UpdatedById, userId)
         .SetProperty(page => page.UpdatedAt, updatedAt),
         cancellationToken);
+
+    if (saved == 1)
+    {
+      await references.ReplaceAsync(pageId, DocReferences.Of(content), cancellationToken);
+    }
+
+    if (transaction is not null)
+    {
+      await transaction.CommitAsync(cancellationToken);
+    }
 
     return saved == 1;
   }

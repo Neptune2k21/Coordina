@@ -103,13 +103,9 @@ internal static class DocContentRules
       return "A node's attrs must be an object.";
     }
 
-    if (type is "image" or "file"
-      && !(node.TryGetProperty("attrs", out var file)
-        && file.TryGetProperty("fileId", out var fileId)
-        && fileId.ValueKind == JsonValueKind.String
-        && fileId.TryGetGuid(out _)))
+    if (DocLinkedNodeRules.Problem(node, type) is { } problem)
     {
-      return "Images and files need the fileId they were uploaded under.";
+      return problem;
     }
 
     if (node.TryGetProperty("text", out var text)

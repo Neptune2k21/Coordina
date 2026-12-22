@@ -45,6 +45,10 @@ internal static class DocsEndpoints
       .WithSummary("List the trash")
       .WithDescription("Pages and folders put in the trash, latest first. Their subpages went with them and come back with them.");
 
+    docs.MapGet("/backlinks", ListBacklinks)
+      .Produces<IReadOnlyList<DocBacklinkResponse>>(StatusCodes.Status200OK)
+      .WithSummary("List the pages that mention something")
+      .WithDescription("The pages the user can read that mention a card (milestones included), a page or a person, latest change first, with the sentences around the mentions and the decisions that name it. `kind` is CARD, PAGE or PERSON.");
   }
 
   private static void MapPage(RouteGroupBuilder page)
@@ -146,6 +150,9 @@ internal static class DocsEndpoints
 
   private static async Task<IResult> ListTrash(Guid workspaceId, Guid projectId, CurrentUser user, IDocTreeService tree, CancellationToken cancellationToken) =>
     (await tree.ListTrashAsync(workspaceId, projectId, user.Id, cancellationToken)).ToOkResult();
+
+  private static async Task<IResult> ListBacklinks(Guid workspaceId, Guid projectId, string? kind, Guid? targetId, CurrentUser user, IDocBacklinkService backlinks, CancellationToken cancellationToken) =>
+    (await backlinks.ListAsync(workspaceId, projectId, kind, targetId, user.Id, cancellationToken)).ToOkResult();
 
   private static async Task<IResult> Get(Guid workspaceId, Guid projectId, Guid pageId, CurrentUser user, IDocPageService docs, CancellationToken cancellationToken) =>
     (await docs.GetAsync(workspaceId, projectId, pageId, user.Id, cancellationToken)).ToOkResult();

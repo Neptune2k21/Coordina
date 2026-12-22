@@ -14,8 +14,7 @@ internal sealed class ProjectEntityConfiguration
 
     builder.HasKey(project => project.Id);
 
-    builder.Property(project => project.Id)
-      .HasColumnName("id");
+    builder.Property(project => project.Id).HasColumnName("id");
 
     builder.Property(project => project.Name)
       .HasColumnName("name")
@@ -51,16 +50,18 @@ internal sealed class ProjectEntityConfiguration
       .HasEnumCode(16)
       .IsRequired();
 
-    builder.Property(project => project.CreatedAt)
-      .HasColumnName("created_at")
-      .IsRequired();
+    builder.Property(project => project.CreatedAt).HasColumnName("created_at").IsRequired();
 
     builder.Property(project => project.UpdatedAt)
       .HasColumnName("updated_at")
       .IsRequired();
 
-    builder.Property(project => project.ArchivedAt)
-      .HasColumnName("archived_at");
+    builder.Property(project => project.ArchivedAt).HasColumnName("archived_at");
+
+    builder.HasOne(project => project.Workspace)
+      .WithMany()
+      .HasForeignKey(project => project.WorkspaceId)
+      .OnDelete(DeleteBehavior.Cascade);
 
     builder.HasIndex(project => project.WorkspaceId);
     builder.HasIndex(project => new { project.WorkspaceId, project.Name });
