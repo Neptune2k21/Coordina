@@ -16,7 +16,7 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220120154_AddDocs";
+    public override string LastMigrationId => "20261221214748_ScanDocFiles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -591,6 +591,85 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Coordina.Api.Modules.Docs.Infrastructure.DocFileEntity", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("content_type");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
+                    .HasColumnName("name");
+
+                b.Property<Guid?>("PageId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("page_id");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("project_id");
+
+                b.Property<string>("ScanStatus")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)")
+                    .HasDefaultValue("PENDING")
+                    .HasColumnName("scan_status");
+
+                b.Property<DateTimeOffset?>("ScannedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("scanned_at");
+
+                b.Property<long>("Size")
+                    .HasColumnType("bigint")
+                    .HasColumnName("size");
+
+                b.Property<string>("StorageKey")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("storage_key");
+
+                b.Property<string>("Threat")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("threat");
+
+                b.Property<DateTimeOffset?>("UnusedSince")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("unused_since");
+
+                b.Property<Guid>("UploadedById")
+                    .HasColumnType("uuid")
+                    .HasColumnName("uploaded_by_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PageId");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("StorageKey");
+
+                b.HasIndex("UploadedById");
+
+                b.ToTable("doc_files");
+            });
+
         modelBuilder.Entity("Coordina.Api.Modules.Docs.Infrastructure.DocPageEntity", b =>
             {
                 b.Property<Guid>("Id")
@@ -607,6 +686,11 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Content")
                     .HasColumnType("jsonb")
                     .HasColumnName("content");
+
+                b.Property<string>("Cover")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("cover");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
@@ -1050,6 +1134,16 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("BoardId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Coordina.Api.Modules.Docs.Infrastructure.DocFileEntity", b =>
+            {
+                b.HasOne("Coordina.Api.Modules.Docs.Infrastructure.DocPageEntity", "Page")
+                    .WithMany()
+                    .HasForeignKey("PageId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Page");
             });
 
         modelBuilder.Entity("Coordina.Api.Modules.Docs.Infrastructure.DocPageEntity", b =>

@@ -8,7 +8,7 @@ namespace Coordina.Api.Modules.Docs.Application;
 /// The shape every stored document keeps: the editor's JSON, a tree of nodes
 /// that each have a type and may have attributes, marks, text or children.
 /// Which node types exist is the editor's business; the API only refuses what
-/// could not be a document.
+/// could not be a document, and what could harm the person who opens it.
 /// </summary>
 internal static class DocContentRules
 {
@@ -24,6 +24,9 @@ internal static class DocContentRules
 
   private static readonly HashSet<string> NodeKeys =
     new(["type", "attrs", "content", "marks", "text"], StringComparer.Ordinal);
+
+  private static readonly HashSet<string> SafeSchemes =
+    new(["http", "https", "mailto"], StringComparer.OrdinalIgnoreCase);
 
   public static ValidationErrors Validate(JsonElement? content, int? schemaVersion)
   {
@@ -100,6 +103,15 @@ internal static class DocContentRules
       return "A node's attrs must be an object.";
     }
 
+    if (type is "image" or "file"
+      && !(node.TryGetProperty("attrs", out var file)
+        && file.TryGetProperty("fileId", out var fileId)
+        && fileId.ValueKind == JsonValueKind.String
+        && fileId.TryGetGuid(out _)))
+    {
+      return "Images and files need the fileId they were uploaded under.";
+    }
+
     if (node.TryGetProperty("text", out var text)
       && (type != "text" || text.ValueKind != JsonValueKind.String))
     {
@@ -126,10 +138,39 @@ internal static class DocContentRules
         {
           return "Every mark must be an object with a type.";
         }
+
+        if (markType.GetString() == "link" && !HasSafeHref(mark))
+        {
+          return "Links go to web addresses (http, https), email (mailto) or paths.";
+        }
       }
     }
 
     return null;
+  }
+
+  private static bool HasSafeHref(JsonElement mark) =>
+    mark.TryGetProperty("attrs", out var attrs)
+    && attrs.ValueKind == JsonValueKind.Object
+    && attrs.TryGetProperty("href", out var href)
+    && href.ValueKind == JsonValueKind.String
+    && IsSafeHref(href.GetString()!);
+
+  /// <summary>
+  /// Whether following a link only ever opens a page or an email, never runs a
+  /// script. Browsers skip control characters and spaces in a scheme, so
+  /// "java\nscript:" counts as "javascript:".
+  /// </summary>
+  public static bool IsSafeHref(string href)
+  {
+    ArgumentNullException.ThrowIfNull(href);
+
+    var address = string.Concat(href.Where(character => !char.IsControl(character) && !char.IsWhiteSpace(character)));
+    var schemeEnd = address.IndexOfAny([':', '/', '?', '#']);
+
+    return schemeEnd < 0
+      || address[schemeEnd] != ':'
+      || SafeSchemes.Contains(address[..schemeEnd]);
   }
 
   private static string? ChildrenProblem(JsonElement node, int depth)

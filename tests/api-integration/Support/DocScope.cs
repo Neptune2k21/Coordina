@@ -1,3 +1,5 @@
+using System.Net.Http.Json;
+
 namespace Coordina.Api.Integration.Tests.Support;
 
 /// <summary>
@@ -6,6 +8,17 @@ namespace Coordina.Api.Integration.Tests.Support;
 /// </summary>
 public sealed class DocScope
 {
+  /// <summary>A PNG image of one green pixel.</summary>
+  public static readonly byte[] Png = Convert.FromBase64String(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
+  /// <summary>
+  /// The EICAR test file, harmless but known to every antivirus. In two parts,
+  /// so none of them takes this source file for a virus.
+  /// </summary>
+  public static readonly byte[] Virus =
+    [.. "X5O!P%@AP[4\\PZX54(P^)7CC)7}$"u8, .. "EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"u8];
+
   private readonly ApiTestClient _api;
 
   private readonly ProjectScope _project;
@@ -57,6 +70,41 @@ public sealed class DocScope
 
   public Task<DocPageSummaryResponse[]> TrashAsync() =>
     SendForAsync<DocPageSummaryResponse[]>(HttpMethod.Get, "/trash");
+
+  /// <summary>Adds a small file to a page, by default a PNG image.</summary>
+  public async Task<DocFileResponse> AddFileAsync(string pageId, string name = "mockup.png", byte[]? bytes = null)
+  {
+    using var response = await UploadAsync(pageId, bytes ?? Png, name, "image/png");
+    response.EnsureSuccessStatusCode();
+    return (await response.Content.ReadFromJsonAsync<DocFileResponse>())!;
+  }
+
+  /// <summary>Saves a new page's document, holding these nodes.</summary>
+  public Task<HttpResponseMessage> SaveAsync(string pageId, params object[] nodes) =>
+    SaveAsync(pageId, 1, nodes);
+
+  public Task<HttpResponseMessage> SaveAsync(string pageId, int baseRevision, object[] nodes) =>
+    SendAsync(
+      HttpMethod.Put,
+      $"/{pageId}/content",
+      new { content = new { type = "doc", content = nodes }, schemaVersion = 1, baseRevision });
+
+  /// <summary>Uploads bytes to a page as a multipart form, as the browser does.</summary>
+  public async Task<HttpResponseMessage> UploadAsync(
+    string pageId,
+    byte[] bytes,
+    string name,
+    string contentType,
+    string? token = null)
+  {
+    using var form = new MultipartFormDataContent();
+    var file = new ByteArrayContent(bytes);
+    file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+    form.Add(file, "file", name);
+    using var request = new HttpRequestMessage(HttpMethod.Post, $"{DocsPath}/{pageId}/files") { Content = form };
+    request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token ?? Owner.AccessToken);
+    return await _api.Http.SendAsync(request);
+  }
 
   /// <summary>The titles under a parent (the top level by default), in order.</summary>
   public async Task<string[]> TitlesUnderAsync(string? parentId = null) =>

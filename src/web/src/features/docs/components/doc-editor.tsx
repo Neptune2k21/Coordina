@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { BlockHandle } from "@/features/docs/components/editor-block-handle"
 import { EditorContextMenu } from "@/features/docs/components/editor-context-menu"
 import { SlashMenu } from "@/features/docs/components/editor-slash-menu"
+import { TableToolbar } from "@/features/docs/components/editor-table-toolbar"
 import {
   FloatingToolbar,
   LinkBubble,
@@ -15,6 +16,7 @@ import {
   buildDocPlugins,
   docSchema,
 } from "@/features/docs/editor/doc-schema"
+import { docFilesPlugin, type DocFiles } from "@/features/docs/editor/doc-files"
 import { slashMenu, type SlashKeys } from "@/features/docs/editor/slash-menu"
 import { cn } from "@/lib/utils"
 import type { DocContent } from "@/types/doc"
@@ -23,6 +25,8 @@ import "prosemirror-view/style/prosemirror.css"
 import "@/features/docs/components/doc-editor.css"
 
 type DocEditorProps = {
+  /** The page's files, for images, attachments, paste and drop. */
+  files?: DocFiles
   /** The starting document; later changes to it are ignored, so key the editor by page. */
   initialContent: DocContent | null
   isEditable: boolean
@@ -47,6 +51,7 @@ export function DocEditor({
   onChange,
   className,
   label,
+  files,
 }: DocEditorProps) {
   const frame = useRef<HTMLDivElement>(null)
   const mount = useRef<HTMLDivElement>(null)
@@ -69,7 +74,10 @@ export function DocEditor({
     const editor = new EditorView(mount.current, {
       state: EditorState.create({
         doc: docSchema.nodeFromJSON(initialContent ?? emptyDocument),
-        plugins: buildDocPlugins([slashMenu(slashKeys)]),
+        plugins: buildDocPlugins([
+          slashMenu(slashKeys),
+          ...(files ? [docFilesPlugin(files, docSchema)] : []),
+        ]),
       }),
       nodeViews: buildDocNodeViews(),
       editable: () => editable.current,
@@ -125,6 +133,7 @@ export function DocEditor({
               onPanel={setPanel}
             />
             <LinkBubble view={view} state={state} />
+            <TableToolbar view={view} state={state} />
           </>
         ) : null}
       </div>

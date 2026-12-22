@@ -14,6 +14,7 @@ internal static class DocResponseMapper
       EnumCode.Format(page.Kind),
       page.Title,
       page.Icon,
+      page.Cover,
       EnumCode.Format(page.Width),
       EnumCode.Format(page.Access),
       EnumCode.Format(permission),

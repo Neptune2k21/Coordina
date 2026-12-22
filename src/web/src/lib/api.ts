@@ -5,6 +5,8 @@ export const apiBaseUrl =
 
 type ApiRequestOptions = RequestInit & {
   accessToken?: string
+  /** How to read a successful answer: JSON (the default) or raw bytes. */
+  responseAs?: "json" | "blob"
   errorMessage?: string
   unauthorizedMessage?: string
 }
@@ -77,10 +79,14 @@ export async function apiRequest<T>(
     errorMessage = "Request failed.",
     headers,
     unauthorizedMessage,
+    responseAs = "json",
     ...init
   } = options
   const requestHeaders = new Headers(headers)
-  requestHeaders.set("Content-Type", "application/json")
+  // A form sets its own multipart type, with the boundary it needs.
+  if (!(init.body instanceof FormData)) {
+    requestHeaders.set("Content-Type", "application/json")
+  }
 
   if (accessToken) {
     requestHeaders.set("Authorization", `Bearer ${accessToken}`)
@@ -114,7 +120,9 @@ export async function apiRequest<T>(
     return undefined as T
   }
 
-  return response.json() as Promise<T>
+  return (
+    responseAs === "blob" ? response.blob() : response.json()
+  ) as Promise<T>
 }
 
 async function toApiError(

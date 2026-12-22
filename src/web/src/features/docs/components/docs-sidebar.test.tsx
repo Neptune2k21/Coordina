@@ -21,6 +21,7 @@ function page(
     kind,
     title: id,
     icon: null,
+    cover: null,
     width: "READABLE",
     access: "PROJECT_EDIT",
     permission: "MANAGE",

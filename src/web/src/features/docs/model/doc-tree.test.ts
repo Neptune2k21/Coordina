@@ -20,6 +20,7 @@ function page(
     kind: "PAGE",
     title: id,
     icon: null,
+    cover: null,
     width: "READABLE",
     access: "PROJECT_EDIT",
     permission: "MANAGE",

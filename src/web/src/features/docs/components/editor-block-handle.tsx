@@ -1,4 +1,5 @@
 import {
+  Columns,
   Copy,
   DotsSixVertical,
   MarkdownLogo,
@@ -14,6 +15,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -24,7 +28,9 @@ import {
   startBlockDrag,
   topBlockAt,
 } from "@/features/docs/editor/block-commands"
-import { docBlocks } from "@/features/docs/editor/doc-schema"
+import { canTurnInto, menuEntries } from "@/features/docs/editor/block-groups"
+import type { DocBlock } from "@/features/docs/editor/extension"
+import { unwrapColumns } from "@/features/docs/editor/extensions/columns"
 import { copyAsMarkdown } from "@/features/docs/editor/markdown-clipboard"
 
 type Hovered = { position: number; top: number; height: number }
@@ -82,7 +88,6 @@ export function BlockHandle({
   if (!hovered) return null
 
   const { position } = hovered
-  const turnable = docBlocks.filter((block) => block.id !== "divider")
 
   return (
     <div
@@ -134,19 +139,39 @@ export function BlockHandle({
           className="max-h-[min(70svh,520px)] w-60 overflow-y-auto"
         >
           <DropdownMenuLabel>Turn into</DropdownMenuLabel>
-          {turnable.map((block) => (
-            <DropdownMenuItem
-              key={block.id}
-              onSelect={() => {
-                focusBlock(view, position)
-                block.apply(view)
-              }}
-            >
-              <block.icon weight="duotone" />
-              {block.label}
-            </DropdownMenuItem>
-          ))}
+          {menuEntries(canTurnInto).map((entry) =>
+            entry.kind === "block" ? (
+              <TurnInto
+                key={entry.block.id}
+                block={entry.block}
+                view={view}
+                position={position}
+              />
+            ) : (
+              <DropdownMenuSub key={entry.group.id}>
+                <DropdownMenuSubTrigger>
+                  <entry.group.icon weight="duotone" />
+                  {entry.group.label}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {entry.group.blocks.map((block) => (
+                    <TurnInto
+                      key={block.id}
+                      block={block}
+                      view={view}
+                      position={position}
+                    />
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )
+          )}
           <DropdownMenuSeparator />
+          {view.state.doc.nodeAt(position)?.type.name === "columnList" ? (
+            <DropdownMenuItem onSelect={() => unwrapColumns(view, position)}>
+              <Columns /> Unwrap columns
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={() => duplicateBlock(view, position)}>
             <Copy /> Duplicate
           </DropdownMenuItem>
@@ -162,5 +187,27 @@ export function BlockHandle({
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+  )
+}
+
+function TurnInto({
+  block,
+  view,
+  position,
+}: {
+  block: DocBlock
+  view: EditorView
+  position: number
+}) {
+  return (
+    <DropdownMenuItem
+      onSelect={() => {
+        focusBlock(view, position)
+        block.apply(view)
+      }}
+    >
+      <block.icon weight="duotone" />
+      {block.label}
+    </DropdownMenuItem>
   )
 }

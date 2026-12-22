@@ -1,4 +1,4 @@
-import MarkdownIt from "markdown-it"
+import MarkdownIt, { type StateCore, type Token } from "markdown-it"
 import {
   MarkdownParser,
   MarkdownSerializer,
@@ -13,6 +13,7 @@ import type {
   MarkSerializerSpec,
 } from "@/features/docs/editor/extension"
 import { calloutTones } from "@/features/docs/editor/extensions/callout"
+import { isSafeHref } from "@/features/docs/editor/extensions/marks"
 import type { DocContent } from "@/types/doc"
 
 /** Reads and writes documents as Markdown, from what each extension declares. */
@@ -83,6 +84,22 @@ function shapeExtras(node: DocContent): DocContent {
   return shaped
 }
 
+/**
+ * Table cells hold paragraphs in the editor, but Markdown puts their text
+ * right in the cell: wrap it so each cell reads as one paragraph.
+ */
+function wrapCellText(state: StateCore) {
+  const tokens: Token[] = []
+  for (const token of state.tokens) {
+    const opensCell = token.type === "th_open" || token.type === "td_open"
+    const closesCell = token.type === "th_close" || token.type === "td_close"
+    if (closesCell) tokens.push(new state.Token("paragraph_close", "p", -1))
+    tokens.push(token)
+    if (opensCell) tokens.push(new state.Token("paragraph_open", "p", 1))
+  }
+  state.tokens = tokens
+}
+
 export function buildDocMarkdown(
   schema: Schema,
   extensions: DocExtension[]
@@ -96,11 +113,14 @@ export function buildDocMarkdown(
     Object.assign(marks, markdown?.marks)
   }
 
-  // Tables and images come with their own blocks; until then they read as text.
+  // Images come with their own block; until then they read as text.
   const markdownIt = new MarkdownIt("default", {
     html: false,
     linkify: false,
-  }).disable(["table", "image"])
+  }).disable(["image"])
+  // Any other link stays as the text it was written as.
+  markdownIt.validateLink = isSafeHref
+  markdownIt.core.ruler.push("cell_paragraphs", wrapCellText)
   const parser = new MarkdownParser(schema, markdownIt, tokens)
   const serializer = new MarkdownSerializer(nodes, marks)
 
@@ -115,11 +135,13 @@ export function buildDocMarkdown(
 
 const markdownHints =
   /^(#{1,6} |[-*+] |\d+[.)] |> |```|---\s*$)|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^)\s]+\)|`[^`\n]+`/m
+// A table: a row of cells, then the line of dashes under its header.
+const markdownTable = /^\s*\|.*\|\s*\n\s*\|?\s*:?-{3,}/m
 const structuredHtml = /<(h[1-6]|ul|ol|li|table|blockquote|pre)\b/i
 
 /** Whether pasted text is Markdown worth reading as such. */
 export function looksLikeMarkdown(text: string) {
-  return markdownHints.test(text)
+  return markdownHints.test(text) || markdownTable.test(text)
 }
 
 /**

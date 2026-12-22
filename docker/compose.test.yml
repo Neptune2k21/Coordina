@@ -32,3 +32,39 @@ services:
       interval: 1s
       timeout: 3s
       retries: 60
+
+  # An S3-compatible server for the file storage tests (S3FileStorage). Its
+  # bucket lives in memory and disappears with the container.
+  s3-test:
+    image: adobe/s3mock:5.2.3
+    container_name: coordina-s3-test
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: coordina-test
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "false"
+    ports:
+      - "127.0.0.1:${S3_TEST_PORT:-9190}:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9090'"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # The real antivirus engine, knowing only the harmless EICAR test virus
+  # (docker/clamav/test-signatures), so it starts at once and stays small.
+  clamav-test:
+    image: clamav/clamav:1.5_base
+    container_name: coordina-clamav-test
+    command: ["clamd", "--foreground"]
+    environment:
+      CLAMD_CONF_DatabaseDirectory: /signatures
+      CLAMD_CONF_StreamMaxLength: 100M
+      CLAMD_CONF_AlertExceedsMax: "yes"
+    ports:
+      - "127.0.0.1:${CLAMAV_TEST_PORT:-3311}:3310"
+    volumes:
+      - ./clamav/test-signatures:/signatures:ro
+    healthcheck:
+      test: ["CMD-SHELL", "echo PING | nc localhost 3310 | grep -q PONG"]
+      interval: 1s
+      timeout: 3s
+      retries: 60

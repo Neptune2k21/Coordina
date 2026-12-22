@@ -1,7 +1,11 @@
 using Coordina.Api.Core.Http;
+using Coordina.Api.Core.Results;
 using Coordina.Api.Core.Security;
+using Coordina.Api.Core.Storage;
 using Coordina.Api.Modules.Docs.Application;
 using Coordina.Api.Modules.Docs.Contracts;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 
 namespace Coordina.Api.Modules.Docs;
 
@@ -21,9 +25,12 @@ internal static class DocsEndpoints
     MapTree(docs);
     MapPage(page);
     MapPersonal(page);
+    MapFiles(page);
 
     return app;
   }
+
+  private const long FormOverheadBytes = 64 * 1024;
 
   private static void MapTree(RouteGroupBuilder docs)
   {
@@ -85,6 +92,28 @@ internal static class DocsEndpoints
       .Produces(StatusCodes.Status204NoContent)
       .WithSummary("Delete a page for good")
       .WithDescription("Deletes a page in the trash and what went with it. Only its author or the project's owners can.");
+  }
+
+  private static void MapFiles(RouteGroupBuilder page)
+  {
+    // The request stops being read past the largest file, plus room for the
+    // form around it; DocFileRules then says why a file just over is refused.
+    var maxRequestBytes = ((IEndpointRouteBuilder)page).ServiceProvider.GetRequiredService<FileStorageOptions>().MaxFileBytes + FormOverheadBytes;
+
+    page.MapPost("/files", Upload)
+      .DisableAntiforgery()
+      .RequireRateLimiting(UploadRateLimiting.Policy)
+      .WithMetadata(new RequestSizeLimitAttribute(maxRequestBytes))
+      .WithFormOptions(multipartBodyLengthLimit: maxRequestBytes)
+      .Accepts<IFormFile>("multipart/form-data")
+      .Produces<DocFileResponse>(StatusCodes.Status201Created)
+      .WithSummary("Add an image or a file to a page")
+      .WithDescription("Uploads a file (the form field `file`) to a page the user can edit. Images (PNG, JPEG, GIF, WebP, AVIF) show inline; other files download. 25 MB at most unless configured. What a file is comes from its content, not from the type sent with it; images lose their metadata, such as where a photo was taken. Programs and infected files are refused. Answers 409 when the project or the user has no storage left.");
+
+    page.MapGet("/files/{fileId:guid}", Download)
+      .Produces(StatusCodes.Status200OK)
+      .WithSummary("Get a page's image or file")
+      .WithDescription("Sends the file to someone who can read the page. Never served through a public link. Answers 409 while the file waits for the antivirus, and once a virus was found in it.");
   }
 
   private static void MapPersonal(RouteGroupBuilder page)
@@ -160,6 +189,50 @@ internal static class DocsEndpoints
 
   private static async Task<IResult> UpdateSharing(Guid workspaceId, Guid projectId, Guid pageId, UpdateDocSharingRequest request, CurrentUser user, IDocSharingService sharing, CancellationToken cancellationToken) =>
     (await sharing.UpdateAsync(workspaceId, projectId, pageId, request, user.Id, cancellationToken)).ToOkResult();
+
+  private static async Task<IResult> Upload(Guid workspaceId, Guid projectId, Guid pageId, IFormFile? file, CurrentUser user, IDocFileService files, CancellationToken cancellationToken)
+  {
+    if (file is null)
+    {
+      return Error.Validation("File", "Send the file in the form field `file`.").ToHttpResult();
+    }
+
+    await using var content = file.OpenReadStream();
+    var result = await files.UploadAsync(
+      workspaceId,
+      projectId,
+      pageId,
+      new DocUpload(file.FileName, file.ContentType, file.Length, content),
+      user.Id,
+      cancellationToken);
+
+    return result.ToCreatedResult(saved => $"/workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}/files/{saved.Id}");
+  }
+
+  private static async Task<IResult> Download(Guid workspaceId, Guid projectId, Guid pageId, Guid fileId, CurrentUser user, IDocFileService files, HttpContext http, CancellationToken cancellationToken)
+  {
+    var result = await files.OpenAsync(workspaceId, projectId, pageId, fileId, user.Id, cancellationToken);
+
+    if (!result.IsSuccess)
+    {
+      return result.Error.ToHttpResult();
+    }
+
+    var file = result.Value;
+    http.Response.Headers.XContentTypeOptions = "nosniff";
+    // Opened on its own, a file can run nothing and load nothing.
+    http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+    http.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
+    // Kept by the browser but asked for again each time: someone who lost
+    // access, or the next person on the same computer, gets nothing from it.
+    http.Response.Headers.CacheControl = "private, no-cache";
+
+    return Results.Stream(
+      file.Content,
+      file.ContentType,
+      file.IsInline ? null : file.Name,
+      entityTag: new EntityTagHeaderValue($"\"{fileId:N}\""));
+  }
 
   private static async Task<IResult> Visit(Guid workspaceId, Guid projectId, Guid pageId, CurrentUser user, IDocPageService docs, CancellationToken cancellationToken) =>
     (await docs.RecordVisitAsync(workspaceId, projectId, pageId, user.Id, cancellationToken)).ToNoContentResult();

@@ -32,7 +32,12 @@ import {
   insertParagraphAfter,
   topBlockAt,
 } from "@/features/docs/editor/block-commands"
-import { docBlocks } from "@/features/docs/editor/doc-schema"
+import {
+  canTurnInto,
+  menuEntries,
+  type DocMenuEntry,
+} from "@/features/docs/editor/block-groups"
+import type { DocBlock } from "@/features/docs/editor/extension"
 import { docColors } from "@/features/docs/editor/extensions/marks"
 import { isMarkActive, setColor } from "@/features/docs/editor/mark-commands"
 import { copyAsMarkdown } from "@/features/docs/editor/markdown-clipboard"
@@ -116,7 +121,6 @@ function EditorMenuItems({
   const position = blockAt ?? state.selection.from
   const hasText = !state.selection.empty
   const marks = state.schema.marks
-  const turnable = docBlocks.filter((block) => block.id !== "divider")
 
   return (
     <ContextMenuContent
@@ -133,24 +137,14 @@ function EditorMenuItems({
             <ContextMenuSubTrigger>
               <Plus /> Insert below
             </ContextMenuSubTrigger>
-            <ContextMenuSubContent className="w-64">
-              {docBlocks.map((block) => (
-                <ContextMenuItem
-                  key={block.id}
-                  onSelect={() => {
-                    insertParagraphAfter(view, position)
-                    block.apply(view)
-                  }}
-                >
-                  <block.icon weight="duotone" />
-                  {block.label}
-                  {block.shortcut ? (
-                    <ContextMenuShortcut>
-                      {block.shortcut.trim()}
-                    </ContextMenuShortcut>
-                  ) : null}
-                </ContextMenuItem>
-              ))}
+            <ContextMenuSubContent className="w-60">
+              <BlockMenuItems
+                entries={menuEntries()}
+                onPick={(block) => {
+                  insertParagraphAfter(view, position)
+                  block.apply(view)
+                }}
+              />
             </ContextMenuSubContent>
           </ContextMenuSub>
           <ContextMenuSub>
@@ -158,18 +152,13 @@ function EditorMenuItems({
               <Swap /> Turn into
             </ContextMenuSubTrigger>
             <ContextMenuSubContent className="w-56">
-              {turnable.map((block) => (
-                <ContextMenuItem
-                  key={block.id}
-                  onSelect={() => {
-                    if (!hasText) focusBlock(view, position)
-                    block.apply(view)
-                  }}
-                >
-                  <block.icon weight="duotone" />
-                  {block.label}
-                </ContextMenuItem>
-              ))}
+              <BlockMenuItems
+                entries={menuEntries(canTurnInto)}
+                onPick={(block) => {
+                  if (!hasText) focusBlock(view, position)
+                  block.apply(view)
+                }}
+              />
             </ContextMenuSubContent>
           </ContextMenuSub>
           {hasText ? (
@@ -283,5 +272,40 @@ function EditorMenuItems({
         </>
       ) : null}
     </ContextMenuContent>
+  )
+}
+
+/** Blocks for a menu, groups opening as sub-menus. */
+function BlockMenuItems({
+  entries,
+  onPick,
+}: {
+  entries: DocMenuEntry[]
+  onPick: (block: DocBlock) => void
+}) {
+  const item = (block: DocBlock) => (
+    <ContextMenuItem key={block.id} onSelect={() => onPick(block)}>
+      <block.icon weight="duotone" />
+      {block.label}
+      {block.shortcut ? (
+        <ContextMenuShortcut>{block.shortcut.trim()}</ContextMenuShortcut>
+      ) : null}
+    </ContextMenuItem>
+  )
+
+  return entries.map((entry) =>
+    entry.kind === "block" ? (
+      item(entry.block)
+    ) : (
+      <ContextMenuSub key={entry.group.id}>
+        <ContextMenuSubTrigger>
+          <entry.group.icon weight="duotone" />
+          {entry.group.label}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent className="w-56">
+          {entry.group.blocks.map(item)}
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+    )
   )
 }

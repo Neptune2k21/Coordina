@@ -8,6 +8,7 @@ public sealed record DocPageSummaryResponse(
   string Kind,
   string Title,
   string? Icon,
+  string? Cover,
   string Width,
   string Access,
   string Permission,
@@ -43,3 +44,13 @@ public sealed record DocTemplateResponse(
 public sealed record DocSharingResponse(string Access, DocGrantResponse[] People);
 
 public sealed record DocGrantResponse(string UserId, string Permission);
+
+public sealed record DocFileResponse(
+  string Id,
+  string PageId,
+  string Name,
+  string ContentType,
+  long Size,
+  bool IsImage,
+  bool IsReady,
+  DateTimeOffset CreatedAt);

@@ -65,5 +65,5 @@ public sealed class DocPermissionsTests
     new(new DocTree(pages), grants ?? [], userId, isOwner: false);
 
   private static DocPage Page(DocPageAccess access, Guid? parentId = null) =>
-    new(Guid.NewGuid(), Guid.Empty, parentId, DocPageKind.Page, "Page", null, DocPageWidth.Readable, access, 0, 1, Author, Now, Author, Now, null, null);
+    new(Guid.NewGuid(), Guid.Empty, parentId, DocPageKind.Page, "Page", null, null, DocPageWidth.Readable, access, 0, 1, Author, Now, Author, Now, null, null);
 }

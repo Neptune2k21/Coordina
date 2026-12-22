@@ -69,6 +69,12 @@ Current protections are foundation-level, not production hardening:
 | Workspace isolation | Queries are scoped by authenticated user membership |
 | Invite codes | One-time use, expiration-aware, stored as SHA-256 hashes |
 | Owner permissions | Invite creation, member removal, and workspace deletion require owner role |
+| Uploaded files | Never public: the API sends a file to people who can read its page, and checks again on every request. Only images recognised by their content show inline; everything else downloads, with `nosniff` and a `Content-Security-Policy` that allows nothing. Images lose their metadata, such as where a photo was taken, and programs are refused |
+| Viruses | Files are scanned by ClamAV before they are stored, and again every week. While the antivirus does not answer, a new file stays closed. A server that does not scan has to say so in its configuration |
+| What the server does with files | It never runs or decodes them. They are stored under a random name, readable by the API's user only, and ClamAV runs isolated from the database |
+| Scripts in the browser | The web build has a `Content-Security-Policy` that only runs the app's own scripts and only calls its API |
+| Upload abuse | Limits per file, per project, per user and per minute (see `docs/environment.mdx`) |
+| Document content | The API refuses documents with links that could run a script (`javascript:`, `data:`), and the editor does not render them |
 | Unauthorized access | Protected endpoints require bearer authentication |
 
 ## Security Expectations for Contributors

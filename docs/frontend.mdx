@@ -87,6 +87,24 @@ right-click menu (insert below, turn into, format, colour, duplicate, copy as
 Markdown, delete). They all offer the blocks the extensions declare, so a new
 block shows in every menu at once.
 
+Tables come from `prosemirror-tables`, with our camelCase node names: Tab moves
+between cells and adds a row from the last one, a toolbar over the table adds
+or removes rows and columns (the cursor follows the new one), and they read and
+write GitHub Markdown tables. Columns put two or three blocks side by side and
+can be unwrapped from the block handle.
+
+Images and files go through `editor/doc-files.ts`: a plugin gives node views
+the page's file services (upload, load, download) and adds files pasted or
+dropped into the page. Images are fetched with the session and shown from blob
+addresses, since files are never public. Block menus gather related blocks in
+groups (`editor/block-groups.ts`): Heading, List, Table & columns, Image & file;
+typing after `/` still searches every block directly.
+
+The production build carries a `Content-Security-Policy` (`vite.config.ts`):
+scripts only from the app itself, calls only to `VITE_API_URL`. A new outside
+source must be added there, or the browser blocks it. The development server
+does not apply it.
+
 The Docs tab loads on its first opening, and syntax highlighting with the first
 code block that has a language, so neither weighs on the rest of the app.
 

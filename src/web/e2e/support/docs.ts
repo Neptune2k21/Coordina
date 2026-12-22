@@ -16,3 +16,15 @@ export async function createBlankPage(page: Page) {
   await page.getByRole("menuitem", { name: "Blank page" }).click()
   await page.waitForURL(/\/docs\/[0-9a-f-]{36}$/)
 }
+
+/** Adds a file from the `/` menu, where the cursor is. */
+export async function addFile(
+  page: Page,
+  block: "image" | "file",
+  file: { name: string; mimeType: string; buffer: Buffer }
+) {
+  const chooser = page.waitForEvent("filechooser")
+  await page.keyboard.type(`/${block}`)
+  await page.keyboard.press("Enter")
+  await (await chooser).setFiles(file)
+}

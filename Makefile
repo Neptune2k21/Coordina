@@ -1,4 +1,4 @@
-.PHONY: help cpp-tools graph-engine-format graph-engine-build graph-engine-test graph-engine-abi graph-engine-abi-check graph-engine-sanitize graph-engine-benchmark graph-engine-benchmark-smoke graph-engine-lab api api-restore api-tools api-build api-format api-format-check api-test api-test-unit api-test-integration api-migration api-migrate web web-build web-format web-format-check web-lint web-test web-e2e web-typecheck docs test lint format format-check quality dev docker-up docker-down docker-logs docker-test-up docker-test-down docker-build clean start-api watch-api run-web start-full check check-all check-staged affected verify suite quality-baseline quality-rules quality-test hooks contract web-contract-check
+.PHONY: help cpp-tools graph-engine-format graph-engine-build graph-engine-test graph-engine-abi graph-engine-abi-check graph-engine-sanitize graph-engine-benchmark graph-engine-benchmark-smoke graph-engine-lab api api-restore api-tools api-build api-format api-format-check api-test api-test-unit api-test-integration api-migration api-migrate web web-build web-format web-format-check web-lint web-test web-e2e web-typecheck docs test lint format format-check quality dev docker-up docker-scan-up docker-down docker-logs docker-test-up docker-test-down docker-build clean start-api watch-api run-web start-full check check-all check-staged affected verify suite quality-baseline quality-rules quality-test hooks contract web-contract-check
 
 .PHONY: api-migrations-check e2e-api e2e-db graph-engine-configure
 
@@ -17,10 +17,12 @@ DOCKER_COMPOSE_TEST := docker compose -f docker/compose.test.yml
 API_IMAGE := coordina-api
 POSTGRES_TEST_PORT ?= 5433
 export POSTGRES_TEST_PORT
+CLAMAV_TEST_PORT ?= 3311
+export CLAMAV_TEST_PORT
 E2E_API_URL := http://127.0.0.1:5051
 E2E_DATABASE := coordina_e2e
 # Everything the API under test reads, so a run never depends on .env.
-E2E_ENV := POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=$(POSTGRES_TEST_PORT) POSTGRES_DB=$(E2E_DATABASE) POSTGRES_USER=coordina_test POSTGRES_PASSWORD=coordina_test Auth__Issuer=Coordina.Api Auth__Audience=Coordina.Web Auth__SigningKey=end-to-end-tests-only-signing-key-0123456789abcdef Auth__AccessTokenMinutes=15 Auth__RefreshTokenDays=14 RateLimiting__Auth__PermitLimit=10000
+E2E_ENV := POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=$(POSTGRES_TEST_PORT) POSTGRES_DB=$(E2E_DATABASE) POSTGRES_USER=coordina_test POSTGRES_PASSWORD=coordina_test Auth__Issuer=Coordina.Api Auth__Audience=Coordina.Web Auth__SigningKey=end-to-end-tests-only-signing-key-0123456789abcdef Auth__AccessTokenMinutes=15 Auth__RefreshTokenDays=14 RateLimiting__Auth__PermitLimit=10000 FileScanning__Provider=ClamAv FileScanning__Host=127.0.0.1 FileScanning__Port=$(CLAMAV_TEST_PORT)
 GRAPH_ENGINE_DIR := src/graph-engine
 GRAPH_ENGINE_CONFIG ?= Release
 # Keep Windows, Linux and macOS CMake caches separate.
@@ -265,8 +267,12 @@ dev: docker-up
 docker-up:
 	$(DOCKER_COMPOSE) up -d --wait
 
+# The antivirus too; see the clamav service in docker/compose.yml.
+docker-scan-up:
+	$(DOCKER_COMPOSE) --profile scan up -d --wait
+
 docker-down:
-	$(DOCKER_COMPOSE) down --remove-orphans
+	$(DOCKER_COMPOSE) --profile scan down --remove-orphans
 
 docker-logs:
 	$(DOCKER_COMPOSE) logs --follow
@@ -282,7 +288,7 @@ docker-build:
 	docker build -f docker/api/Dockerfile -t $(API_IMAGE) .
 
 clean: docker-test-down
-	$(DOCKER_COMPOSE) down -v --rmi all --remove-orphans
+	$(DOCKER_COMPOSE) --profile scan down -v --rmi all --remove-orphans
 
 start-api: api
 watch-api: api-watch

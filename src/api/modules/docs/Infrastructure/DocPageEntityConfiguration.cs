@@ -28,6 +28,10 @@ internal sealed class DocPageEntityConfiguration : IEntityTypeConfiguration<DocP
       .HasMaxLength(DocRules.MaxTitleLength)
       .IsRequired();
 
+    builder.Property(page => page.Cover)
+      .HasColumnName("cover")
+      .HasMaxLength(DocCover.MaxLength);
+
     builder.Property(page => page.Icon)
       .HasColumnName("icon")
       .HasMaxLength(DocRules.MaxIconLength);
