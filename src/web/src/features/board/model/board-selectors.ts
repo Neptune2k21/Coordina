@@ -1,4 +1,3 @@
-import { daysUntilDateKey, todayDateKey } from "@/features/board/model/dates"
 import { normalizeLabels } from "@/features/board/model/labels"
 import type {
   Board,
@@ -6,6 +5,7 @@ import type {
   BoardCardPriority,
   BoardList,
 } from "@/types/task"
+import { daysUntilDateKey, todayDateKey } from "@/lib/dates"
 
 export type BoardFocus = "all" | "mine" | "risk" | "due-soon" | "unassigned"
 

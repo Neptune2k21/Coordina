@@ -8,9 +8,16 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ProjectCreateSheet } from "@/features/projects/components/project-create-sheet"
+import { longDate, todayDateKey } from "@/lib/dates"
 import type { Project } from "@/types/project"
 
 const created = { id: "project", name: "Website relaunch" } as Project
+
+// Next month, so it is never a day already gone.
+const today = new Date()
+const shipOn = todayDateKey(
+  new Date(today.getFullYear(), today.getMonth() + 1, 14)
+)
 
 function renderSheet() {
   const onCreate = vi.fn().mockResolvedValue(created)
@@ -44,16 +51,16 @@ describe("ProjectCreateSheet", () => {
     fireEvent.change(screen.getByLabelText("Name"), {
       target: { value: " Website relaunch " },
     })
-    fireEvent.change(screen.getByLabelText("When must it ship?"), {
-      target: { value: "2027-03-14" },
-    })
+    fireEvent.click(screen.getByRole("button", { name: /When must it ship/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }))
+    fireEvent.click(screen.getByRole("button", { name: longDate(shipOn) }))
     fireEvent.click(screen.getByRole("radio", { name: "Design" }))
     fireEvent.click(screen.getByRole("button", { name: "Create project" }))
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(created))
     expect(onCreate).toHaveBeenCalledWith({
       name: "Website relaunch",
-      targetDate: "2027-03-14",
+      targetDate: shipOn,
       lists: ["Ideas", "Sketching", "In review", "Approved"],
     })
   })

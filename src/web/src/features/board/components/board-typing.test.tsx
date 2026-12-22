@@ -42,9 +42,8 @@ describe("BoardAddListForm", () => {
     const input = screen.getByLabelText<HTMLInputElement>("List name")
 
     fireEvent.change(input, { target: { value: "Shipped" } })
-    fireEvent.change(screen.getByLabelText("Cards here are"), {
-      target: { value: "DONE" },
-    })
+    fireEvent.click(screen.getByRole("button", { name: /Cards here are/ }))
+    fireEvent.click(screen.getByRole("option", { name: "Done" }))
 
     expect(input.value).toBe("Shipped")
     expect(onSubmit).not.toHaveBeenCalled()

@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ProjectIconMark } from "@/features/projects/components/project-personalization"
-import { uiLocale } from "@/lib/locale"
+import { shortDate } from "@/lib/dates"
 import type { Project } from "@/types/project"
 
 type ProjectCardProps = {
@@ -32,11 +32,6 @@ type ProjectCardProps = {
   project: Project
   sessionUserId: string | null
 }
-
-const updatedFormat = new Intl.DateTimeFormat(uiLocale, {
-  month: "short",
-  day: "numeric",
-})
 
 export function ProjectCard({
   isMutating,
@@ -133,7 +128,7 @@ export function ProjectCard({
         <span className="truncate">{owner}</span>
         <span aria-hidden>·</span>
         <span className="shrink-0">
-          Updated {updatedFormat.format(new Date(project.updatedAt))}
+          Updated {shortDate(new Date(project.updatedAt))}
         </span>
       </footer>
     </article>

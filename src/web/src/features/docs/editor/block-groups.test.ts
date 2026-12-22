@@ -21,6 +21,7 @@ describe("the block menus", () => {
       "code",
       "layout: table, columns-2, columns-3",
       "media: image, file",
+      "project: mention, card-list, decision",
       "divider",
     ])
   })

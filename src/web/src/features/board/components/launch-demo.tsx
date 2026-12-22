@@ -5,7 +5,6 @@ import {
   useOnScreen,
   usePrefersStillness,
 } from "@/features/board/components/story-motion"
-import { shortDate } from "@/features/board/model/board-format"
 import { addDays, chanceBy } from "@/features/board/model/forecast-dots"
 import {
   captions,
@@ -17,6 +16,7 @@ import {
   storyToday,
 } from "@/features/board/model/launch-story"
 import { percent } from "@/features/board/model/milestones"
+import { shortDate } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 
 /** Replays the story while it is on screen, from the start each time it comes back. */

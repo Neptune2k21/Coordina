@@ -1,8 +1,9 @@
-import { Plus, X } from "@phosphor-icons/react"
+import { CaretDown, Plus, X } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Picker } from "@/components/ui/picker"
 import { boardTaskStatuses } from "@/features/board/model/board-constants"
 import type { BoardTaskStatus } from "@/types/task"
 
@@ -20,6 +21,9 @@ export function BoardAddListForm({
 }: BoardAddListFormProps) {
   const [title, setTitle] = useState("")
   const [taskStatus, setTaskStatus] = useState<BoardTaskStatus>("TODO")
+  const statusLabel = boardTaskStatuses.find(
+    (status) => status.value === taskStatus
+  )?.label
 
   return (
     <div className="grid w-[280px] shrink-0 gap-2 self-start rounded-lg bg-tray p-2.5">
@@ -57,22 +61,26 @@ export function BoardAddListForm({
           <Plus />
         </Button>
       </div>
-      <label className="flex items-center justify-between gap-2 text-caption text-muted">
+      <div className="flex items-center justify-between gap-2 text-caption text-muted">
         Cards here are
-        <select
-          className="h-8 min-w-0 rounded-sm border border-line-control bg-surface px-2 text-label text-ink"
+        <Picker
+          label="Cards here are"
           value={taskStatus}
-          onChange={(event) =>
-            setTaskStatus(event.target.value as BoardTaskStatus)
-          }
+          options={boardTaskStatuses}
+          onPick={setTaskStatus}
         >
-          {boardTaskStatuses.map((status) => (
-            <option key={status.value} value={status.value}>
-              {status.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          <button
+            type="button"
+            aria-label={`Cards here are: ${statusLabel}`}
+            className="inline-flex h-8 min-w-0 cursor-pointer items-center gap-1.5 rounded-full bg-surface px-3 text-label text-ink transition-[background-color,scale] duration-(--dur-state) outline-none hover:bg-surface-2 focus-visible:shadow-(--focus-ring) active:scale-[0.96]"
+          >
+            <span key={taskStatus} className="animate-rise">
+              {statusLabel}
+            </span>
+            <CaretDown aria-hidden className="size-3 text-muted" />
+          </button>
+        </Picker>
+      </div>
     </div>
   )
 }

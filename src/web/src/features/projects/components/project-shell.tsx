@@ -27,12 +27,19 @@ const DocsView = lazy(() =>
   import("@/features/docs").then((docs) => ({ default: docs.DocsView }))
 )
 
+const CardDocsSection = lazy(() =>
+  import("@/features/docs/components/card-docs-section").then((section) => ({
+    default: section.CardDocsSection,
+  }))
+)
+
 type ProjectShellProps = {
   projectId: string
   view: ProjectView
   /** The document open in the Docs view, if any. */
   docPageId?: string
   onOpenDocPage: (pageId: string | null) => void
+  onOpenCard: (cardId: string) => void
   onBack: () => void
 }
 
@@ -54,6 +61,7 @@ export function ProjectShell({
   view,
   docPageId,
   onOpenDocPage,
+  onOpenCard,
   onBack,
 }: ProjectShellProps) {
   const { session } = useAuth()
@@ -168,7 +176,21 @@ export function ProjectShell({
 
       <div className="min-w-0">
         {view === "board" ? (
-          <ProjectBoard project={project} workspace={activeWorkspace} />
+          <ProjectBoard
+            project={project}
+            workspace={activeWorkspace}
+            renderCardDocs={(card, members) => (
+              <Suspense fallback={null}>
+                <CardDocsSection
+                  key={card.id}
+                  projectId={project.id}
+                  cardId={card.id}
+                  members={members}
+                  onOpenPage={onOpenDocPage}
+                />
+              </Suspense>
+            )}
+          />
         ) : view === "docs" ? (
           <Suspense
             fallback={<Skeleton className="h-[560px] w-full rounded-xl" />}
@@ -178,6 +200,7 @@ export function ProjectShell({
               pageId={docPageId}
               isReadOnly={project.status === "COMPLETED"}
               onOpenPage={onOpenDocPage}
+              onOpenCard={onOpenCard}
             />
           </Suspense>
         ) : (

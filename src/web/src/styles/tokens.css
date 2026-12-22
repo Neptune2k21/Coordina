@@ -43,6 +43,7 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-14: 56px;
+  --dur-instant: 75ms;
   --dur-press: 140ms;
   --dur-state: 260ms;
   --dur-move: 520ms;

@@ -8,6 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DocPageView } from "@/features/docs/components/doc-page-view"
+import { noLinks } from "@/features/docs/model/project-links"
 import type { DocPage, DocPageSummary } from "@/types/doc"
 
 const summary: DocPageSummary = {
@@ -33,6 +34,7 @@ const api = vi.hoisted(() => ({
   recordDocVisit: vi.fn(() => Promise.resolve()),
   updateDocPage: vi.fn(),
   saveDocContent: vi.fn(),
+  listDocBacklinks: vi.fn(() => Promise.resolve([])),
 }))
 
 vi.mock("@/features/docs/api/docs-api", () => api)
@@ -45,8 +47,11 @@ function renderPage(onDetailsSaved = vi.fn()) {
       scope={scope}
       pageId={summary.id}
       pages={[summary]}
+      links={noLinks}
+      onRefreshLinks={vi.fn()}
       isFavourite={false}
       onOpen={vi.fn()}
+      onOpenCard={vi.fn()}
       onFavourite={vi.fn()}
       onShare={vi.fn()}
       onDetailsSaved={onDetailsSaved}

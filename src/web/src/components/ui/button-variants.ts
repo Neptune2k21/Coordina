@@ -9,7 +9,7 @@ const ghost =
 const danger = "text-danger hover:bg-danger-soft"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-0 font-semibold whitespace-nowrap transition-[transform,background-color,box-shadow,color] duration-(--dur-state) ease-out outline-none select-none focus-visible:shadow-(--focus-ring) active:not-disabled:scale-96 active:not-disabled:duration-75 disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-0 font-semibold whitespace-nowrap transition-[transform,background-color,box-shadow,color] duration-(--dur-state) ease-out outline-none select-none focus-visible:shadow-(--focus-ring) active:not-disabled:scale-96 active:not-disabled:duration-(--dur-instant) disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

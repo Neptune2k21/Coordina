@@ -14,7 +14,9 @@ import {
   insertParagraphAfter,
   topBlockAt,
 } from "@/features/docs/editor/block-commands"
+import { mentionHref } from "@/features/docs/editor/entity-links"
 import type { DocExtension } from "@/features/docs/editor/extension"
+import type { MentionKind } from "@/features/docs/model/project-links"
 
 const names: Record<string, string> = {
   table: "table",
@@ -81,11 +83,18 @@ function insertTable(view: EditorView, rows = 3, columns = 3) {
 /** A cell's text for Markdown: its paragraphs on one line, kept literal. */
 function cellText(cell: Node) {
   const lines: string[] = []
-  cell.forEach((paragraph) => lines.push(paragraph.textContent))
-  return lines
-    .join(" ")
-    .replace(/[\\|`*_~[\]]/g, "\\$&")
-    .trim()
+  cell.forEach((paragraph) => {
+    let line = ""
+    paragraph.forEach((inline) => {
+      const text = inline.textContent.replace(/[\\|`*_~[\]]/g, "\\$&")
+      line +=
+        inline.type.name === "mention"
+          ? `[${text}](${mentionHref(inline.attrs.kind as MentionKind, String(inline.attrs.id))})`
+          : text
+    })
+    lines.push(line)
+  })
+  return lines.join(" ").trim()
 }
 
 /**

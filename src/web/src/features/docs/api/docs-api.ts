@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from "@/lib/api"
 import type {
+  DocBacklink,
   DocContent,
   DocFile,
   DocContentSaved,
@@ -146,6 +147,18 @@ export function setDocFavourite(
 
 export function recordDocVisit(scope: DocsScope, pageId: string) {
   return send<undefined>(scope, `/${pageId}/visit`, "POST")
+}
+
+/** The pages that mention a card (milestones included), a page or a person. */
+export function listDocBacklinks(
+  scope: DocsScope,
+  kind: "CARD" | "PAGE" | "PERSON",
+  targetId: string
+) {
+  return send<DocBacklink[]>(
+    scope,
+    `/backlinks?kind=${kind}&targetId=${targetId}`
+  )
 }
 
 export function getDocSharing(scope: DocsScope, pageId: string) {

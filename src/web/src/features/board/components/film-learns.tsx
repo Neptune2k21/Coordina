@@ -18,6 +18,7 @@ import {
 } from "@/features/board/model/film-story"
 import { chanceBy, forecastDots } from "@/features/board/model/forecast-dots"
 import { cast } from "@/features/board/model/launch-story"
+import { easeOut } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const order = ["shipped", "learned", "next", "end"] as const
@@ -180,7 +181,7 @@ function DotBurst() {
           duration: 1500,
           // After the title card has cleared.
           delay: 1400 + (index % 6) * 40,
-          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          easing: easeOut,
           fill: "both",
         }
       )

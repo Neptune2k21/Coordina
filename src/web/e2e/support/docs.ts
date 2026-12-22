@@ -10,11 +10,14 @@ export async function openDocs(page: Page) {
   return seeded
 }
 
-/** Creates a blank page from the sidebar and waits for it to open. */
+/** Creates a blank page from the sidebar and waits for it to open, in place of the one that was. */
 export async function createBlankPage(page: Page) {
+  const before = page.url()
   await page.getByRole("button", { name: "New", exact: true }).click()
   await page.getByRole("menuitem", { name: "Blank page" }).click()
-  await page.waitForURL(/\/docs\/[0-9a-f-]{36}$/)
+  await page.waitForURL(
+    (url) => url.href !== before && /\/docs\/[0-9a-f-]{36}$/.test(url.href)
+  )
 }
 
 /** Adds a file from the `/` menu, where the cursor is. */

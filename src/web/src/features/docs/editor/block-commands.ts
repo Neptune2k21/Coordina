@@ -21,7 +21,7 @@ export function run(view: EditorView, ...commands: Command[]) {
 }
 
 const listItemNames = new Set(["listItem", "taskItem"])
-const wrapperNames = new Set(["blockquote", "callout", "toggle"])
+const wrapperNames = new Set(["blockquote", "callout", "toggle", "decision"])
 
 /** The innermost ancestor of the cursor whose type is in `names`, with its depth. */
 export function ancestorOf(state: EditorState, names: Set<string>) {
@@ -43,7 +43,7 @@ export function leaveLists(view: EditorView) {
   }
 }
 
-/** Takes the cursor's block out of quotes, callouts and toggles around it. */
+/** Takes the cursor's block out of quotes, callouts, toggles and decisions around it. */
 export function leaveWrappers(view: EditorView) {
   for (let guard = 0; guard < 12; guard++) {
     if (!ancestorOf(view.state, wrapperNames)) return
@@ -71,7 +71,7 @@ export function turnIntoList(view: EditorView, listType: NodeType) {
   run(view, wrapInList(listType))
 }
 
-/** Puts the cursor's block inside a quote, callout or toggle. */
+/** Puts the cursor's block inside a quote, callout, toggle or decision. */
 export function wrapInto(view: EditorView, type: NodeType, attrs?: Attrs) {
   leaveLists(view)
   run(view, wrapIn(type, attrs))

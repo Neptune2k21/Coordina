@@ -12,8 +12,14 @@ import type {
   DocMarkdown,
   MarkSerializerSpec,
 } from "@/features/docs/editor/extension"
+import {
+  cardFilterOf,
+  isEntityHref,
+  mentionOf,
+} from "@/features/docs/editor/entity-links"
 import { calloutTones } from "@/features/docs/editor/extensions/callout"
 import { isSafeHref } from "@/features/docs/editor/extensions/marks"
+import { isDateKey } from "@/lib/dates"
 import type { DocContent } from "@/types/doc"
 
 /** Reads and writes documents as Markdown, from what each extension declares. */
@@ -34,12 +40,61 @@ function dropStart(paragraph: DocContent, count: number): DocContent {
   return { ...paragraph, content: text ? [{ ...first, text }, ...rest] : rest }
 }
 
+const hrefOf = (node: DocContent | undefined) => {
+  const href = node?.marks?.find((mark) => mark.type === "link")?.attrs?.href
+  return typeof href === "string" ? href : ""
+}
+
+/** A `coordina:` link is a mention; one that names nothing is only its text. */
+function shapeEntityLink(node: DocContent): DocContent {
+  const target = mentionOf(hrefOf(node))
+  return target
+    ? {
+        type: "mention",
+        attrs: { ...target, label: target.kind === "page" ? "" : node.text },
+      }
+    : { ...node, marks: node.marks?.filter((mark) => mark.type !== "link") }
+}
+
+/** Where a block may stand in place of a paragraph. */
+const blockParents = new Set(["doc", "blockquote"])
+
+/** `> [!DECISION] 2027-03-04 [Sam](coordina:person/…)`, then what was decided. */
+function shapeDecision(content: DocContent[]): DocContent | null {
+  const [head, ...rest] = content
+  const match = /^\[!DECISION\]\s*(\d{4}-\d{2}-\d{2})?/.exec(textOf(head))
+  if (!match || rest.some((block) => block.type !== "paragraph")) return null
+  const author = head.content?.find(
+    (node) => node.type === "mention" && node.attrs?.kind === "person"
+  )
+  return {
+    type: "decision",
+    attrs: {
+      date: isDateKey(match[1]) ? match[1] : null,
+      authorId: author?.attrs?.id ?? null,
+      authorName: author?.attrs?.label ?? "",
+    },
+    content: rest.length > 0 ? rest : [{ type: "paragraph" }],
+  }
+}
+
 /**
- * What Markdown has no token for: `- [ ] task` lists become to-do lists, and
- * GitHub alerts (`> [!NOTE]`) become callouts.
+ * What Markdown has no token for: `- [ ] task` lists become to-do lists,
+ * GitHub alerts (`> [!NOTE]`) become callouts, and `coordina:` links become
+ * mentions, card lists and decisions.
  */
-function shapeExtras(node: DocContent): DocContent {
-  const content = node.content?.map(shapeExtras)
+function shapeExtras(node: DocContent, parentType = ""): DocContent {
+  if (hrefOf(node).startsWith("coordina:")) return shapeEntityLink(node)
+
+  const filter =
+    node.type === "paragraph" &&
+    node.content?.length === 1 &&
+    blockParents.has(parentType)
+      ? cardFilterOf(hrefOf(node.content[0]))
+      : null
+  if (filter) return { type: "cardList", attrs: filter }
+
+  const content = node.content?.map((child) => shapeExtras(child, node.type))
   const shaped = { ...node, ...(content ? { content } : {}) }
 
   if (
@@ -60,6 +115,10 @@ function shapeExtras(node: DocContent): DocContent {
       }),
     }
   }
+
+  const decision =
+    shaped.type === "blockquote" && content?.[0] ? shapeDecision(content) : null
+  if (decision) return decision
 
   const alert =
     shaped.type === "blockquote"
@@ -119,7 +178,7 @@ export function buildDocMarkdown(
     linkify: false,
   }).disable(["image"])
   // Any other link stays as the text it was written as.
-  markdownIt.validateLink = isSafeHref
+  markdownIt.validateLink = (href) => isSafeHref(href) || isEntityHref(href)
   markdownIt.core.ruler.push("cell_paragraphs", wrapCellText)
   const parser = new MarkdownParser(schema, markdownIt, tokens)
   const serializer = new MarkdownSerializer(nodes, marks)

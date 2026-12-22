@@ -1,10 +1,10 @@
-import { shortDate, userLabel } from "@/features/board/model/board-format"
-import { daysUntilDateKey } from "@/features/board/model/dates"
+import { userLabel } from "@/features/board/model/board-format"
 import type {
   BoardMilestoneStaffChange,
   BoardMilestoneStaffing,
   BoardMilestoneStatus,
 } from "@/types/task"
+import { daysUntilDateKey, shortDate } from "@/lib/dates"
 
 /** Any milestone with work left can be planned again. */
 export function canOptimizeStaffing(status: BoardMilestoneStatus) {

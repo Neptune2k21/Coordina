@@ -26,6 +26,9 @@ import { trailingParagraph } from "@/features/docs/editor/extensions/trailing-pa
 import { table } from "@/features/docs/editor/extensions/table"
 import { columns } from "@/features/docs/editor/extensions/columns"
 import { media } from "@/features/docs/editor/extensions/media"
+import { mention } from "@/features/docs/editor/extensions/mention"
+import { cardList } from "@/features/docs/editor/extensions/card-list"
+import { decision } from "@/features/docs/editor/extensions/decision"
 import {
   buildDocMarkdown,
   markdownPaste,
@@ -51,6 +54,9 @@ export const docExtensions: DocExtension[] = [
   table,
   columns,
   media,
+  mention,
+  cardList,
+  decision,
   horizontalRule,
   marks,
   placeholder,

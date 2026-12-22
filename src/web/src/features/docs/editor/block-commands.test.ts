@@ -14,7 +14,7 @@ import {
   docBlocks,
   docSchema,
 } from "@/features/docs/editor/doc-schema"
-import { slashMenu, slashQuery } from "@/features/docs/editor/slash-menu"
+import { slashQuery } from "@/features/docs/editor/menu-queries"
 import type { DocContent } from "@/types/doc"
 
 const views: EditorView[] = []
@@ -29,7 +29,7 @@ function editor(blocks: DocContent[], cursorAt = 1) {
   const view = new EditorView(document.createElement("div"), {
     state: EditorState.create({
       doc: docSchema.nodeFromJSON({ type: "doc", content: blocks }),
-      plugins: buildDocPlugins([slashMenu({ current: null })]),
+      plugins: buildDocPlugins([slashQuery.plugin({ current: null })]),
     }),
     nodeViews: buildDocNodeViews(),
   })
@@ -121,22 +121,22 @@ describe("the / menu", () => {
     const view = editor([paragraph("")])
 
     typed(view, "/cod")
-    expect(slashQuery(view.state)).toEqual({ query: "cod", from: 1, to: 5 })
+    expect(slashQuery.of(view.state)).toEqual({ query: "cod", from: 1, to: 5 })
 
     typed(view, "  ")
-    expect(slashQuery(view.state)).toBeNull()
+    expect(slashQuery.of(view.state)).toBeNull()
   })
 
   it("stays closed inside a word and inside code", () => {
     const view = editor([paragraph("and/or")], 7)
-    expect(slashQuery(view.state)).toBeNull()
+    expect(slashQuery.of(view.state)).toBeNull()
 
     const code = editor(
       [{ type: "codeBlock", content: [{ type: "text", text: "a " }] }],
       3
     )
     typed(code, "/")
-    expect(slashQuery(code.state)).toBeNull()
+    expect(slashQuery.of(code.state)).toBeNull()
   })
 })
 
@@ -177,7 +177,7 @@ describe("the / menu's query", () => {
     const view = editor([paragraph("")])
     view.dispatch(view.state.tr.insertText("/heading 2"))
 
-    expect(slashQuery(view.state)?.query).toBe("heading 2")
+    expect(slashQuery.of(view.state)?.query).toBe("heading 2")
     expect(matchBlocks("heading 2").map((entry) => entry.id)).toEqual([
       "heading-2",
     ])

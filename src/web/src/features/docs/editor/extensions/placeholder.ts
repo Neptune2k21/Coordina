@@ -23,20 +23,21 @@ export const placeholder: DocExtension = {
           const block = selection.$from.parent
           const decorations: Decoration[] = []
 
-          doc.descendants((node, position) => {
+          doc.descendants((node, position, parent) => {
+            const hint =
+              parent?.type.name === "decision"
+                ? "What was decided? Type @ for the cards it affects"
+                : hints[node.type.name]
             const isHere =
               selection.empty &&
               node === block &&
               node.isTextblock &&
               node.content.size === 0
-            if (
-              (isHere || (isEmptyPage && position === 0)) &&
-              hints[node.type.name]
-            ) {
+            if ((isHere || (isEmptyPage && position === 0)) && hint) {
               decorations.push(
                 Decoration.node(position, position + node.nodeSize, {
                   class: "is-empty",
-                  "data-placeholder": hints[node.type.name],
+                  "data-placeholder": hint,
                 })
               )
             }

@@ -13,6 +13,7 @@ export type DocTemplateCode = DocTemplate["template"]
 export type DocContentSaved = Schemas["DocContentSavedResponse"]
 export type DocSharing = Schemas["DocSharingResponse"]
 export type DocGrant = Schemas["DocGrantResponse"]
+export type DocBacklink = Schemas["DocBacklinkResponse"]
 export type DocFile = Schemas["DocFileResponse"]
 
 /** The editor's JSON: a ProseMirror document. */

@@ -1,4 +1,3 @@
-import { todayDateKey } from "@/features/board/model/dates"
 import {
   normalizeLabel,
   normalizeLabels,
@@ -6,6 +5,7 @@ import {
   sameStrings,
 } from "@/features/board/model/labels"
 import type { CardSize } from "@/features/board/model/card-size"
+import { todayDateKey } from "@/lib/dates"
 import type { BoardCard, BoardCardInput, BoardCardPriority } from "@/types/task"
 
 export const maxCardLabels = 8

@@ -2,12 +2,6 @@ import { expect, test } from "@playwright/test"
 
 import { seedBoard, signIn } from "./support/seeded-board"
 
-function inDays(days: number) {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
-}
-
 test("a new project with a date opens on its lists and milestone, without sample cards", async ({
   page,
 }) => {
@@ -21,7 +15,9 @@ test("a new project with a date opens on its lists and milestone, without sample
   await page.getByRole("button", { name: "New project" }).first().click()
   const sheet = page.getByRole("dialog", { name: "New project" })
   await sheet.getByLabel("Name").fill("Website relaunch")
-  await sheet.getByLabel("When must it ship?").fill(inDays(30))
+  await sheet.getByRole("button", { name: "When must it ship?" }).click()
+  await page.getByRole("button", { name: "Next month" }).click()
+  await page.getByRole("button", { name: / 14, \d{4}$/ }).click()
   await sheet.getByRole("radio", { name: "Engineering" }).click()
   await sheet.getByRole("button", { name: "Create project" }).click()
 

@@ -48,7 +48,7 @@ function Checkbox({
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeDasharray="14"
-          className="stroke-on-moss transition-[stroke-dashoffset] delay-[60ms] duration-300 ease-out [stroke-dashoffset:14] group-aria-checked/check:[stroke-dashoffset:0]"
+          className="stroke-on-moss transition-[stroke-dashoffset] delay-[60ms] duration-(--dur-state) ease-out [stroke-dashoffset:14] group-aria-checked/check:[stroke-dashoffset:0]"
         />
       </svg>
       {label ? (

@@ -6,7 +6,7 @@ import {
   Target,
   X,
 } from "@phosphor-icons/react"
-import { useEffect } from "react"
+import { useEffect, type ReactNode } from "react"
 
 import { Tag } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -27,7 +27,8 @@ import { CardSidePanel } from "@/features/board/components/card-side-panel"
 import { useProjectBoard } from "@/features/board/hooks/use-project-board"
 import { toast } from "@/lib/toast"
 import type { Project } from "@/types/project"
-import type { Workspace } from "@/types/workspace"
+import type { BoardCard } from "@/types/task"
+import type { Workspace, WorkspaceMember } from "@/types/workspace"
 
 // Frequent edits answer through motion or the saved state, not a toast.
 const silentNotices = new Set(["Card saved", "Card moved", "Subtask updated"])
@@ -35,9 +36,15 @@ const silentNotices = new Set(["Card saved", "Card moved", "Subtask updated"])
 type ProjectBoardProps = {
   project: Project
   workspace: Workspace
+  /** What the documents say about the open card. */
+  renderCardDocs?: (card: BoardCard, members: WorkspaceMember[]) => ReactNode
 }
 
-export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
+export function ProjectBoard({
+  project,
+  workspace,
+  renderCardDocs,
+}: ProjectBoardProps) {
   const {
     board,
     boardGraph,
@@ -305,6 +312,7 @@ export function ProjectBoard({ project, workspace }: ProjectBoardProps) {
         currentUserId={sessionUserId}
         card={selectedCard}
         dependencyAnalysis={dependencyAnalysis}
+        docs={selectedCard ? renderCardDocs?.(selectedCard, members) : null}
         dependencyCandidates={dependencyCandidates}
         isLoadingDependencyAnalysis={isLoadingDependencyAnalysis}
         isReadOnly={isReadOnly}
