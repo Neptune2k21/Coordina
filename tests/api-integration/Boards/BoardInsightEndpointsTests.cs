@@ -69,6 +69,10 @@ public sealed class BoardInsightEndpointsTests(ApiTestApplicationFactory factory
   public async Task Questions_PointAtTheUnsizedCardAndWeighAHint()
   {
     var release = await ReleaseAsync();
+    // Draws change with the cards' ids, and one long overrun of a big card can
+    // hide the unsized one: with the others small, it weighs the most by far.
+    await release.Scope.UpdateCardAsync(release.Api.Id, new { size = "XS" });
+    await release.Scope.UpdateCardAsync(release.Docs.Id, new { size = "XS" });
 
     var questions = await release.Scope.SendForAsync<BoardMilestoneQuestionsResponse>(
       HttpMethod.Post,
