@@ -46,11 +46,30 @@ describe("module boundaries", () => {
     ],
     ["src/components/ui/button.tsx", `import { cn } from "@/lib/utils"`],
     ["src/features/board/x.ts", `import { y } from "./y"`],
+    [
+      "src/features/board/hooks/use-x.ts",
+      `import { getBoard } from "@/features/board/api/board-api"`,
+    ],
   ])("lets %s use %s", (file, source) => {
     expect(problems(file, source)).toEqual([])
   })
 
   it.each([
+    [
+      "src/features/docs/editor/x.ts",
+      `import { DocEditor } from "@/features/docs/components/doc-editor"`,
+      "A feature's editor may not use its",
+    ],
+    [
+      "src/features/docs/model/x.ts",
+      `import { useDocPage } from "@/features/docs/hooks/use-doc-page"`,
+      "A feature's model may not use its",
+    ],
+    [
+      "src/features/board/model/x.ts",
+      `import { DocsView } from "@/features/docs"`,
+      "'board' may not depend on 'docs'",
+    ],
     [
       "src/features/auth/x.ts",
       `import { useWorkspaces } from "@/features/workspaces"`,

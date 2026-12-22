@@ -25,6 +25,7 @@ internal static class RuleCatalog
     new FileLengthRule(),
     new MethodLengthRule(),
     new WebFileNamingRule(),
+    new StylesheetTokensRule(),
     new GraphEngineFileNamingRule(),
     new NolintReasonRule()
   ];
