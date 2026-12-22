@@ -180,18 +180,27 @@ editor underlines a violation as you type, and `dotnet build` fails on it:
 | `CQ6004` | Only a module's `Infrastructure` uses `CoordinaDbContext` |
 | `CQ6005` | Modules return core's `Result` types instead of declaring their own `*Result` |
 | `CQ6006` | A module never uses another module's `Infrastructure`, except its `*Entity` types from its own `Infrastructure` |
+| `CQ6007` | A module uses only the modules listed for it in `ModuleDependencyAnalyzer`, so modules never form a cycle |
+| `CQ6008` | `Domain` and `Application` know neither HTTP nor the database; `Contracts` use only `Domain`; `Infrastructure` never uses `Contracts` |
+| `CQ6009` | Modules use core's building blocks: `PeriodicWorker`, `IsUniqueViolation`, `AcceptsUpload`, `UntrustedFileHttpResult` |
+| `CQ6010` | SQL is never built from a string: `ExecuteSqlAsync` and `FromSql`, never their `Raw` versions |
+
+A new module goes in the `ModuleDependencyAnalyzer` table, after the modules it
+uses. A new building block in core goes in the `BuildingBlockAnalyzer` table,
+next to what it replaces.
 
 They check symbols, not text, so a type reached through a `global using` or an
 alias is caught too. EF migrations are exempt. Their tests are in
 `tests/analyzers`.
 
-Two more conventions need the running app, so they stay tests that `make
+Three more conventions need the running app, so they stay tests that `make
 api-test` runs:
 
 | Test | Rule |
 | --- | --- |
 | `EndpointAuthorizationTests` | Every endpoint requires authorization or is explicitly anonymous, and anonymous routes are allow-listed |
 | `ModuleRegistrationTests` | Every `IModule` implementation is registered in `Program.cs` |
+| `UploadEndpointTests` | Every endpoint that receives a file limits its size and its rate |
 
 If a rule blocks a legitimate change, change the rule in the same pull request
 and explain why.
@@ -287,10 +296,14 @@ check` and CI run it, and CI fails if jscpd is not installed.
 
 The same goes for the web app's ESLint (`eslint/...` rules, configured in
 `src/web/eslint.config.js`): `make check` lints the web files you changed and
-`make check-all` the whole app, with the same report and CI annotations. Its
-rules use TypeScript types, so they catch problems such as a promise passed
-where React expects a plain callback; that takes about 5 seconds. Errors fail the check; warnings, such as a file over 500 lines, are
-shown so you can decide.
+`make check-all` the whole app, with the same report and CI annotations. The
+rules in `src/web/lint` are the app's own: which feature may use which, which
+folder of a feature may use which, and what is done in one place only (dates,
+motion, choices and days to pick, calls to the API). `CQ2002` does the same for
+colours and easings in stylesheets. The rules use TypeScript types, so they
+catch problems such as a promise passed where React expects a plain callback;
+that takes about 5 seconds. Errors fail the check; warnings, such as a file
+over 500 lines, are shown so you can decide.
 
 The graph engine's C++ goes through clang-format (`.clang-format`) and
 clang-tidy (`.clang-tidy`, relaxed for test code in
