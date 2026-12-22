@@ -9,9 +9,11 @@ public sealed class NativeGuidGraphEnginePlanningTests
 
   private readonly NativeGuidGraphEngine _graphEngine = new();
 
-  private readonly Guid _api = Guid.NewGuid();
-  private readonly Guid _onboarding = Guid.NewGuid();
-  private readonly Guid _launch = Guid.NewGuid();
+  // The engine draws each card's durations from its id, so new ids would test
+  // another future on every run.
+  private readonly Guid _api = new("11111111-1111-4111-8111-111111111111");
+  private readonly Guid _onboarding = new("22222222-2222-4222-8222-222222222222");
+  private readonly Guid _launch = new("33333333-3333-4333-8333-333333333333");
 
   [Fact]
   public void Forecast_IsReproducibleAndPutsTheMilestoneLast()
