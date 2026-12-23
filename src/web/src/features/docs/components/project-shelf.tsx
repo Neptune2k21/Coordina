@@ -2,7 +2,7 @@ import { At, Gavel } from "@phosphor-icons/react"
 import type { ReactNode } from "react"
 
 import { Avatar } from "@/components/ui/avatar"
-import { CardTile } from "@/features/docs/components/card-tiles"
+import { CardTile } from "@/components/ui/card-tile"
 import type { DocBlock } from "@/features/docs/editor/extension"
 import {
   fillOf,

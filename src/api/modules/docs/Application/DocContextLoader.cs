@@ -23,7 +23,7 @@ internal sealed class DocContextLoader(IDocPageStore pages, IProjectAccessGuard 
     }
 
     var tree = await pages.LoadTreeAsync(projectId, cancellationToken);
-    var grants = await pages.ListUserGrantsAsync(projectId, userId, cancellationToken);
+    var grants = await pages.ListUserGrantsAsync([projectId], userId, cancellationToken);
 
     return Result.Success(new DocContext(
       tree,

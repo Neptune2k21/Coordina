@@ -13,7 +13,7 @@ and a native C++ graph engine handles dependency analysis behind a stable C ABI.
 src/
   api/            ASP.NET Core API (modular monolith)
     core/          Kernel every module plugs into (modules, results, HTTP, security, persistence)
-    shared/        Business building blocks reused by modules (validation, text, enum codes, ordering)
+    shared/        Business building blocks reused by modules (validation, text, enum codes, ordering, search)
     modules/
       auth/        Accounts, JWT issuance, password hashing
       workspaces/  Tenancy, membership, invites
@@ -22,11 +22,12 @@ src/
       insights/    What the engine makes of a board: plan, advice, what-if, learning
       work/        "My work": a user's cards across a workspace, ranked by the boards' planning
       docs/        A project's pages and folders, with sharing per page
+      search/      Finding things by name across a workspace, whichever module they belong to
       health/      Liveness and readiness (database) checks
   graph-engine/   C++20 native library (forecasts, plans, advice, learned durations)
   web/            React + Vite application
     app/           Routing and the app shell, composing the features
-    features/      One folder per product area (auth, workspaces, projects, board, docs)
+    features/      One folder per product area (auth, workspaces, projects, board, docs, work, search)
     components/    Shared UI primitives and layout
     lib/           API client and cross-cutting helpers
 ```
@@ -63,6 +64,7 @@ reuse, so the same rule is written once:
 | `Text` | `TextNormalizer`: trim-to-null, distinct non-blank lists |
 | `Enums` | `EnumCode`: UPPER_SNAKE_CASE codes such as `IN_PROGRESS`, for API payloads and database columns alike; `HasEnumCode(maxLength)` stores an enum column that way |
 | `Ordering` | `OrderedPositions`: positions from 0 without gaps for user-ordered items (`Slot`, `MoveTo`, `Renumber`), used by board lists and document pages |
+| `Search` | `NameQuery`: what someone types to find a thing by name, and how closely a name matches it; `WhereNameMatches` proposes the matching rows of a table, with PostgreSQL's `unaccent` and `pg_trgm` |
 | `OpenApi` | `EnumCodes<T>`: lists an enum's codes in the OpenAPI schema |
 
 ## Repository structure
@@ -146,7 +148,8 @@ in `tools/analyzers`) and by `EndpointAuthorizationTests`,
 | `Contracts` | Request/response DTOs | `Domain` and `Contracts`, its own or another module's |
 
 **Dependency direction is one-way.** `boards → projects → workspaces → auth`,
-with `docs` on `projects`, and `insights` and `work` on `boards`. A module lower
+with `docs` on `projects`, `insights` and `work` on `boards`, and `search` on
+`boards` and `docs`. A module lower
 in the chain never references one above it: `CQ6007` holds the list and fails the
 build. When a lower module must tell a higher one something, it declares an
 interface the higher one implements, like `IWorkspaceDepartureHandler`. A new module

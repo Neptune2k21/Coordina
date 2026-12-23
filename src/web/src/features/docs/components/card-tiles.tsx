@@ -1,38 +1,12 @@
 import { useState, type CSSProperties } from "react"
 
+import { CardTile } from "@/components/ui/card-tile"
 import { fillOf, type LinkedCard } from "@/features/docs/model/project-links"
 import { cn } from "@/lib/utils"
 
 /** Past this many, tiles would be a texture, not cards. */
 const maxTiles = 240
 const roomyUpTo = 60
-
-/** One card as a tile the shape of a card. */
-export function CardTile({
-  fill,
-  isSmall = false,
-  className,
-}: {
-  /** From 0 to 1; see `fillOf`. */
-  fill: number
-  isSmall?: boolean
-  className?: string
-}) {
-  return (
-    <span
-      className={cn(
-        "relative block overflow-hidden border border-line-control bg-surface",
-        isSmall ? "h-[9px] w-[7px] rounded-[2px]" : "h-4 w-3 rounded-[4px]",
-        className
-      )}
-    >
-      <span
-        className="absolute inset-0 origin-bottom bg-moss transition-transform duration-(--dur-move) ease-spring-soft"
-        style={{ transform: `scaleY(${fill})` }}
-      />
-    </span>
-  )
-}
 
 /**
  * Cards in miniature, in board order with a gap between lists. The ones that

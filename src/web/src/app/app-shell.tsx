@@ -5,6 +5,7 @@ import { Outlet, useMatch, useNavigate } from "react-router"
 
 import { Sidebar } from "@/app/sidebar"
 import { IconButton } from "@/components/ui/button"
+import { QuickSwitcher } from "@/features/search"
 import { useWorkspaces } from "@/features/workspaces"
 import { useShortcut } from "@/lib/shortcuts"
 import { cn } from "@/lib/utils"
@@ -13,8 +14,11 @@ import { cn } from "@/lib/utils"
 export function AppShell() {
   const navigate = useNavigate()
   const { activeWorkspace, activeWorkspaceId } = useWorkspaces()
-  const isProject = useMatch("/app/projects/:projectId/*") !== null
+  const projectId =
+    useMatch("/app/projects/:projectId/*")?.params.projectId ?? null
+  const isProject = projectId !== null
   const [isNavOpen, setIsNavOpen] = useState(false)
+  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false)
   const previousWorkspaceId = useRef(activeWorkspaceId)
 
   useEffect(() => {
@@ -26,15 +30,25 @@ export function AppShell() {
     }
   }, [activeWorkspaceId, isProject, navigate])
 
+  useShortcut("mod+k", () => setIsSwitcherOpen((isOpen) => !isOpen))
   useShortcut("g w", () => void navigate("/app"))
   useShortcut("g p", () => void navigate("/app/projects"))
   useShortcut("g s", () => void navigate("/app/settings"))
 
   return (
     <div className="relative h-svh overflow-hidden text-ink ambient">
+      <QuickSwitcher
+        isOpen={isSwitcherOpen}
+        onOpenChange={setIsSwitcherOpen}
+        projectId={projectId}
+        onJump={(path) => void navigate(path)}
+      />
       <div className="grid h-full lg:grid-cols-[272px_minmax(0,1fr)]">
         <aside className="hidden min-h-0 p-3 pr-0 lg:block">
-          <Sidebar className="h-full" />
+          <Sidebar
+            className="h-full"
+            onSearch={() => setIsSwitcherOpen(true)}
+          />
         </aside>
         <div className="flex min-h-0 min-w-0 flex-col">
           <header className="flex shrink-0 items-center gap-2 px-3 pt-3 lg:hidden">
@@ -58,6 +72,10 @@ export function AppShell() {
                   <Sidebar
                     className="w-full"
                     onNavigate={() => setIsNavOpen(false)}
+                    onSearch={() => {
+                      setIsNavOpen(false)
+                      setIsSwitcherOpen(true)
+                    }}
                   />
                 </DialogPrimitive.Content>
               </DialogPrimitive.Portal>

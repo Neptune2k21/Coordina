@@ -5,16 +5,16 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
 import { Avatar, AvatarStack } from "@/components/ui/avatar"
+import { CardTile } from "@/components/ui/card-tile"
 import { Glider } from "@/components/ui/glider"
+import { MatchedName } from "@/components/ui/matched-name"
 import { percent } from "@/features/board"
-import { CardTile } from "@/features/docs/components/card-tiles"
 import { DocIcon } from "@/features/docs/components/doc-icon"
 import { createMention } from "@/features/docs/editor/extensions/mention"
 import { mentionQuery } from "@/features/docs/editor/menu-queries"
 import type { MenuKeys } from "@/features/docs/editor/typed-query"
 import { useViewportTick } from "@/features/docs/hooks/use-editor-overlay"
 import {
-  matchedPart,
   searchMentions,
   type MentionCandidate,
 } from "@/features/docs/model/mention-search"
@@ -208,22 +208,6 @@ function CandidateIcon({
         <CardTile fill={fillOf(linked)} />
       ) : null}
     </span>
-  )
-}
-
-/** The name, with what was typed standing out. */
-function MatchedName({ name, query }: { name: string; query: string }) {
-  const part = matchedPart(name, query)
-  if (!part) return name
-  const [from, to] = part
-  return (
-    <>
-      {name.slice(0, from)}
-      <span className="text-moss underline decoration-moss/40 decoration-2 underline-offset-3">
-        {name.slice(from, to)}
-      </span>
-      {name.slice(to)}
-    </>
   )
 }
 

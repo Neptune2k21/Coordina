@@ -4,7 +4,7 @@ import type { ComponentProps } from "react"
 import { Avatar } from "@/components/ui/avatar"
 import { percent } from "@/features/board"
 import { CardPeek } from "@/features/docs/components/card-peek"
-import { CardTile } from "@/features/docs/components/card-tiles"
+import { CardTile } from "@/components/ui/card-tile"
 import { DocIcon } from "@/features/docs/components/doc-icon"
 import {
   fillOf,

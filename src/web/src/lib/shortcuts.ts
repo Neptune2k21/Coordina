@@ -3,6 +3,9 @@ import { useEffect, useRef } from "react"
 const SEQUENCE_WINDOW_MS = 1000
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Meta", "Alt"])
 
+/** The modifier of "mod+k", as this computer's keyboard names it. */
+const modKey = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"
+
 function isTyping(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
   return (
@@ -70,4 +73,4 @@ function useShortcut(
   }, [shortcut, enabled])
 }
 
-export { useShortcut }
+export { modKey, useShortcut }

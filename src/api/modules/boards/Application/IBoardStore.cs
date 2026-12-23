@@ -1,4 +1,5 @@
 using Coordina.Api.Modules.Boards.Domain;
+using Coordina.Api.Shared.Search;
 
 namespace Coordina.Api.Modules.Boards.Application;
 
@@ -23,6 +24,14 @@ internal interface IBoardStore
     Guid workspaceId,
     Guid projectId,
     Guid boardId,
+    CancellationToken cancellationToken);
+
+  /// <summary>The cards of these projects whose name may match, the closest first, then the latest changed.</summary>
+  Task<IReadOnlyList<NamedCard>> FindCardsByNameAsync(
+    Guid workspaceId,
+    IReadOnlyCollection<Guid> projectIds,
+    NameQuery query,
+    int limit,
     CancellationToken cancellationToken);
 
   /// <summary>Returns <c>null</c> when the project already has a board.</summary>

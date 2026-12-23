@@ -12,6 +12,8 @@ internal sealed class CoordinaDbContext(DbContextOptions<CoordinaDbContext> opti
 {
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
+    // Finding things by name, whatever the accents and despite typos.
+    modelBuilder.HasPostgresExtension("pg_trgm").HasPostgresExtension("unaccent");
     modelBuilder.ApplyConfigurationsFromAssembly(typeof(CoordinaDbContext).Assembly);
   }
 }

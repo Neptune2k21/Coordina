@@ -8,7 +8,8 @@ import { useRef, useState, type ComponentProps, type ReactNode } from "react"
 
 import { Avatar, AvatarStack } from "@/components/ui/avatar"
 import { Picker, type PickerOption } from "@/components/ui/picker"
-import { CardTile, CardTiles } from "@/features/docs/components/card-tiles"
+import { CardTile } from "@/components/ui/card-tile"
+import { CardTiles } from "@/features/docs/components/card-tiles"
 import type { OpenTarget } from "@/features/docs/components/mention-chip"
 import { filterOf } from "@/features/docs/editor/extensions/card-list"
 import {

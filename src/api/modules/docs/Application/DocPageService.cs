@@ -31,7 +31,7 @@ internal sealed class DocPageService(
 
     var visible = context.Value.Permissions;
     var favourites = await pages.ListFavouriteIdsAsync(userId, projectId, cancellationToken);
-    var recent = await pages.ListRecentIdsAsync(userId, projectId, DocRules.RecentLimit, cancellationToken);
+    var recent = await pages.ListRecentIdsAsync(userId, [projectId], DocRules.RecentLimit, cancellationToken);
 
     return Result.Success(new DocTreeResponse(
       [.. InTreeOrder(context.Value, null).Select(page => DocResponseMapper.ToSummary(context.Value, page))],

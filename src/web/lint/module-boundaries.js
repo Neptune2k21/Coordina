@@ -14,6 +14,7 @@ export const featureDependencies = {
   docs: ["auth", "workspaces", "board"],
   projects: ["auth", "workspaces", "board", "docs"],
   work: ["auth", "workspaces", "board", "projects"],
+  search: ["auth", "workspaces", "projects"],
 }
 
 /**

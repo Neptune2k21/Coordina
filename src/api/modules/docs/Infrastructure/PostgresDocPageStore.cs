@@ -1,6 +1,7 @@
 using Coordina.Api.Core.Persistence;
 using Coordina.Api.Modules.Docs.Application;
 using Coordina.Api.Modules.Docs.Domain;
+using Coordina.Api.Shared.Search;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coordina.Api.Modules.Docs.Infrastructure;
@@ -24,6 +25,43 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext, IDocRefe
   public async Task<DocTree> LoadTreeAsync(Guid projectId, CancellationToken cancellationToken) =>
     new(await Select(Pages.AsNoTracking().Where(page => page.ProjectId == projectId))
       .ToArrayAsync(cancellationToken));
+
+  public async Task<DocTree> LoadPathsAsync(
+    IReadOnlyCollection<Guid> pageIds,
+    CancellationToken cancellationToken)
+  {
+    var ids = pageIds.ToArray();
+
+    return new(await Select(Pages
+        .FromSql($"""
+          SELECT * FROM doc_pages WHERE id IN (
+            WITH RECURSIVE path AS (
+              SELECT id, parent_id FROM doc_pages WHERE id = ANY ({ids})
+              UNION
+              SELECT above.id, above.parent_id FROM doc_pages above JOIN path ON above.id = path.parent_id
+            )
+            SELECT id FROM path
+          )
+          """)
+        .AsNoTracking())
+      .ToArrayAsync(cancellationToken));
+  }
+
+  public async Task<IReadOnlyList<Guid>> FindIdsByTitleAsync(
+    IReadOnlyCollection<Guid> projectIds,
+    NameQuery query,
+    int limit,
+    CancellationToken cancellationToken) =>
+    await Pages
+      .Where(page => projectIds.Contains(page.ProjectId)
+        && page.TrashedAt == null
+        && page.Kind == DocPageKind.Page)
+      .WhereNameMatches(page => page.Title, query)
+      .ThenByDescending(page => page.UpdatedAt)
+      .ThenBy(page => page.Id)
+      .Take(limit)
+      .Select(page => page.Id)
+      .ToArrayAsync(cancellationToken);
 
   public async Task<DocPage?> FindAsync(Guid projectId, Guid pageId, CancellationToken cancellationToken) =>
     await Select(Pages.AsNoTracking().Where(page => page.ProjectId == projectId && page.Id == pageId))
@@ -197,11 +235,11 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext, IDocRefe
   }
 
   public async Task<IReadOnlyDictionary<Guid, DocPermission>> ListUserGrantsAsync(
-    Guid projectId,
+    IReadOnlyCollection<Guid> projectIds,
     Guid userId,
     CancellationToken cancellationToken) =>
     await Grants
-      .Where(grant => grant.UserId == userId && grant.Page!.ProjectId == projectId)
+      .Where(grant => grant.UserId == userId && projectIds.Contains(grant.Page!.ProjectId))
       .ToDictionaryAsync(grant => grant.PageId, grant => grant.Permission, cancellationToken);
 
   public async Task<IReadOnlyList<DocPageGrant>> ListGrantsAsync(Guid pageId, CancellationToken cancellationToken) =>
@@ -305,12 +343,12 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext, IDocRefe
 
   public async Task<IReadOnlyList<Guid>> ListRecentIdsAsync(
     Guid userId,
-    Guid projectId,
+    IReadOnlyCollection<Guid> projectIds,
     int limit,
     CancellationToken cancellationToken) =>
     await Visits
       .Where(visit => visit.UserId == userId
-        && visit.Page!.ProjectId == projectId
+        && projectIds.Contains(visit.Page!.ProjectId)
         && visit.Page.TrashedAt == null)
       .OrderByDescending(visit => visit.VisitedAt)
       .Take(limit)

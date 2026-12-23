@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { mentionedCards } from "@/features/docs/model/doc-progress"
-import {
-  matchedPart,
-  searchMentions,
-} from "@/features/docs/model/mention-search"
+import { searchMentions } from "@/features/docs/model/mention-search"
 import {
   buildLinks,
   cardsMatching,
@@ -103,17 +100,6 @@ describe("what @ finds", () => {
   it("ignores accents and capitals, and shows an email when there is no name", () => {
     expect(found("elodie")).toEqual({ People: ["Élodie Martin"] })
     expect(found("sam@")).toEqual({ People: ["sam@coordina.test"] })
-  })
-
-  it("shows where a name was matched, accents or not", () => {
-    const shown = (name: string, query: string) => {
-      const part = matchedPart(name, query)
-      return part && name.slice(...part)
-    }
-    expect(shown("Élodie Martin", "elo")).toBe("Élo")
-    expect(shown("Refresh the checkout", "CHECK")).toBe("check")
-    expect(shown("Checkout", "sam")).toBeNull()
-    expect(shown("Checkout", "")).toBeNull()
   })
 
   it("offers open cards before finished ones, and never the page itself", () => {

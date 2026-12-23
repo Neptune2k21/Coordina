@@ -1,4 +1,5 @@
 using Coordina.Api.Modules.Docs.Domain;
+using Coordina.Api.Shared.Search;
 
 namespace Coordina.Api.Modules.Docs.Application;
 
@@ -27,6 +28,16 @@ internal interface IDocPageStore
     CancellationToken cancellationToken);
 
   Task<DocTree> LoadTreeAsync(Guid projectId, CancellationToken cancellationToken);
+
+  /// <summary>These pages and the ones above them, which decide who may see them.</summary>
+  Task<DocTree> LoadPathsAsync(IReadOnlyCollection<Guid> pageIds, CancellationToken cancellationToken);
+
+  /// <summary>The live pages of these projects whose title may match, the closest first, then the latest changed. Folders are left out.</summary>
+  Task<IReadOnlyList<Guid>> FindIdsByTitleAsync(
+    IReadOnlyCollection<Guid> projectIds,
+    NameQuery query,
+    int limit,
+    CancellationToken cancellationToken);
 
   Task<DocPage?> FindAsync(Guid projectId, Guid pageId, CancellationToken cancellationToken);
 
@@ -83,9 +94,9 @@ internal interface IDocPageStore
     IReadOnlyCollection<Guid> detached,
     CancellationToken cancellationToken);
 
-  /// <summary>The pages of a project the user is invited to, with what they may do.</summary>
+  /// <summary>The pages of these projects the user is invited to, with what they may do.</summary>
   Task<IReadOnlyDictionary<Guid, DocPermission>> ListUserGrantsAsync(
-    Guid projectId,
+    IReadOnlyCollection<Guid> projectIds,
     Guid userId,
     CancellationToken cancellationToken);
 
@@ -121,9 +132,10 @@ internal interface IDocPageStore
     DateTimeOffset visitedAt,
     CancellationToken cancellationToken);
 
+  /// <summary>The live pages of these projects the user opened, the latest first.</summary>
   Task<IReadOnlyList<Guid>> ListRecentIdsAsync(
     Guid userId,
-    Guid projectId,
+    IReadOnlyCollection<Guid> projectIds,
     int limit,
     CancellationToken cancellationToken);
 }

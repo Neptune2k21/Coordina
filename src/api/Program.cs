@@ -7,6 +7,7 @@ using Coordina.Api.Modules.Docs;
 using Coordina.Api.Modules.Health;
 using Coordina.Api.Modules.Insights;
 using Coordina.Api.Modules.Projects;
+using Coordina.Api.Modules.Search;
 using Coordina.Api.Modules.Work;
 using Coordina.Api.Modules.Workspaces;
 using Coordina.Api.Shared.OpenApi;
@@ -26,7 +27,8 @@ builder.Services.AddModules(
   new BoardsModule(),
   new InsightsModule(),
   new WorkModule(),
-  new DocsModule());
+  new DocsModule(),
+  new SearchModule());
 
 var app = builder.Build();
 

@@ -48,6 +48,11 @@ export const shortDate = written({ month: "short", day: "numeric" })
 /** Mar 4, 2027: for what may be years old. */
 export const longDate = written({ dateStyle: "medium" })
 
+/** Mar 4, with the year when it is another one: for a day that may be far off. */
+export function clearDate(day: string, today = todayDateKey()) {
+  return day.slice(0, 4) === today.slice(0, 4) ? shortDate(day) : longDate(day)
+}
+
 /** Thursday, March 4 */
 export const fullDay = written({
   weekday: "long",
