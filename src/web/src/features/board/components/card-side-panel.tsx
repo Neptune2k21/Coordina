@@ -11,6 +11,7 @@ import {
   CardDetailsFields,
   CardTextFields,
 } from "@/features/board/components/card-details-fields"
+import { CopyCardLink } from "@/features/board/components/copy-card-link"
 import { CardSubtasksSection } from "@/features/board/components/card-subtasks-section"
 import { useCardPanelForm } from "@/features/board/hooks/use-card-panel-form"
 import type {
@@ -38,6 +39,7 @@ type CardSidePanelProps = {
   isSaving: boolean
   listTitle?: string
   members: WorkspaceMember[]
+  projectId: string
   onAddComment: (card: BoardCard, body: string) => Promise<void>
   onAddDependency: (card: BoardCard, dependsOnCardId: string) => Promise<void>
   onClose: () => void
@@ -89,6 +91,7 @@ export function CardSidePanel({
   onEditComment,
   onSave,
   onUpdateSubtask,
+  projectId,
 }: CardSidePanelProps) {
   const form = useCardPanelForm({
     availableLabels,
@@ -142,11 +145,22 @@ export function CardSidePanel({
       }}
     >
       <SheetContent
+        // The panel rather than its first button, which copies the card's link.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          if (event.currentTarget instanceof HTMLElement)
+            event.currentTarget.focus()
+        }}
         // Going elsewhere from the keyboard does not close the panel first.
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) void flush()
         }}
-        kicker={listTitle}
+        kicker={
+          <span className="flex items-center gap-1.5">
+            <CopyCardLink card={card} projectId={projectId} />
+            {listTitle}
+          </span>
+        }
         title={card.title}
         hideTitle
         description={

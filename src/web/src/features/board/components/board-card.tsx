@@ -3,6 +3,7 @@ import { memo } from "react"
 
 import { Avatar, AvatarStack } from "@/components/ui/avatar"
 import { Tag } from "@/components/ui/badge"
+import { CardId } from "@/components/ui/card-id"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   isBlockedCard,
@@ -97,7 +98,8 @@ export const BoardCard = memo(function BoardCard({
           </Tag>
         </div>
       ) : null}
-      <div className="col-start-2 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-caption text-muted empty:hidden">
+      <div className="col-start-2 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-caption text-muted">
+        <CardId>{card.identifier}</CardId>
         {card.size ? (
           <span
             className="inline-flex items-center gap-1.5 text-label text-ink-2"

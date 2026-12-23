@@ -10,6 +10,7 @@ import {
 import { hit } from "@/features/search/model/test-hits"
 
 const card = {
+  identifier: "WEB-1",
   listTitle: "Doing",
   taskStatus: "IN_PROGRESS" as const,
   isCompleted: false,

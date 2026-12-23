@@ -228,6 +228,7 @@ function cardMatchesSearch(card: BoardCard, query: string) {
   }
 
   return [
+    card.identifier,
     card.title,
     card.description ?? "",
     card.priority ?? "",

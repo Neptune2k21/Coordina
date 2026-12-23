@@ -1,5 +1,6 @@
 import { CaretRight, Target } from "@phosphor-icons/react"
 
+import { CardId } from "@/components/ui/card-id"
 import { Tag, type Tone } from "@/components/ui/badge"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Progress } from "@/components/ui/progress"
@@ -314,6 +315,7 @@ function QueuedItem({
           {item.card.title}
         </span>
         <span className="truncate text-caption text-muted">
+          <CardId className="mr-1.5">{item.card.identifier}</CardId>
           {getShortPlanReason(item)}
         </span>
       </span>

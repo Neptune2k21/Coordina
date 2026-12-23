@@ -81,8 +81,18 @@ describe("getBoardMetrics", () => {
   })
 
   it("counts a card as blocked only while a dependency is open", () => {
-    const openDependency = { cardId: "a", title: "A", isCompleted: false }
-    const doneDependency = { cardId: "b", title: "B", isCompleted: true }
+    const openDependency = {
+      cardId: "a",
+      identifier: "WEB-a",
+      title: "A",
+      isCompleted: false,
+    }
+    const doneDependency = {
+      cardId: "b",
+      identifier: "WEB-b",
+      title: "B",
+      isCompleted: true,
+    }
 
     const metrics = getBoardMetrics(
       makeBoard([
@@ -110,7 +120,14 @@ describe("getBoardMetrics", () => {
             id: "done",
             isCompleted: true,
             labels: ["blocked"],
-            dependencies: [{ cardId: "a", title: "A", isCompleted: false }],
+            dependencies: [
+              {
+                cardId: "a",
+                identifier: "WEB-a",
+                title: "A",
+                isCompleted: false,
+              },
+            ],
           }),
         ]),
       ]),
@@ -147,7 +164,14 @@ describe("filterBoard risk focus", () => {
         makeList("Todo", "TODO", [
           makeCard({
             id: "waiting",
-            dependencies: [{ cardId: "a", title: "A", isCompleted: false }],
+            dependencies: [
+              {
+                cardId: "a",
+                identifier: "WEB-a",
+                title: "A",
+                isCompleted: false,
+              },
+            ],
           }),
           makeCard({ id: "calm" }),
         ]),

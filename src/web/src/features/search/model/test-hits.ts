@@ -11,7 +11,7 @@ export function hit(
     kind,
     id,
     name,
-    project: { id: "web", name: "Web", icon: null, color: null },
+    project: { id: "web", key: "WEB", name: "Web", icon: null, color: null },
     icon: null,
     path: [],
     card: null,

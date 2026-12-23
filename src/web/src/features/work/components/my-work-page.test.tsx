@@ -41,6 +41,7 @@ function item(title: string, overrides: Partial<MyWorkItem> = {}): MyWorkItem {
       card: {
         id: `card-${title}`,
         listId: "list",
+        identifier: "LCH-1",
         title,
         isCompleted: false,
         dependencyCount: 0,
@@ -70,7 +71,7 @@ function milestone(title: string): MyWorkMilestone {
     project: {
       id: "project",
       name: "Launch",
-      key: null,
+      key: "LCH",
       icon: null,
       color: null,
     },

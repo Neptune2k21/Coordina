@@ -8,6 +8,7 @@ import { useRef, useState, type ComponentProps, type ReactNode } from "react"
 
 import { Avatar, AvatarStack } from "@/components/ui/avatar"
 import { Picker, type PickerOption } from "@/components/ui/picker"
+import { CardId } from "@/components/ui/card-id"
 import { CardTile } from "@/components/ui/card-tile"
 import { CardTiles } from "@/features/docs/components/card-tiles"
 import type { OpenTarget } from "@/features/docs/components/mention-chip"
@@ -132,6 +133,7 @@ export function DocCardList({
                 className="group/row flex w-full items-center gap-3 rounded-sm px-2.5 py-1.5 text-left text-[15px] transition-[background-color,scale] duration-(--dur-press) outline-none focus-visible:shadow-(--focus-ring) active:scale-[0.99] data-[pointed=true]:bg-tray"
               >
                 <CardTile fill={fillOf(linked)} className="shrink-0" />
+                <CardId>{linked.card.identifier}</CardId>
                 <span
                   className={cn(
                     "min-w-0 flex-1 truncate transition-transform duration-(--dur-state) ease-spring-soft group-data-[pointed=true]/row:translate-x-0.5",

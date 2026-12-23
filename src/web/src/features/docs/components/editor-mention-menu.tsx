@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
 import { Avatar, AvatarStack } from "@/components/ui/avatar"
+import { CardId } from "@/components/ui/card-id"
 import { CardTile } from "@/components/ui/card-tile"
 import { Glider } from "@/components/ui/glider"
 import { MatchedName } from "@/components/ui/matched-name"
@@ -173,6 +174,11 @@ export function MentionMenu({
                 className="relative flex w-full items-center gap-2.5 rounded-sm px-2 py-1.5 text-left outline-none active:scale-[0.985] motion-safe:transition-transform motion-safe:duration-(--dur-press)"
               >
                 <CandidateIcon candidate={candidate} links={links} />
+                {candidate.identifier ? (
+                  <CardId>
+                    <MatchedName name={candidate.identifier} query={text} />
+                  </CardId>
+                ) : null}
                 <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
                   <MatchedName name={candidate.label} query={text} />
                 </span>

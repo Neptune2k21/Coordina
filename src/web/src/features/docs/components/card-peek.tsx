@@ -4,6 +4,7 @@ import type { ReactElement } from "react"
 
 import { Avatar } from "@/components/ui/avatar"
 import { cardSizeHints, percent } from "@/features/board"
+import { CardId } from "@/components/ui/card-id"
 import { CardTile } from "@/components/ui/card-tile"
 import {
   fillOf,
@@ -42,6 +43,7 @@ export function CardPeek({
             <div className="grid min-w-0 gap-0.5">
               <p className="line-clamp-2 text-body-strong">{card.title}</p>
               <p className="text-caption text-muted">
+                <CardId className="mr-1.5">{card.identifier}</CardId>
                 {[
                   list.title,
                   card.size ? cardSizeHints[card.size].toLowerCase() : null,

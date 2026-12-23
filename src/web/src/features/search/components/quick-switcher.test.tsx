@@ -149,7 +149,13 @@ describe("QuickSwitcher", () => {
   })
 
   it("names the project only of what is in another one", async () => {
-    const other = { id: "app", name: "Mobile", icon: null, color: null }
+    const other = {
+      id: "app",
+      key: "MOB",
+      name: "Mobile",
+      icon: null,
+      color: null,
+    }
     findByName.mockResolvedValue([
       spec,
       { ...form, name: "Checkout app", project: other },

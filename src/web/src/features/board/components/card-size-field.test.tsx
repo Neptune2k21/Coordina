@@ -23,6 +23,7 @@ function renderPanel(card: BoardCard) {
 
   render(
     <CardSidePanel
+      projectId="project"
       availableLabels={[]}
       canDelete={false}
       canDeleteAnyComment={false}
