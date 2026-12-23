@@ -16,7 +16,7 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223180807_AddNameSearch";
+    public override string LastMigrationId => "20261223190947_AddCardIdentifiers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -266,6 +266,10 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("date")
                     .HasColumnName("milestone_date");
 
+                b.Property<int>("Number")
+                    .HasColumnType("integer")
+                    .HasColumnName("number");
+
                 b.Property<int>("Position")
                     .HasColumnType("integer")
                     .HasColumnName("position");
@@ -303,6 +307,9 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CompletedByUserId");
 
                 b.HasIndex("ListId");
+
+                b.HasIndex("ProjectId", "Number")
+                    .IsUnique();
 
                 b.HasIndex("BoardId", "ListId", "Position");
 
@@ -420,6 +427,10 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("created_at");
+
+                b.Property<int>("LastCardNumber")
+                    .HasColumnType("integer")
+                    .HasColumnName("last_card_number");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -913,8 +924,9 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("icon");
 
                 b.Property<string>("Key")
-                    .HasMaxLength(12)
-                    .HasColumnType("character varying(12)")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)")
                     .HasColumnName("key");
 
                 b.Property<string>("Name")
@@ -946,6 +958,9 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProjectOwnerId");
 
                 b.HasIndex("WorkspaceId");
+
+                b.HasIndex("WorkspaceId", "Key")
+                    .IsUnique();
 
                 b.HasIndex("WorkspaceId", "Name");
 

@@ -4,11 +4,23 @@ namespace Coordina.Api.Modules.Projects.Application;
 
 internal interface IProjectStore
 {
+  /// <summary>Runs an action that reads a workspace's project keys, then writes one, on its own.</summary>
+  Task<T> RunExclusiveAsync<T>(
+    Guid workspaceId,
+    Func<CancellationToken, Task<T>> action,
+    CancellationToken cancellationToken);
+
+  /// <summary>The key of every project of the workspace, archived ones included, except one project's.</summary>
+  Task<IReadOnlyCollection<string>> ListKeysAsync(
+    Guid workspaceId,
+    Guid? exceptProjectId,
+    CancellationToken cancellationToken);
+
   Task<Project> CreateAsync(
     Guid workspaceId,
     string name,
     string? description,
-    string? key,
+    string key,
     string? icon,
     string? color,
     Guid projectOwnerId,
@@ -56,7 +68,7 @@ internal interface IProjectStore
 internal sealed record ProjectUpdate(
   string Name,
   string? Description,
-  string? Key,
+  string Key,
   string? Icon,
   string? Color,
   Guid ProjectOwnerId,

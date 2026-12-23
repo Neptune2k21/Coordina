@@ -13,6 +13,8 @@ export type MentionCandidate = {
   label: string
   /** A second line that tells two of the same name apart. */
   detail: string
+  /** A card's identifier, which finds it too. */
+  identifier?: string
 }
 
 export type MentionSection = {
@@ -27,7 +29,9 @@ function best(candidates: MentionCandidate[], query: string) {
   const words = plain(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return candidates.slice(0, limit)
 
+  const typed = plain(query).trim()
   const rank = (candidate: MentionCandidate) => {
+    if (plain(candidate.identifier ?? "") === typed) return -1
     const label = plain(candidate.label)
     return label.startsWith(words[0])
       ? 0
@@ -37,7 +41,10 @@ function best(candidates: MentionCandidate[], query: string) {
   }
   return candidates
     .filter((candidate) =>
-      holdsWords(`${candidate.label} ${candidate.detail}`, query)
+      holdsWords(
+        `${candidate.label} ${candidate.detail} ${candidate.identifier ?? ""}`,
+        query
+      )
     )
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, limit)
@@ -48,6 +55,7 @@ const cardCandidate = ({ card, list }: LinkedCard): MentionCandidate => ({
   id: card.id,
   label: card.title,
   detail: list.title,
+  identifier: card.identifier,
 })
 
 /** What `@query` can mention, by kind; kinds without a match are left out. */

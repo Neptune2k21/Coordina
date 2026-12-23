@@ -32,6 +32,6 @@ internal sealed record MyWorkItemResponse(
 internal sealed record MyWorkProjectResponse(
   Guid Id,
   string Name,
-  string? Key,
+  string Key,
   string? Icon,
   string? Color);

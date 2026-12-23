@@ -27,7 +27,8 @@ internal sealed class ProjectEntityConfiguration
 
     builder.Property(project => project.Key)
       .HasColumnName("key")
-      .HasMaxLength(12);
+      .HasMaxLength(ProjectKey.MaxLength)
+      .IsRequired();
 
     builder.Property(project => project.Icon)
       .HasColumnName("icon")
@@ -63,7 +64,13 @@ internal sealed class ProjectEntityConfiguration
       .HasForeignKey(project => project.WorkspaceId)
       .OnDelete(DeleteBehavior.Cascade);
 
+    ConfigureIndexes(builder);
+  }
+
+  private static void ConfigureIndexes(EntityTypeBuilder<ProjectEntity> builder)
+  {
     builder.HasIndex(project => project.WorkspaceId);
+    builder.HasIndex(project => new { project.WorkspaceId, project.Key }).IsUnique();
     builder.HasIndex(project => new { project.WorkspaceId, project.Name });
     builder.HasIndex(project => new { project.WorkspaceId, project.Status });
     builder.HasIndex(project => project.ProjectOwnerId);

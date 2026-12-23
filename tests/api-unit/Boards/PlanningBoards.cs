@@ -19,6 +19,7 @@ internal static class PlanningBoards
       Guid.Empty,
       Guid.Empty,
       Guid.Empty,
+      default,
       title,
       null,
       null,
@@ -41,7 +42,7 @@ internal static class PlanningBoards
     card with
     {
       Dependencies = dependencies
-        .Select(dependency => new ProjectBoardCardDependency(dependency.Id, dependency.Title, dependency.IsCompleted))
+        .Select(dependency => new ProjectBoardCardDependency(dependency.Id, dependency.Identifier, dependency.Title, dependency.IsCompleted))
         .ToArray()
     };
 

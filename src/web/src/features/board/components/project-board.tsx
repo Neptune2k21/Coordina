@@ -307,6 +307,7 @@ export function ProjectBoard({
       </div>
 
       <CardSidePanel
+        projectId={project.id}
         canDelete={canDeleteCards}
         canDeleteAnyComment={canDeleteAnyComment}
         currentUserId={sessionUserId}

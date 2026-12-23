@@ -35,6 +35,10 @@ internal sealed class BoardCardEntityConfiguration
       .HasColumnName("workspace_id")
       .IsRequired();
 
+    builder.Property(card => card.Number)
+      .HasColumnName("number")
+      .IsRequired();
+
     builder.Property(card => card.Title)
       .HasColumnName("title")
       .HasMaxLength(180)
@@ -87,6 +91,7 @@ internal sealed class BoardCardEntityConfiguration
       .IsRequired();
 
     builder.HasIndex(card => new { card.WorkspaceId, card.ProjectId, card.BoardId });
+    builder.HasIndex(card => new { card.ProjectId, card.Number }).IsUnique();
     builder.HasIndex(card => new { card.BoardId, card.ListId, card.Position });
     builder.HasIndex(card => card.CompletedByUserId);
     builder.HasIndex(card => card.ListId);

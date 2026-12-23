@@ -7,7 +7,7 @@ internal sealed record ProjectResponse(
   Guid Id,
   string Name,
   string? Description,
-  string? Key,
+  string Key,
   string? Icon,
   string? Color,
   Guid WorkspaceId,

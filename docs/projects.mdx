@@ -38,6 +38,21 @@ Current project modules:
 | Docs | Pages and folders, see [Documents](/documents) |
 | Settings | Placeholder only: `Project settings coming soon` |
 
+## Project key
+
+Every project has a key, which starts the [identifiers of its
+cards](/boards#card-identifiers): `WEB` in `WEB-12`.
+
+- Two to eight letters or digits, starting with a letter. The API stores it in
+  capitals.
+- Unique in the workspace, archived projects included. A key already taken is
+  refused with `400`.
+- Without a `key`, the API derives one from the name: the initials of its words
+  (`Client portal` gives `CP`), or the first three letters of a single word
+  (`Website` gives `WEB`), followed by a digit when it is taken (`WEB2`).
+- Changing it renames the identifiers of every card. Links to cards hold the
+  card's id, so they keep working.
+
 ## Rules
 
 - All routes require a bearer token.

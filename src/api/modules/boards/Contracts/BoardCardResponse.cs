@@ -7,6 +7,7 @@ internal sealed record BoardCardResponse(
   Guid Id,
   Guid BoardId,
   Guid ListId,
+  string Identifier,
   string Title,
   string? Description,
   [property: EnumCodes<BoardCardPriority>] string? Priority,
@@ -51,5 +52,6 @@ internal sealed record BoardCardSubtaskResponse(
 
 internal sealed record BoardCardDependencyResponse(
   Guid CardId,
+  string Identifier,
   string Title,
   bool IsCompleted);

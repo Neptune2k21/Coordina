@@ -14,7 +14,7 @@ export function detailsOf(project: Project): ProjectDetails {
   return {
     name: project.name,
     description: project.description ?? "",
-    key: project.key ?? "",
+    key: project.key,
     icon: project.icon ?? "",
     color: project.color ?? "",
   }

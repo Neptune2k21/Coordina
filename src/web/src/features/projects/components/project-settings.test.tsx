@@ -83,6 +83,25 @@ describe("ProjectSettings", () => {
     )
   })
 
+  it("changes the key, shown as it will start the cards' names", async () => {
+    vi.mocked(projectApi.updateProject).mockResolvedValue({
+      ...project,
+      key: "WEB",
+    })
+    renderSettings()
+
+    const key = screen.getByLabelText("Key")
+    fireEvent.change(key, { target: { value: "w eb" } })
+    expect(key).toHaveValue("WEB")
+    expect(screen.getByText(/WEB-1, WEB-2/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }))
+    await screen.findByText("Saved.")
+    expect(vi.mocked(projectApi.updateProject).mock.calls[0][3]).toMatchObject({
+      key: "WEB",
+    })
+  })
+
   it("completes the project after confirmation", async () => {
     const completed = { ...project, status: "COMPLETED" as const }
     vi.mocked(projectApi.updateProject).mockResolvedValue(completed)

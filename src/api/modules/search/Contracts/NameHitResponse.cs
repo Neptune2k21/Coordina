@@ -21,11 +21,13 @@ internal sealed record NameHitResponse(
 /// <summary>The project something is in, or the project found.</summary>
 internal sealed record NameHitProjectResponse(
   Guid Id,
+  string Key,
   string Name,
   string? Icon,
   string? Color);
 
 internal sealed record NameHitCardResponse(
+  string Identifier,
   string ListTitle,
   [property: EnumCodes<BoardTaskStatus>] string TaskStatus,
   bool IsCompleted,

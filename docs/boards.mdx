@@ -30,6 +30,16 @@ Renaming "Done" to "Shipped" changes nothing about the cards in it.
 | `BLANK` board | No lists |
 | `POST .../lists` | `taskStatus` from the request, default `TODO` |
 
+## Card identifiers
+
+Every card has an `identifier`, such as `WEB-12`: the [project's
+key](/projects#project-key) and the card's number in the project. Cards are
+numbered in the order they are created. A number stays with its card when it
+moves and is never given again, even once the card is deleted.
+
+The identifier finds the card in `Ctrl K`, in the board's search and in a
+document's `@` menu. In an open card, clicking it copies a link to the card.
+
 ## Card completion
 
 A card is completed exactly when it sits in a `DONE` list.

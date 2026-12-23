@@ -21,6 +21,7 @@ import {
   type ReactNode,
 } from "react"
 
+import { CardId } from "@/components/ui/card-id"
 import { CardTile } from "@/components/ui/card-tile"
 import {
   Dialog,
@@ -238,6 +239,14 @@ function Switcher({
                   className="group relative flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-1.5 text-left outline-none active:scale-[0.985] motion-safe:transition-transform motion-safe:duration-(--dur-press)"
                 >
                   <JumpIcon jump={jump} />
+                  {jump.hit?.card ? (
+                    <CardId>
+                      <MatchedName
+                        name={jump.hit.card.identifier}
+                        query={query}
+                      />
+                    </CardId>
+                  ) : null}
                   <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
                     <MatchedName name={jump.name} query={query} />
                   </span>
@@ -312,6 +321,7 @@ function JumpFacts({
 
   return (
     <span className="flex max-w-[45%] shrink-0 items-center gap-2.5 text-caption text-muted">
+      {hit.kind === "PROJECT" ? <CardId>{hit.project.key}</CardId> : null}
       {fact ? <span className="truncate">{fact}</span> : null}
       {hit.kind !== "PROJECT" && hit.project.id !== projectId ? (
         <span className="flex min-w-0 items-center gap-0.5">

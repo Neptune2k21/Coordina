@@ -62,9 +62,14 @@ export function useProjectSettings({
     setDetailsError(null)
 
     try {
-      onProjectChange(
-        await updateProject(accessToken, workspaceId, project.id, details)
+      const saved = await updateProject(
+        accessToken,
+        workspaceId,
+        project.id,
+        details
       )
+      onProjectChange(saved)
+      setDetails(detailsOf(saved))
       setIsSaved(true)
     } catch (requestError) {
       setDetailsError(

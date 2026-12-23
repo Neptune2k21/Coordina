@@ -4248,6 +4248,7 @@
       "BoardCardDependencyResponse": {
         "required": [
           "cardId",
+          "identifier",
           "title",
           "isCompleted"
         ],
@@ -4256,6 +4257,9 @@
           "cardId": {
             "type": "string",
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string"
           },
           "title": {
             "type": "string"
@@ -4321,6 +4325,7 @@
           "id",
           "boardId",
           "listId",
+          "identifier",
           "title",
           "description",
           "priority",
@@ -4352,6 +4357,9 @@
           "listId": {
             "type": "string",
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string"
           },
           "title": {
             "type": "string"
@@ -4634,6 +4642,7 @@
         "required": [
           "id",
           "listId",
+          "identifier",
           "title",
           "isCompleted",
           "dependencyCount",
@@ -4652,6 +4661,9 @@
           "listId": {
             "type": "string",
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string"
           },
           "title": {
             "type": "string"
@@ -6900,10 +6912,7 @@
             "type": "string"
           },
           "key": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "icon": {
             "type": [
@@ -6966,6 +6975,7 @@
       },
       "NameHitCardResponse": {
         "required": [
+          "identifier",
           "listTitle",
           "taskStatus",
           "isCompleted",
@@ -6973,6 +6983,9 @@
         ],
         "type": "object",
         "properties": {
+          "identifier": {
+            "type": "string"
+          },
           "listTitle": {
             "type": "string"
           },
@@ -6999,6 +7012,7 @@
       "NameHitProjectResponse": {
         "required": [
           "id",
+          "key",
           "name",
           "icon",
           "color"
@@ -7008,6 +7022,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "key": {
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -7149,10 +7166,7 @@
             ]
           },
           "key": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "icon": {
             "type": [

@@ -15,6 +15,7 @@ export function makeCard(overrides: Partial<BoardCard> = {}): BoardCard {
     id,
     boardId: "board",
     listId: "list",
+    identifier: `WEB-${id}`,
     title: id,
     description: null,
     priority: null,
@@ -80,6 +81,7 @@ export function makePlanItem(
     card: {
       id,
       listId: "list",
+      identifier: `WEB-${id}`,
       title: id,
       isCompleted: false,
       dependencyCount: 0,

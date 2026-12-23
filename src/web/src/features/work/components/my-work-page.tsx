@@ -1,6 +1,7 @@
 import { Plus } from "@phosphor-icons/react"
 import { Link } from "react-router"
 
+import { CardId } from "@/components/ui/card-id"
 import { Tag } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -237,6 +238,7 @@ function WorkItem({
       <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted">
         <ProjectDot color={item.project.color} />
         <span className="shrink-0">{item.project.name}</span>
+        <CardId>{item.plan.card.identifier}</CardId>
         {reason ? <span className="truncate">· {reason}</span> : null}
       </span>
     </button>

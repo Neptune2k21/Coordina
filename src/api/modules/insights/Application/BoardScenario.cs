@@ -121,7 +121,7 @@ internal sealed record BoardScenario(ProjectBoard Board, int ExtraPeople)
         Dependencies =
         [
           .. card.Dependencies,
-          new ProjectBoardCardDependency(dependency.Id, dependency.Title, dependency.IsCompleted)
+          new ProjectBoardCardDependency(dependency.Id, dependency.Identifier, dependency.Title, dependency.IsCompleted)
         ]
       };
 

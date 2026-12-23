@@ -4,6 +4,7 @@ namespace Coordina.Api.Modules.Boards.Domain;
 internal sealed record NamedCard(
   Guid Id,
   Guid ProjectId,
+  CardIdentifier Identifier,
   string Title,
   string ListTitle,
   BoardTaskStatus TaskStatus,

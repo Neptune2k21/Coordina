@@ -10,6 +10,7 @@ internal sealed class BoardEntity
   public Guid WorkspaceId { get; set; }
   public required string Name { get; set; }
   public BoardTemplate Template { get; set; }
+  public int LastCardNumber { get; set; }
   public DateTimeOffset CreatedAt { get; set; }
   public DateTimeOffset UpdatedAt { get; set; }
 

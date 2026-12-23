@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Text;
+using Coordina.Api.Shared.Text;
 
 namespace Coordina.Api.Shared.Search;
 
@@ -37,7 +36,7 @@ internal sealed record NameQuery
   /// <summary>The query, or null when nothing was typed.</summary>
   public static NameQuery? Parse(string? text)
   {
-    var words = Fold(text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var words = TextNormalizer.Fold(text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     return words.Length == 0 ? null : new NameQuery([.. words.Take(MaxWords)]);
   }
@@ -54,7 +53,7 @@ internal sealed record NameQuery
   /// <summary>How closely a name matches, or null when it does not.</summary>
   public NameRank? RankOf(string name)
   {
-    var folded = string.Join(' ', Fold(name).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    var folded = string.Join(' ', TextNormalizer.Fold(name).Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     if (folded.StartsWith(Text, StringComparison.Ordinal))
     {
@@ -127,39 +126,5 @@ internal sealed record NameQuery
     }
 
     return last.Min();
-  }
-
-  // Spaces and control characters become single separators; PostgreSQL's
-  // unaccent spells the joined letters out the same way.
-  private static string Fold(string text)
-  {
-    var folded = new StringBuilder(text.Length);
-
-    foreach (var letter in text.Normalize(NormalizationForm.FormD))
-    {
-      if (char.IsWhiteSpace(letter) || char.IsControl(letter))
-      {
-        folded.Append(' ');
-        continue;
-      }
-
-      if (CharUnicodeInfo.GetUnicodeCategory(letter) == UnicodeCategory.NonSpacingMark)
-      {
-        continue;
-      }
-
-      var lower = char.ToLowerInvariant(letter);
-      _ = lower switch
-      {
-        'œ' => folded.Append("oe"),
-        'æ' => folded.Append("ae"),
-        'ß' => folded.Append("ss"),
-        'ø' => folded.Append('o'),
-        'ł' => folded.Append('l'),
-        _ => folded.Append(lower)
-      };
-    }
-
-    return folded.ToString();
   }
 }

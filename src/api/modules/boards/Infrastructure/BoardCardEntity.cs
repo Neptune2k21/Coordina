@@ -9,6 +9,7 @@ internal sealed class BoardCardEntity
   public Guid ListId { get; set; }
   public Guid ProjectId { get; set; }
   public Guid WorkspaceId { get; set; }
+  public int Number { get; set; }
   public required string Title { get; set; }
   public string? Description { get; set; }
   public BoardCardPriority? Priority { get; set; }

@@ -3,6 +3,7 @@ import { useMemo } from "react"
 
 import { Tag } from "@/components/ui/badge"
 import { Button, IconButton } from "@/components/ui/button"
+import { CardId } from "@/components/ui/card-id"
 import { NativeSelect } from "@/components/ui/native-select"
 import type {
   BoardCard,
@@ -89,6 +90,7 @@ export function CardDependenciesSection({
                   }
                   weight={dependency.isCompleted ? "fill" : "regular"}
                 />
+                <CardId>{dependency.identifier}</CardId>
                 <span className="min-w-0 flex-1 truncate">
                   {dependency.title}
                 </span>
@@ -127,7 +129,7 @@ export function CardDependenciesSection({
               <option value="">Add a card it waits on</option>
               {availableDependencies.map((candidate) => (
                 <option key={candidate.id} value={candidate.id}>
-                  {candidate.title}
+                  {candidate.identifier} {candidate.title}
                 </option>
               ))}
             </NativeSelect>
@@ -176,6 +178,7 @@ function toGraphCard(card: BoardCard): BoardGraphCard {
     dependentCount: 0,
     dependentDepth: 0,
     id: card.id,
+    identifier: card.identifier,
     isCompleted: card.isCompleted,
     isCriticalPath: false,
     listId: card.listId,

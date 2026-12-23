@@ -13,11 +13,27 @@ internal sealed class PostgresProjectStore(CoordinaDbContext dbContext)
 
   private DbSet<ProjectEntity> Projects => dbContext.Set<ProjectEntity>();
 
+  public Task<T> RunExclusiveAsync<T>(
+    Guid workspaceId,
+    Func<CancellationToken, Task<T>> action,
+    CancellationToken cancellationToken) =>
+    dbContext.RunExclusiveAsync("project-keys", workspaceId, action, cancellationToken);
+
+  public async Task<IReadOnlyCollection<string>> ListKeysAsync(
+    Guid workspaceId,
+    Guid? exceptProjectId,
+    CancellationToken cancellationToken) =>
+    await Projects
+      .AsNoTracking()
+      .Where(project => project.WorkspaceId == workspaceId && project.Id != exceptProjectId)
+      .Select(project => project.Key)
+      .ToArrayAsync(cancellationToken);
+
   public async Task<Project> CreateAsync(
     Guid workspaceId,
     string name,
     string? description,
-    string? key,
+    string key,
     string? icon,
     string? color,
     Guid projectOwnerId,

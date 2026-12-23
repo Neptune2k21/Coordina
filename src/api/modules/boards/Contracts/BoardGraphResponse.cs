@@ -44,6 +44,7 @@ internal sealed record BoardGraphPlanItemResponse(
 internal sealed record BoardGraphCardResponse(
   Guid Id,
   Guid ListId,
+  string Identifier,
   string Title,
   bool IsCompleted,
   int DependencyCount,

@@ -3376,6 +3376,7 @@ export interface components {
     BoardCardDependencyResponse: {
       /** Format: uuid */
       cardId: string
+      identifier: string
       title: string
       isCompleted: boolean
     }
@@ -3407,6 +3408,7 @@ export interface components {
       boardId: string
       /** Format: uuid */
       listId: string
+      identifier: string
       title: string
       description: null | string
       /** @enum {null|string} */
@@ -3485,6 +3487,7 @@ export interface components {
       id: string
       /** Format: uuid */
       listId: string
+      identifier: string
       title: string
       isCompleted: boolean
       /** Format: int32 */
@@ -4082,7 +4085,7 @@ export interface components {
       /** Format: uuid */
       id: string
       name: string
-      key: null | string
+      key: string
       icon: null | string
       color: null | string
     }
@@ -4097,6 +4100,7 @@ export interface components {
       blocked: components["schemas"]["MyWorkItemResponse"][]
     }
     NameHitCardResponse: {
+      identifier: string
       listTitle: string
       /** @enum {string} */
       taskStatus: "TODO" | "IN_PROGRESS" | "DONE"
@@ -4107,6 +4111,7 @@ export interface components {
     NameHitProjectResponse: {
       /** Format: uuid */
       id: string
+      key: string
       name: string
       icon: null | string
       color: null | string
@@ -4135,7 +4140,7 @@ export interface components {
       id: string
       name: string
       description: null | string
-      key: null | string
+      key: string
       icon: null | string
       color: null | string
       /** Format: uuid */

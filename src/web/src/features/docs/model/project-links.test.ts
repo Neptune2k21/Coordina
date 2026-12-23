@@ -89,6 +89,23 @@ const titles = (details: Partial<CardFilter>) =>
   cardsMatching(links, filter(details)).map((linked) => linked.card.title)
 
 describe("what @ finds", () => {
+  it("finds a card by its identifier, the exact one first", () => {
+    const numbered = {
+      ...links,
+      cards: new Map(
+        ["WEB-12", "WEB-1"].map((identifier) => [
+          identifier,
+          {
+            card: card(identifier, { title: `Card ${identifier}`, identifier }),
+            list: links.lists[0],
+          },
+        ])
+      ),
+    }
+    const [cards] = searchMentions(numbered, "web-1", "")
+    expect(cards.candidates.map(({ id }) => id)).toEqual(["WEB-1", "WEB-12"])
+  })
+
   it("looks at people, milestones, cards and pages, not folders", () => {
     expect(found("checkout")).toEqual({
       Cards: ["Checkout", "Refresh the checkout copy"],

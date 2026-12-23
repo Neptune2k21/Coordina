@@ -18,6 +18,9 @@ internal sealed class ProjectService(
   private const string OwnerOutsideWorkspaceMessage =
     "Project owner must belong to the workspace.";
 
+  private static readonly string InvalidKeyMessage =
+    $"Project key must be {ProjectKey.MinLength} to {ProjectKey.MaxLength} letters or digits, starting with a letter.";
+
   public async Task<Result<ProjectResponse>> CreateAsync(
     Guid workspaceId,
     CreateProjectRequest request,
@@ -41,10 +44,11 @@ internal sealed class ProjectService(
         OwnerOutsideWorkspaceMessage);
     }
 
+    var chosenKey = NormalizeKey(request.Key);
     var errors = ValidateFields(
       request.Name,
       request.Description,
-      request.Key,
+      chosenKey,
       request.Icon,
       request.Color);
 
@@ -53,18 +57,31 @@ internal sealed class ProjectService(
       return errors.ToError();
     }
 
-    var project = await projects.CreateAsync(
+    return await projects.RunExclusiveAsync<Result<ProjectResponse>>(
       workspaceId,
-      request.Name.Trim(),
-      TextNormalizer.TrimToNull(request.Description),
-      NormalizeKey(request.Key),
-      TextNormalizer.TrimToNull(request.Icon),
-      TextNormalizer.TrimToNull(request.Color),
-      ownerId,
-      clock.GetUtcNow(),
-      cancellationToken);
+      async token =>
+      {
+        var taken = await projects.ListKeysAsync(workspaceId, null, token);
 
-    return Result.Success(ToResponse(project));
+        if (chosenKey is not null && taken.Contains(chosenKey))
+        {
+          return KeyTaken(chosenKey);
+        }
+
+        var project = await projects.CreateAsync(
+          workspaceId,
+          request.Name.Trim(),
+          TextNormalizer.TrimToNull(request.Description),
+          chosenKey ?? ProjectKey.Suggest(request.Name, taken),
+          TextNormalizer.TrimToNull(request.Icon),
+          TextNormalizer.TrimToNull(request.Color),
+          ownerId,
+          clock.GetUtcNow(),
+          token);
+
+        return Result.Success(ToResponse(project));
+      },
+      cancellationToken);
   }
 
   public async Task<Result<IReadOnlyCollection<ProjectResponse>>> ListAsync(
@@ -152,17 +169,7 @@ internal sealed class ProjectService(
         OwnerOutsideWorkspaceMessage);
     }
 
-    var update = new ProjectUpdate(
-      TextNormalizer.TrimToNull(request.Name) ?? project.Name,
-      request.Description is null
-        ? project.Description
-        : TextNormalizer.TrimToNull(request.Description),
-      request.Key is null ? project.Key : NormalizeKey(request.Key),
-      request.Icon is null ? project.Icon : TextNormalizer.TrimToNull(request.Icon),
-      request.Color is null ? project.Color : TextNormalizer.TrimToNull(request.Color),
-      ownerId,
-      status ?? project.Status);
-
+    var update = Merge(project, request, ownerId, status ?? project.Status);
     var errors = ValidateFields(
       update.Name,
       update.Description,
@@ -175,16 +182,7 @@ internal sealed class ProjectService(
       return errors.ToError();
     }
 
-    var updatedProject = await projects.UpdateInWorkspaceAsync(
-      workspaceId,
-      projectId,
-      update,
-      clock.GetUtcNow(),
-      cancellationToken);
-
-    return updatedProject is null
-      ? Error.NotFound()
-      : Result.Success(ToResponse(updatedProject));
+    return await SaveAsync(workspaceId, projectId, update, cancellationToken);
   }
 
   public async Task<Result> DeleteAsync(
@@ -248,11 +246,57 @@ internal sealed class ProjectService(
     return deleted ? Result.Success() : Error.NotFound();
   }
 
+  private Task<Result<ProjectResponse>> SaveAsync(
+    Guid workspaceId,
+    Guid projectId,
+    ProjectUpdate update,
+    CancellationToken cancellationToken) =>
+    projects.RunExclusiveAsync<Result<ProjectResponse>>(
+      workspaceId,
+      async token =>
+      {
+        var taken = await projects.ListKeysAsync(workspaceId, projectId, token);
+
+        if (taken.Contains(update.Key))
+        {
+          return KeyTaken(update.Key);
+        }
+
+        var updatedProject = await projects.UpdateInWorkspaceAsync(
+          workspaceId,
+          projectId,
+          update,
+          clock.GetUtcNow(),
+          token);
+
+        return updatedProject is null
+          ? Error.NotFound()
+          : Result.Success(ToResponse(updatedProject));
+      },
+      cancellationToken);
+
   private Task<WorkspaceRole?> FindRoleAsync(
     Guid workspaceId,
     Guid userId,
     CancellationToken cancellationToken) =>
     workspaces.FindUserRoleAsync(workspaceId, userId, cancellationToken);
+
+  // What the request leaves out stays as it is.
+  private static ProjectUpdate Merge(
+    Project project,
+    UpdateProjectRequest request,
+    Guid ownerId,
+    ProjectStatus status) =>
+    new(
+      TextNormalizer.TrimToNull(request.Name) ?? project.Name,
+      request.Description is null
+        ? project.Description
+        : TextNormalizer.TrimToNull(request.Description),
+      NormalizeKey(request.Key) ?? project.Key,
+      request.Icon is null ? project.Icon : TextNormalizer.TrimToNull(request.Icon),
+      request.Color is null ? project.Color : TextNormalizer.TrimToNull(request.Color),
+      ownerId,
+      status);
 
   private static ValidationErrors ValidateFields(
     string? name,
@@ -263,12 +307,15 @@ internal sealed class ProjectService(
     new ValidationErrors()
       .Required("Name", name, "Project name", minLength: 2, maxLength: 100)
       .MaxLength("Description", description, "Project description", 500)
-      .MaxLength("Key", key, "Project key", 12)
+      .AddIf(key is not null && !ProjectKey.IsValid(key), "Key", InvalidKeyMessage)
       .MaxLength("Icon", icon, "Project icon", 16)
       .MaxLength("Color", color, "Project color", 32);
 
   private static string? NormalizeKey(string? value) =>
-    TextNormalizer.TrimToNull(value)?.ToUpperInvariant();
+    TextNormalizer.TrimToNull(value) is { } key ? ProjectKey.Normalize(key) : null;
+
+  private static Error KeyTaken(string key) =>
+    Error.Validation(nameof(ProjectResponse.Key), $"Another project of the workspace already uses {key}.");
 
   private static ProjectResponse ToResponse(Project project) =>
     new(

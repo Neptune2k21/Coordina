@@ -1,4 +1,4 @@
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -13,7 +13,7 @@ type ProjectDetailsFieldsProps = {
   onChange: (value: ProjectDetails) => void
 }
 
-/** Name, description, icon and color of a project. */
+/** Name, key, description, icon and color of a project. */
 export function ProjectDetailsFields({
   idPrefix,
   onChange,
@@ -32,6 +32,26 @@ export function ProjectDetailsFields({
           autoComplete="off"
           onChange={(event) => set({ name: event.target.value })}
         />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-key`}>Key</FieldLabel>
+        <Input
+          id={`${idPrefix}-key`}
+          value={value.key}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={8}
+          aria-describedby={`${idPrefix}-key-hint`}
+          onChange={(event) =>
+            set({ key: event.target.value.toUpperCase().replace(/\s/g, "") })
+          }
+          className="max-w-32 font-mono"
+        />
+        <FieldDescription id={`${idPrefix}-key-hint`}>
+          {value.key
+            ? `Cards are called ${value.key}-1, ${value.key}-2 and so on. Links to them keep working if you change it.`
+            : "Two to eight letters or digits, starting with a letter."}
+        </FieldDescription>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-description`}>Description</FieldLabel>

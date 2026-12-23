@@ -13,8 +13,10 @@ public sealed class ProjectLimitsTests(ApiTestApplicationFactory factory)
   [InlineData("name", "Name", 101, false)]
   [InlineData("description", "Description", 500, true)]
   [InlineData("description", "Description", 501, false)]
-  [InlineData("key", "Key", 12, true)]
-  [InlineData("key", "Key", 13, false)]
+  [InlineData("key", "Key", 1, false)]
+  [InlineData("key", "Key", 2, true)]
+  [InlineData("key", "Key", 8, true)]
+  [InlineData("key", "Key", 9, false)]
   [InlineData("icon", "Icon", 16, true)]
   [InlineData("icon", "Icon", 17, false)]
   [InlineData("color", "Color", 32, true)]
@@ -24,8 +26,9 @@ public sealed class ProjectLimitsTests(ApiTestApplicationFactory factory)
     var owner = await Api.RegisterAsync();
     var workspace = await Api.CreateWorkspaceAsync(owner.AccessToken);
     var existing = await Api.CreateProjectAsync(owner.AccessToken, workspace.Id, "Existing");
-    var value = new string('a', length);
-    var input = new Dictionary<string, object> { [property] = value };
+    var input = new Dictionary<string, object> { [property] = new string('a', length) };
+    // Two projects never share a key.
+    var changes = new Dictionary<string, object> { [property] = new string('b', length) };
 
     using var created = await Api.SendAsync(
       HttpMethod.Post,
@@ -36,7 +39,7 @@ public sealed class ProjectLimitsTests(ApiTestApplicationFactory factory)
       HttpMethod.Patch,
       $"/workspaces/{workspace.Id}/projects/{existing.Id}",
       owner.AccessToken,
-      input);
+      changes);
 
     await ApiAssert.WithinLimitAsync(created, withinLimit, field);
     await ApiAssert.WithinLimitAsync(updated, withinLimit, field);

@@ -6,6 +6,7 @@ internal sealed record ProjectBoardCard(
   Guid ListId,
   Guid ProjectId,
   Guid WorkspaceId,
+  CardIdentifier Identifier,
   string Title,
   string? Description,
   BoardCardPriority? Priority,
@@ -50,5 +51,6 @@ internal sealed record ProjectBoardCardSubtask(
 
 internal sealed record ProjectBoardCardDependency(
   Guid CardId,
+  CardIdentifier Identifier,
   string Title,
   bool IsCompleted);
