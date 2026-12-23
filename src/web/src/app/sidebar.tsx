@@ -2,6 +2,7 @@ import {
   Gear,
   Kanban,
   ListChecks,
+  MagnifyingGlass,
   SignOut,
   UserCircle,
 } from "@phosphor-icons/react"
@@ -17,9 +18,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Kbd } from "@/components/ui/kbd"
 import { useAuth } from "@/features/auth"
 import { ProjectDot, useSidebarProjects } from "@/features/projects"
 import { WorkspaceSwitcher } from "@/features/workspaces"
+import { modKey } from "@/lib/shortcuts"
 import { cn } from "@/lib/utils"
 
 function NavItem({
@@ -99,9 +102,11 @@ function UserMenu() {
 export function Sidebar({
   className,
   onNavigate,
+  onSearch,
 }: {
   className?: string
   onNavigate?: () => void
+  onSearch: () => void
 }) {
   const { pathname } = useLocation()
   const projects = useSidebarProjects(pathname)
@@ -111,7 +116,22 @@ export function Sidebar({
       aria-label="Main"
       className={cn("flex flex-col gap-5 rounded-xl p-3 glass", className)}
     >
-      <WorkspaceSwitcher />
+      <div className="grid gap-2">
+        <WorkspaceSwitcher />
+        <button
+          type="button"
+          onClick={onSearch}
+          aria-keyshortcuts="Control+K Meta+K"
+          className="group flex h-9 items-center gap-2.5 rounded-sm bg-tray px-2.5 text-[14px] text-ink-2 transition-[background-color,color,box-shadow] duration-(--dur-state) outline-none hover:bg-surface hover:text-ink hover:elevation-1 focus-visible:shadow-(--focus-ring)"
+        >
+          <MagnifyingGlass
+            aria-hidden
+            className="size-[18px] shrink-0 transition-[color,scale] duration-(--dur-state) ease-spring group-hover:scale-110 group-hover:text-moss"
+          />
+          <span className="min-w-0 flex-1 text-left">Jump to</span>
+          <Kbd aria-hidden>{modKey} K</Kbd>
+        </button>
+      </div>
       <ul className="grid gap-px">
         <NavItem to="/app" end icon={<ListChecks />} onNavigate={onNavigate}>
           My work

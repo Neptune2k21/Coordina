@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  clearDate,
   dateFromKey,
   daysUntilDateKey,
   fullDay,
@@ -29,6 +30,11 @@ describe("dates", () => {
       expect(isDateKey(value)).toBe(false)
     }
   )
+
+  it("says the year only of a day in another one", () => {
+    expect(clearDate("2027-03-04", "2027-12-31")).toBe("Mar 4")
+    expect(clearDate("2028-03-04", "2027-12-31")).toBe("Mar 4, 2028")
+  })
 
   it("counts the days left, across a month's end", () => {
     expect(daysUntilDateKey("2027-03-02", "2027-02-27")).toBe(3)

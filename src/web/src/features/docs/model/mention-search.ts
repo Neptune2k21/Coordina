@@ -5,6 +5,7 @@ import {
   type ProjectLinks,
 } from "@/features/docs/model/project-links"
 import { titleOf } from "@/features/docs/model/doc-tree"
+import { holdsWords, plain } from "@/lib/text-match"
 
 export type MentionCandidate = {
   kind: MentionKind
@@ -21,31 +22,6 @@ export type MentionSection = {
 
 const limit = 5
 
-/** Without accents or capitals, so "elodie" finds "Élodie". */
-function plain(text: string) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
-}
-
-/** Where the first word typed is in a name, to show why it was found. */
-export function matchedPart(name: string, query: string) {
-  const word = plain(query).split(/\s+/).find(Boolean)
-  if (!word) return null
-  // Accents are dropped letter by letter, so positions stay those of the name.
-  const letters = [...name]
-  const starts = letters.map(
-    (_, index) => letters.slice(0, index).join("").length
-  )
-  const text = letters.map((letter) => plain(letter))
-  for (let from = 0; from < text.length; from++) {
-    let found = ""
-    for (let to = from; to < text.length && found.length < word.length; to++) {
-      found += text[to]
-      if (found === word) return [starts[from], starts[to] + letters[to].length]
-    }
-  }
-  return null
-}
-
 /** Those holding every word typed, the names starting with the first word before the others. */
 function best(candidates: MentionCandidate[], query: string) {
   const words = plain(query).split(/\s+/).filter(Boolean)
@@ -60,10 +36,9 @@ function best(candidates: MentionCandidate[], query: string) {
         : 2
   }
   return candidates
-    .filter((candidate) => {
-      const text = plain(`${candidate.label} ${candidate.detail}`)
-      return words.every((word) => text.includes(word))
-    })
+    .filter((candidate) =>
+      holdsWords(`${candidate.label} ${candidate.detail}`, query)
+    )
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, limit)
 }

@@ -4,7 +4,7 @@ import type { ReactElement } from "react"
 
 import { Avatar } from "@/components/ui/avatar"
 import { cardSizeHints, percent } from "@/features/board"
-import { CardTile } from "@/features/docs/components/card-tiles"
+import { CardTile } from "@/components/ui/card-tile"
 import {
   fillOf,
   personName,
