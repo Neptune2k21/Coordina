@@ -25,6 +25,23 @@ accounts and active workspace context for returning users.
 - Returning users get the persistent sidebar and topbar shell.
 - Workspace switching reloads workspace-scoped project data.
 
+## Jump to anything
+
+`Ctrl K` (`⌘ K` on a Mac), or **Jump to** in the sidebar, opens
+`features/search`: type the name of a page, a card, a milestone, a project or a
+screen and press Enter. With nothing typed, it lists the pages opened last.
+
+`GET /workspaces/{id}/search/names` does the matching. Capitals, accents and the
+order of the words do not matter. The closest name comes first, whatever it
+names; at equal closeness, the project on screen comes first, then open cards.
+A typo is forgiven only when nothing matches as typed: one slip in a word of
+five letters or more, two from nine letters. Pages the user cannot see are left
+out before that is decided, so a search never hints at them.
+
+A card opens with `?card={id}` and a milestone's forecast with
+`?forecast={id}`. `useCardLinks` follows both on a board that is already open,
+and reloads it once for a card it does not have yet.
+
 ## UI primitives
 
 Workspace screens use shared shadcn-style primitives: `Card`, `Button`,
