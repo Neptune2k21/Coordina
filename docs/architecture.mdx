@@ -61,7 +61,7 @@ reuse, so the same rule is written once:
 | Folder | Provides |
 | --- | --- |
 | `Validation` | `ValidationErrors`: field errors with the API's standard wording, including enum fields whose "must be A, B, or C" message is generated from the enum |
-| `Text` | `TextNormalizer`: trim-to-null, distinct non-blank lists |
+| `Text` | `TextNormalizer`: trim-to-null, distinct non-blank lists, text without capitals or accents (`Fold`) |
 | `Enums` | `EnumCode`: UPPER_SNAKE_CASE codes such as `IN_PROGRESS`, for API payloads and database columns alike; `HasEnumCode(maxLength)` stores an enum column that way |
 | `Ordering` | `OrderedPositions`: positions from 0 without gaps for user-ordered items (`Slot`, `MoveTo`, `Renumber`), used by board lists and document pages |
 | `Search` | `NameQuery`: what someone types to find a thing by name, and how closely a name matches it; `WhereNameMatches` proposes the matching rows of a table, with PostgreSQL's `unaccent` and `pg_trgm` |
