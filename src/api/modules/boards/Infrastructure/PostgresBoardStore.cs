@@ -110,13 +110,18 @@ internal sealed partial class PostgresBoardStore : IBoardStore
 
     foreach (var cardSeed in seed.Cards)
     {
-      list.Cards.Add(NewCard(list, cardSeed, cardPosition++, isDone));
+      list.Cards.Add(NewCard(list, cardSeed, ++board.LastCardNumber, cardPosition++, isDone));
     }
 
     return list;
   }
 
-  private static BoardCardEntity NewCard(BoardListEntity list, BoardCardSeed seed, int position, bool isDone)
+  private static BoardCardEntity NewCard(
+    BoardListEntity list,
+    BoardCardSeed seed,
+    int number,
+    int position,
+    bool isDone)
   {
     var createdAt = list.CreatedAt;
     var subtaskPosition = 0;
@@ -128,6 +133,7 @@ internal sealed partial class PostgresBoardStore : IBoardStore
       ListId = list.Id,
       WorkspaceId = list.WorkspaceId,
       ProjectId = list.ProjectId,
+      Number = number,
       Title = seed.Title,
       Description = seed.Description,
       Priority = seed.Priority,
@@ -236,6 +242,18 @@ internal sealed partial class PostgresBoardStore : IBoardStore
       .ExecuteUpdateAsync(setters => setters
         .SetProperty(card => card.UpdatedAt, updatedAt),
         cancellationToken);
+  }
+
+  // Callers hold the board's lock, so what is read back is what was just taken.
+  private async Task<int> TakeCardNumberAsync(Guid boardId, CancellationToken cancellationToken)
+  {
+    var board = Boards.Where(board => board.Id == boardId);
+
+    await board.ExecuteUpdateAsync(
+      setters => setters.SetProperty(board => board.LastCardNumber, board => board.LastCardNumber + 1),
+      cancellationToken);
+
+    return await board.Select(board => board.LastCardNumber).SingleAsync(cancellationToken);
   }
 
   private async Task TouchBoardAsync(

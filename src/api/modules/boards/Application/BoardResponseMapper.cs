@@ -61,6 +61,7 @@ internal static class BoardResponseMapper
       card.Id,
       card.BoardId,
       card.ListId,
+      card.Identifier.ToString(),
       card.Title,
       card.Description,
       card.Priority is null ? null : EnumCode.Format(card.Priority.Value),
@@ -106,6 +107,7 @@ internal static class BoardResponseMapper
       card.Dependencies
         .Select(dependency => new BoardCardDependencyResponse(
           dependency.CardId,
+          dependency.Identifier.ToString(),
           dependency.Title,
           dependency.IsCompleted))
         .ToArray());

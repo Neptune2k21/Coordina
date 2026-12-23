@@ -35,6 +35,11 @@ internal sealed class BoardEntityConfiguration
       .HasEnumCode(24)
       .IsRequired();
 
+    // Kept apart from the cards, so deleting the last one does not free its number.
+    builder.Property(board => board.LastCardNumber)
+      .HasColumnName("last_card_number")
+      .IsRequired();
+
     builder.Property(board => board.CreatedAt)
       .HasColumnName("created_at")
       .IsRequired();

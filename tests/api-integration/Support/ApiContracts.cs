@@ -35,7 +35,7 @@ public sealed record ProjectResponse(
   string Id,
   string Name,
   string? Description,
-  string? Key,
+  string Key,
   string? Icon,
   string? Color,
   string WorkspaceId,
@@ -91,6 +91,7 @@ public sealed record BoardCardResponse(
   string Id,
   string BoardId,
   string ListId,
+  string Identifier,
   string Title,
   string? Description,
   string? Priority,
@@ -140,6 +141,7 @@ public sealed record BoardCardSubtaskResponse(
 
 public sealed record BoardCardDependencyResponse(
   string CardId,
+  string Identifier,
   string Title,
   bool IsCompleted);
 
@@ -308,6 +310,7 @@ public sealed record BoardGraphResponse(
 public sealed record BoardGraphCardResponse(
   string Id,
   string ListId,
+  string Identifier,
   string Title,
   bool IsCompleted,
   int DependencyCount,

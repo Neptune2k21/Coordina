@@ -25,7 +25,7 @@ internal sealed partial class PostgresBoardStore
       .SingleOrDefault(card => card.Id == cardId);
   }
 
-  // Positions are MAX + 1, so allocating one must not interleave with another write.
+  // Positions are MAX + 1 and numbers follow the last one, so allocating them must not interleave with another write.
   public Task<ProjectBoard?> CreateCardAsync(
     Guid workspaceId,
     Guid projectId,
@@ -67,13 +67,7 @@ internal sealed partial class PostgresBoardStore
       return null;
     }
 
-    var nextPosition = await BoardCards
-      .Where(card => card.WorkspaceId == workspaceId
-        && card.ProjectId == projectId
-        && card.BoardId == boardId
-        && card.ListId == listId)
-      .Select(card => (int?)card.Position)
-      .MaxAsync(cancellationToken) + 1 ?? 0;
+    var nextPosition = await NextCardPositionAsync(workspaceId, projectId, boardId, listId, cancellationToken);
 
     var card = new BoardCardEntity
     {
@@ -82,6 +76,7 @@ internal sealed partial class PostgresBoardStore
       ProjectId = projectId,
       BoardId = boardId,
       ListId = listId,
+      Number = await TakeCardNumberAsync(boardId, cancellationToken),
       Title = mutation.Title,
       Description = mutation.Description,
       Priority = mutation.Priority,

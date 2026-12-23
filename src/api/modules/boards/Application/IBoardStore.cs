@@ -34,6 +34,12 @@ internal interface IBoardStore
     int limit,
     CancellationToken cancellationToken);
 
+  Task<NamedCard?> FindCardByNumberAsync(
+    Guid workspaceId,
+    Guid projectId,
+    int number,
+    CancellationToken cancellationToken);
+
   /// <summary>Returns <c>null</c> when the project already has a board.</summary>
   Task<ProjectBoard?> CreateAsync(
     Guid workspaceId,

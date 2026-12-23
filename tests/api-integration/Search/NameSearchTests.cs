@@ -58,6 +58,23 @@ public sealed class NameSearchTests(ApiTestApplicationFactory factory) : ApiTest
   }
 
   [Fact]
+  public async Task AnIdentifier_FindsItsCard_AndAKeyItsProject()
+  {
+    var board = await BoardScope.CreateAsync(Api);
+    var key = board.Project.Key;
+    var card = await board.AddCardAsync(board.FirstList.Id, "Checkout form");
+    await board.AddCardAsync(board.FirstList.Id, $"Follow up on {key}-1");
+
+    var byIdentifier = await FindAsync(board, $"{key}-1".ToLowerInvariant());
+
+    Assert.Equal(["Checkout form", $"Follow up on {key}-1"], byIdentifier.Select(hit => hit.Name));
+    Assert.Equal((card.Id, card.Identifier), (byIdentifier[0].Id, byIdentifier[0].Card!.Identifier));
+    Assert.Equal(board.Project.Id, (await FindAsync(board, key))[0].Id);
+    Assert.Empty(await FindAsync(board, $"{key}-99"));
+    Assert.Empty(await FindAsync(board, "nope-1"));
+  }
+
+  [Fact]
   public async Task Typos_AreLeftOutWhenSomethingMatchesAsTyped()
   {
     var board = await BoardScope.CreateAsync(Api);

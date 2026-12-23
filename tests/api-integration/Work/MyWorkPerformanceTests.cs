@@ -60,10 +60,10 @@ public sealed class MyWorkPerformanceTests(ApiTestApplicationFactory factory, IT
   // the one before it, and every fourth is assigned to the user.
   private Task SeedCardsAsync(string workspaceId, string userId) =>
     Database.ExecuteAsync($"""
-      INSERT INTO board_cards (id, board_id, list_id, workspace_id, project_id, title, labels,
+      INSERT INTO board_cards (id, board_id, list_id, workspace_id, project_id, number, title, labels,
                                size, is_completed, completed_at, position, created_at, updated_at)
       SELECT gen_random_uuid(), l.board_id, l.id, l.workspace_id, l.project_id,
-             'Card ' || n, ARRAY['load']::text[], (ARRAY['XS', 'S', 'M', 'L'])[1 + n % 4],
+             n, 'Card ' || n, ARRAY['load']::text[], (ARRAY['XS', 'S', 'M', 'L'])[1 + n % 4],
              l.task_status = 'DONE', CASE WHEN l.task_status = 'DONE' THEN now() END,
              n, now(), now()
       FROM board_lists l

@@ -16,7 +16,8 @@ namespace Coordina.Api.Modules.Search.Application;
 /// <summary>
 /// Asks each module for the names that match, then ranks them together: the
 /// closest name first, whatever it is the name of. Typos are considered only
-/// when nothing matches as typed, so they never bury what was asked for.
+/// when nothing matches as typed, so they never bury what was asked for. A
+/// card's identifier finds that card, and a project's key the project.
 /// </summary>
 internal sealed class NameSearchService(
   IWorkspaceStore workspaces,
@@ -63,9 +64,10 @@ internal sealed class NameSearchService(
       return Result.Success<IReadOnlyList<NameHitResponse>>([.. recent.Select(page => ToHit(page, ProjectsById(visible)))]);
     }
 
+    var identified = await FindIdentifiedAsync(workspaceId, visible, query, cancellationToken);
     var found = await FindAsync(workspaceId, visible, wanted, userId, cancellationToken);
 
-    if (found.Count == 0 && wanted.Words.Any(NameQuery.CanHaveTypos))
+    if (identified is null && found.Count == 0 && wanted.Words.Any(NameQuery.CanHaveTypos))
     {
       found = await FindAsync(workspaceId, visible, wanted.WithTypos(), userId, cancellationToken);
     }
@@ -76,8 +78,32 @@ internal sealed class NameSearchService(
         .ThenByDescending(entry => entry.Hit.Project.Id == currentProjectId)
         .ThenBy(entry => entry.Hit.Card?.IsCompleted ?? false)
         .Select(entry => entry.Hit)
+        .Where(hit => hit.Id != identified?.Id)
+        .Prepend(identified)
+        .OfType<NameHitResponse>()
         .GroupBy(hit => hit.Kind)
         .SelectMany(kind => kind.Take(LimitPerKind))]);
+  }
+
+  private async Task<NameHitResponse?> FindIdentifiedAsync(
+    Guid workspaceId,
+    ProjectAccess[] visible,
+    string? query,
+    CancellationToken cancellationToken)
+  {
+    if (CardIdentifier.Parse(query) is not { } identifier
+      || visible.FirstOrDefault(access => access.Project.Key == identifier.ProjectKey) is not { } access)
+    {
+      return null;
+    }
+
+    var card = await boards.FindCardByNumberAsync(
+      workspaceId,
+      access.Project.Id,
+      identifier.Number,
+      cancellationToken);
+
+    return card is null ? null : ToHit(card, ProjectsById(visible));
   }
 
   private async Task<IReadOnlyList<(NameRank Rank, NameHitResponse Hit)>> FindAsync(
@@ -96,10 +122,15 @@ internal sealed class NameSearchService(
       .Concat(cards.Where(card => card.MilestoneDate is not null).Select(card => ToHit(card, byId)))
       .Concat(pages.Select(page => ToHit(page, byId)))
       .Concat(cards.Where(card => card.MilestoneDate is null).Select(card => ToHit(card, byId)))
-      .Select(hit => (Rank: query.RankOf(hit.Name), Hit: hit))
+      .Select(hit => (Rank: RankOf(hit, query), Hit: hit))
       .Where(entry => entry.Rank is not null)
       .Select(entry => (entry.Rank!.Value, entry.Hit))];
   }
+
+  private static NameRank? RankOf(NameHitResponse hit, NameQuery query) =>
+    hit.Kind == EnumCode.Format(NameHitKind.Project) && query.RankOf(hit.Project.Key) == NameRank.Exact
+      ? NameRank.Exact
+      : query.RankOf(hit.Name);
 
   private static Dictionary<Guid, Project> ProjectsById(ProjectAccess[] visible) =>
     visible.ToDictionary(access => access.Project.Id, access => access.Project);
@@ -126,11 +157,12 @@ internal sealed class NameSearchService(
       null,
       [],
       new NameHitCardResponse(
+        card.Identifier.ToString(),
         card.ListTitle,
         EnumCode.Format(card.TaskStatus),
         card.IsCompleted,
         card.MilestoneDate));
 
   private static NameHitProjectResponse ToProject(Project project) =>
-    new(project.Id, project.Name, project.Icon, project.Color);
+    new(project.Id, project.Key, project.Name, project.Icon, project.Color);
 }

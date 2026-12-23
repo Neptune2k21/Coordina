@@ -8,7 +8,7 @@ internal sealed class ProjectEntity
   public Guid Id { get; set; }
   public required string Name { get; set; }
   public string? Description { get; set; }
-  public string? Key { get; set; }
+  public required string Key { get; set; }
   public string? Icon { get; set; }
   public string? Color { get; set; }
   public Guid WorkspaceId { get; set; }

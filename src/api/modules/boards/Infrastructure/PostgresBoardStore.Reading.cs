@@ -35,17 +35,20 @@ internal sealed partial class PostgresBoardStore
     Guid boardId,
     CancellationToken cancellationToken)
   {
-    var board = await Boards
+    var found = await Boards
       .AsNoTracking()
       .Where(board => board.WorkspaceId == workspaceId
         && board.ProjectId == projectId
         && board.Id == boardId)
+      .Select(board => new { Board = board, ProjectKey = board.Project!.Key })
       .SingleOrDefaultAsync(cancellationToken);
 
-    if (board is null)
+    if (found is null)
     {
       return null;
     }
+
+    var board = found.Board;
 
     var lists = await BoardLists
       .AsNoTracking()
@@ -65,7 +68,7 @@ internal sealed partial class PostgresBoardStore
       .ThenBy(card => card.CreatedAt)
       .ThenBy(card => card.Id)
       .ToArrayAsync(cancellationToken);
-    var details = await LoadCardDetailsAsync(cards, cancellationToken);
+    var details = await LoadCardDetailsAsync(cards, found.ProjectKey, cancellationToken);
     var cardsByList = cards.ToLookup(card => card.ListId, details.ToCard);
 
     return new ProjectBoard(
@@ -83,6 +86,7 @@ internal sealed partial class PostgresBoardStore
   // cards at once so a board costs the same few queries whatever its size.
   private async Task<CardDetails> LoadCardDetailsAsync(
     BoardCardEntity[] cards,
+    string projectKey,
     CancellationToken cancellationToken)
   {
     var cardIds = cards.Select(card => card.Id).ToArray();
@@ -102,10 +106,11 @@ internal sealed partial class PostgresBoardStore
       cancellationToken);
 
     return new CardDetails(
+      projectKey,
       await LoadAssigneesAsync(cardIds, cancellationToken),
       await LoadCommentsAsync(cardIds, cancellationToken),
       subtasks.Select(subtask => ToSubtask(subtask, users)).ToLookup(subtask => subtask.CardId),
-      await LoadDependenciesAsync(cards, cancellationToken),
+      await LoadDependenciesAsync(cards, projectKey, cancellationToken),
       users);
   }
 
@@ -154,6 +159,7 @@ internal sealed partial class PostgresBoardStore
   // Only dependencies on cards of the same board are shown.
   private async Task<ILookup<Guid, ProjectBoardCardDependency>> LoadDependenciesAsync(
     BoardCardEntity[] cards,
+    string projectKey,
     CancellationToken cancellationToken)
   {
     var cardIds = cards.Select(card => card.Id).ToArray();
@@ -170,7 +176,11 @@ internal sealed partial class PostgresBoardStore
         dependency =>
         {
           var target = cardsById[dependency.DependsOnCardId];
-          return new ProjectBoardCardDependency(target.Id, target.Title, target.IsCompleted);
+          return new ProjectBoardCardDependency(
+            target.Id,
+            new CardIdentifier(projectKey, target.Number),
+            target.Title,
+            target.IsCompleted);
         });
   }
 
@@ -214,6 +224,7 @@ internal sealed partial class PostgresBoardStore
 
   private static ProjectBoardCard ToCard(
     BoardCardEntity entity,
+    string projectKey,
     IReadOnlyCollection<ProjectBoardCardAssignee> assignees,
     IReadOnlyCollection<ProjectBoardCardComment> comments,
     IReadOnlyCollection<ProjectBoardCardSubtask> subtasks,
@@ -225,6 +236,7 @@ internal sealed partial class PostgresBoardStore
       entity.ListId,
       entity.ProjectId,
       entity.WorkspaceId,
+      new CardIdentifier(projectKey, entity.Number),
       entity.Title,
       entity.Description,
       entity.Priority,
@@ -244,6 +256,7 @@ internal sealed partial class PostgresBoardStore
       dependencies);
 
   private sealed record CardDetails(
+    string ProjectKey,
     ILookup<Guid, ProjectBoardCardAssignee> Assignees,
     ILookup<Guid, ProjectBoardCardComment> Comments,
     ILookup<Guid, ProjectBoardCardSubtask> Subtasks,
@@ -253,6 +266,7 @@ internal sealed partial class PostgresBoardStore
     public ProjectBoardCard ToCard(BoardCardEntity card) =>
       PostgresBoardStore.ToCard(
         card,
+        ProjectKey,
         [.. Assignees[card.Id]],
         [.. Comments[card.Id]],
         [.. Subtasks[card.Id]],

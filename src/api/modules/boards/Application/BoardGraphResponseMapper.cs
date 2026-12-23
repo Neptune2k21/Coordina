@@ -82,6 +82,7 @@ internal static class BoardGraphResponseMapper
     return new BoardGraphCardResponse(
       card.Id,
       card.ListId,
+      card.Identifier.ToString(),
       card.Title,
       card.IsCompleted,
       nodeAnalysis?.DependencyCount ?? 0,
