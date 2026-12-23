@@ -4,6 +4,7 @@ import { useAuth } from "@/features/auth"
 import { getPlanningPreferences } from "@/features/board/api/board-api"
 import { useBoardFilters } from "@/features/board/hooks/use-board-filters"
 import { useBoardMutations } from "@/features/board/hooks/use-board-mutations"
+import { useCardLinks } from "@/features/board/hooks/use-card-links"
 import { useMilestoneScope } from "@/features/board/hooks/use-milestone-scope"
 import { useMilestoneStaffing } from "@/features/board/hooks/use-milestone-staffing"
 import {
@@ -133,35 +134,11 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
     }
   }, [accessToken, boardId, project.id, workspace.id])
 
-  // A milestone in My work links to its forecast: ?forecast={cardId}.
-  const [linkedForecastId] = useState(() =>
-    new URLSearchParams(window.location.search).get("forecast")
-  )
-
-  useEffect(() => {
-    if (linkedForecastId) {
-      window.history.replaceState({}, "", window.location.pathname)
-    }
-  }, [linkedForecastId])
-
-  // A link from My work opens its card: /app/projects/{id}?card={cardId}.
-  useEffect(() => {
-    const linkedCardId = new URLSearchParams(window.location.search).get("card")
-
-    if (!board || !linkedCardId) {
-      return
-    }
-
-    if (
-      board.lists.some((list) =>
-        list.cards.some((card) => card.id === linkedCardId)
-      )
-    ) {
-      queueMicrotask(() => setSelectedCardId(linkedCardId))
-    }
-
-    window.history.replaceState({}, "", window.location.pathname)
-  }, [board])
+  const linkedForecast = useCardLinks({
+    board,
+    reload: resource.reload,
+    onOpenCard: setSelectedCardId,
+  })
 
   const selectedCard = useMemo(
     () =>
@@ -288,7 +265,7 @@ export function useProjectBoard(project: Project, workspace: Workspace) {
 
   return {
     board,
-    linkedForecastId,
+    linkedForecast,
     boardGraph: resource.boardGraph,
     boardLabels,
     canDeleteAnyComment,

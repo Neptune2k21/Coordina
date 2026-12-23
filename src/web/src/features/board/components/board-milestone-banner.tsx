@@ -50,8 +50,8 @@ type BoardMilestoneBannerProps = {
   staffingActions?: MilestoneStaffingActions | null
   members?: WorkspaceMember[]
   isReadOnly?: boolean
-  /** The milestone whose forecast opens first, from a link. */
-  initialOpenId?: string | null
+  /** The milestone a link leads to; a new object each time one is followed. */
+  linked?: { cardId: string } | null
 }
 
 /** The project's milestones on one line each; a click opens the full forecast. */
@@ -64,12 +64,18 @@ export function BoardMilestoneBanner({
   staffingActions = null,
   members = [],
   isReadOnly = false,
-  initialOpenId = null,
+  linked = null,
 }: BoardMilestoneBannerProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [openId, setOpenId] = useState(initialOpenId)
+  const [openId, setOpenId] = useState(linked?.cardId ?? null)
+  const [followed, setFollowed] = useState(linked)
   const [scoping, setScoping] = useState<BoardMilestone | null>(null)
   const [staffing, setStaffing] = useState<BoardMilestone | null>(null)
+
+  if (linked !== followed) {
+    setFollowed(linked)
+    if (linked) setOpenId(linked.cardId)
+  }
 
   if (milestones.length === 0) {
     return null

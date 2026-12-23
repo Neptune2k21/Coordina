@@ -142,6 +142,10 @@ export function CardSidePanel({
       }}
     >
       <SheetContent
+        // Going elsewhere from the keyboard does not close the panel first.
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) void flush()
+        }}
         kicker={listTitle}
         title={card.title}
         hideTitle

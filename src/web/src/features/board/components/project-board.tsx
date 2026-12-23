@@ -87,7 +87,7 @@ export function ProjectBoard({
     isPlanningPanelVisible,
     isReadOnly,
     learning,
-    linkedForecastId,
+    linkedForecast,
     members,
     metrics,
     milestones,
@@ -234,7 +234,7 @@ export function ProjectBoard({
         staffingActions={milestoneStaffing}
         members={members}
         isReadOnly={isReadOnly}
-        initialOpenId={linkedForecastId}
+        linked={linkedForecast}
       />
 
       {error ? (
