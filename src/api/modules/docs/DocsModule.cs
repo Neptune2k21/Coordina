@@ -20,6 +20,7 @@ internal sealed class DocsModule : IModule
     services.AddScoped<IDocSharingService, DocSharingService>();
     services.AddScoped<IDocReferenceStore, PostgresDocReferenceStore>();
     services.AddScoped<IDocBacklinkService, DocBacklinkService>();
+    services.AddScoped<IDocFinder, DocFinder>();
     services.AddScoped<IDocFileStore, PostgresDocFileStore>();
     services.AddScoped<IDocFileService, DocFileService>();
     services.AddScoped<DocFileSweeper>();

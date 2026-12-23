@@ -3272,6 +3272,50 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/workspaces/{workspaceId}/search/names": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Find things by name
+     * @description The projects, milestones, pages and cards of a workspace whose name matches `query`, the closest first, six of each at most. Capitals, accents and the order of the words do not matter, and a typo is forgiven when nothing matches as typed. `projectId` is the project the user is in: at equal closeness, what is in it comes first. Pages the user cannot see and archived projects are left out. Without a query, the pages the user opened last.
+     */
+    get: {
+      parameters: {
+        query?: {
+          query?: string
+          projectId?: string
+        }
+        header?: never
+        path: {
+          workspaceId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["NameHitResponse"][]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -4051,6 +4095,32 @@ export interface components {
       /** Format: int32 */
       nextTotal: number
       blocked: components["schemas"]["MyWorkItemResponse"][]
+    }
+    NameHitCardResponse: {
+      listTitle: string
+      /** @enum {string} */
+      taskStatus: "TODO" | "IN_PROGRESS" | "DONE"
+      isCompleted: boolean
+      /** Format: date */
+      milestoneDate: null | string
+    }
+    NameHitProjectResponse: {
+      /** Format: uuid */
+      id: string
+      name: string
+      icon: null | string
+      color: null | string
+    }
+    NameHitResponse: {
+      /** @enum {string} */
+      kind: "PROJECT" | "MILESTONE" | "PAGE" | "CARD"
+      /** Format: uuid */
+      id: string
+      name: string
+      project: components["schemas"]["NameHitProjectResponse"]
+      icon: null | string
+      path: string[]
+      card: null | components["schemas"]["NameHitCardResponse"]
     }
     ProblemDetails: {
       type?: null | string

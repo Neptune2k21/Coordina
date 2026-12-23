@@ -16,7 +16,7 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222184243_AddDocReferences";
+    public override string LastMigrationId => "20261223180807_AddNameSearch";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -25,6 +25,8 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Coordina.Api.Modules.Auth.Infrastructure.AuthUserEntity", b =>

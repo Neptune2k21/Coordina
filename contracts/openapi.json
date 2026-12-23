@@ -4006,6 +4006,56 @@
           }
         }
       }
+    },
+    "/workspaces/{workspaceId}/search/names": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Find things by name",
+        "description": "The projects, milestones, pages and cards of a workspace whose name matches \u0060query\u0060, the closest first, six of each at most. Capitals, accents and the order of the words do not matter, and a typo is forgiven when nothing matches as typed. \u0060projectId\u0060 is the project the user is in: at equal closeness, what is in it comes first. Pages the user cannot see and archived projects are left out. Without a query, the pages the user opened last.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NameHitResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6914,6 +6964,123 @@
           }
         }
       },
+      "NameHitCardResponse": {
+        "required": [
+          "listTitle",
+          "taskStatus",
+          "isCompleted",
+          "milestoneDate"
+        ],
+        "type": "object",
+        "properties": {
+          "listTitle": {
+            "type": "string"
+          },
+          "taskStatus": {
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "isCompleted": {
+            "type": "boolean"
+          },
+          "milestoneDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "NameHitProjectResponse": {
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "NameHitResponse": {
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "project",
+          "icon",
+          "path",
+          "card"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "PROJECT",
+              "MILESTONE",
+              "PAGE",
+              "CARD"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/NameHitProjectResponse"
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "card": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NameHitCardResponse"
+              }
+            ]
+          }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -7450,6 +7617,9 @@
     },
     {
       "name": "Projects"
+    },
+    {
+      "name": "Search"
     },
     {
       "name": "System"

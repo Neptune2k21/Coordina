@@ -25,7 +25,8 @@ public sealed class ModuleDependencyAnalyzer : ArchitectureAnalyzer
     Module("Boards", "Auth", "Workspaces", "Projects"),
     Module("Docs", "Auth", "Workspaces", "Projects"),
     Module("Insights", "Workspaces", "Projects", "Boards"),
-    Module("Work", "Projects", "Boards")
+    Module("Work", "Projects", "Boards"),
+    Module("Search", "Workspaces", "Projects", "Boards", "Docs")
   ];
 
   private static readonly ImmutableDictionary<string, ImmutableArray<string>> Allowed =
