@@ -24,6 +24,7 @@ import { DocIcon, DocIconPicker } from "@/features/docs/components/doc-icon"
 import { DocProgressBar } from "@/features/docs/components/doc-progress-bar"
 import { useDocFiles } from "@/features/docs/hooks/use-doc-files"
 import { useDocPage } from "@/features/docs/hooks/use-doc-page"
+import type { DocPassage } from "@/features/docs/model/doc-passage"
 import { ancestorsOf, titleOf, untitled } from "@/features/docs/model/doc-tree"
 import type { ProjectLinks } from "@/features/docs/model/project-links"
 import { useAutosave, type AutosaveStatus } from "@/lib/use-autosave"
@@ -36,6 +37,8 @@ type DocPageViewProps = {
   pages: DocPageSummary[]
   /** What the page can mention, as it is now. */
   links: ProjectLinks
+  /** What a search found in the page, to open it there. */
+  passage?: DocPassage
   onRefreshLinks: () => void
   isFavourite: boolean
   onOpen: (page: DocPageSummary) => void
@@ -51,6 +54,7 @@ export function DocPageView({
   pageId,
   pages,
   links,
+  passage,
   onRefreshLinks,
   isFavourite,
   onOpen,
@@ -183,6 +187,7 @@ export function DocPageView({
           isEditable={canEdit}
           files={files}
           onChange={doc.setContent}
+          passage={passage}
           project={{
             pageId,
             links,

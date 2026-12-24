@@ -11,24 +11,40 @@ export function Glider({ at }: { at: string }) {
 
   useLayoutEffect(() => {
     const mark = glider.current
-    const line = mark?.parentElement?.querySelector<HTMLElement>(
-      '[aria-selected="true"]'
-    )
-    if (!mark) return
-    if (!line) {
-      mark.style.opacity = "0"
-      isPlaced.current = false
-      return
+    const menu = mark?.parentElement
+    if (!mark || !menu) return undefined
+
+    const place = (isMoving: boolean) => {
+      const line = menu.querySelector<HTMLElement>('[aria-selected="true"]')
+      if (!line) {
+        mark.style.opacity = "0"
+        isPlaced.current = false
+        return
+      }
+      mark.style.transitionProperty = isMoving
+        ? "transform, width, height, opacity"
+        : "none"
+      mark.style.opacity = "1"
+      mark.style.width = `${line.offsetWidth}px`
+      mark.style.height = `${line.offsetHeight}px`
+      mark.style.transform = `translate(${line.offsetLeft}px, ${line.offsetTop}px)`
+      isPlaced.current = true
     }
+
     // The first line is where it starts, not somewhere it travels to.
-    mark.style.transitionProperty = isPlaced.current
-      ? "transform, width, height, opacity"
-      : "none"
-    mark.style.opacity = "1"
-    mark.style.width = `${line.offsetWidth}px`
-    mark.style.height = `${line.offsetHeight}px`
-    mark.style.transform = `translate(${line.offsetLeft}px, ${line.offsetTop}px)`
-    isPlaced.current = true
+    place(isPlaced.current)
+    if (typeof ResizeObserver === "undefined") return undefined
+
+    // Lines that wrap differently in a resized window move under it. The
+    // observer also calls once at the start, when nothing has changed yet.
+    let width = menu.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (menu.clientWidth === width) return
+      width = menu.clientWidth
+      place(false)
+    })
+    observer.observe(menu)
+    return () => observer.disconnect()
   }, [at])
 
   return (

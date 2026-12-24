@@ -74,15 +74,27 @@ export function fillOfHit({ card }: NameHit) {
   return card && card.taskStatus !== "TODO" ? 0.5 : 0
 }
 
+function textSearch(projectId: string, query: string): Jump {
+  const params = new URLSearchParams({ q: query })
+  return {
+    id: "text-search",
+    name: `Search pages for “${query}”`,
+    path: `/app/projects/${projectId}/docs?${params}`,
+    hit: null,
+  }
+}
+
 /**
  * Hits by kind, the kind of the closest one first, then the app's screens.
  * `answered` is the query the hits answer; with nothing typed they are the
- * pages opened last.
+ * pages opened last. In a project, what was typed can also be looked for in
+ * the text of its pages.
  */
 export function jumpSections(
   hits: NameHit[],
   answered: string | null,
-  query: string
+  query: string,
+  projectId: string | null
 ): JumpSection[] {
   const sections = new Map<string, Jump[]>()
   for (const hit of hits) {
@@ -99,5 +111,8 @@ export function jumpSections(
   return [
     ...[...sections].map(([title, jumps]) => ({ title, jumps })),
     ...(places.length > 0 ? [{ title: "Go to", jumps: places }] : []),
+    ...(projectId && query
+      ? [{ title: "In the pages", jumps: [textSearch(projectId, query)] }]
+      : []),
   ]
 }

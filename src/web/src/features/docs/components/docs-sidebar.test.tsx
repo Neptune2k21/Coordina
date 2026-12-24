@@ -55,6 +55,8 @@ function renderSidebar(selectedId: string | null, onOpen = vi.fn()) {
   }
   return render(
     <DocsSidebar
+      search={null}
+      isSearching={false}
       pages={pages}
       favouriteIds={[]}
       recentIds={[]}
@@ -95,6 +97,8 @@ describe("DocsSidebar", () => {
 
     rerender(
       <DocsSidebar
+        search={null}
+        isSearching={false}
         pages={pages}
         favouriteIds={[]}
         recentIds={[]}

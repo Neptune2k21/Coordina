@@ -17,7 +17,6 @@ import {
   useId,
   useRef,
   useState,
-  type KeyboardEvent,
   type ReactNode,
 } from "react"
 
@@ -42,6 +41,7 @@ import {
   trailOf,
   type Jump,
 } from "@/features/search/model/jumps"
+import { useResultCursor } from "@/lib/use-result-cursor"
 import { cn } from "@/lib/utils"
 import type { NameHit } from "@/types/search"
 
@@ -121,48 +121,22 @@ function Switcher({
   const [typed, setTyped] = useState("")
   const query = typed.trim()
   const { hits, answered, error, isSettled } = useNameSearch(query, projectId)
-  const sections = jumpSections(hits, answered, query)
+  const sections = jumpSections(hits, answered, query, projectId)
   const jumps = sections.flatMap((section) => section.jumps)
-  const [cursor, setCursor] = useState({ for: "", index: 0 })
-  const index =
-    cursor.for === query
-      ? Math.min(cursor.index, Math.max(jumps.length - 1, 0))
-      : 0
+  const cursor = useResultCursor({
+    query,
+    count: jumps.length,
+    isSettled,
+    onChoose: (chosen) => onJump(jumps[chosen].path),
+  })
+  const { index } = cursor
   const pointed = jumps.at(index)
-  // Enter pressed before the answer came opens what the answer puts first.
-  const [awaited, setAwaited] = useState<string | null>(null)
-  const isAwaited = awaited === query && isSettled
-  const first = jumps.at(0)?.path
-
-  useEffect(() => {
-    if (!isAwaited) return
-    if (first) onJump(first)
-    else queueMicrotask(() => setAwaited(null))
-  }, [first, isAwaited, onJump])
 
   useEffect(() => {
     list.current
       ?.querySelector('[aria-selected="true"]')
       ?.scrollIntoView?.({ block: "nearest" })
   }, [index, query])
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.nativeEvent.isComposing) return
-    if (event.key === "Enter") {
-      event.preventDefault()
-      if (!isSettled) setAwaited(query)
-      else if (pointed) onJump(pointed.path)
-      return
-    }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
-    event.preventDefault()
-    if (jumps.length === 0) return
-    const step = event.key === "ArrowDown" ? 1 : -1
-    setCursor({
-      for: query,
-      index: (index + step + jumps.length) % jumps.length,
-    })
-  }
 
   const optionId = (position: number) => `${id}-${position}`
 
@@ -189,9 +163,9 @@ function Switcher({
           value={typed}
           onChange={(event) => {
             setTyped(event.target.value)
-            setCursor({ for: "", index: 0 })
+            cursor.restart()
           }}
-          onKeyDown={onKeyDown}
+          onKeyDown={cursor.onKeyDown}
           className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-muted"
         />
       </label>
@@ -232,8 +206,7 @@ function Switcher({
                   tabIndex={-1}
                   aria-selected={position === index}
                   onMouseMove={() =>
-                    position !== index &&
-                    setCursor({ for: query, index: position })
+                    position !== index && cursor.point(position)
                   }
                   onClick={() => onJump(jump.path)}
                   className="group relative flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-1.5 text-left outline-none active:scale-[0.985] motion-safe:transition-transform motion-safe:duration-(--dur-press)"
@@ -279,7 +252,11 @@ function Switcher({
 function JumpIcon({ jump }: { jump: Jump }) {
   return (
     <span className="grid size-6 shrink-0 place-items-center text-muted transition-[color,scale] duration-(--dur-state) ease-spring group-aria-selected:scale-110 group-aria-selected:text-moss [&>svg]:size-5">
-      {jump.hit ? <HitIcon hit={jump.hit} /> : screenIcons[jump.path]}
+      {jump.hit ? (
+        <HitIcon hit={jump.hit} />
+      ) : (
+        (screenIcons[jump.path] ?? <MagnifyingGlass />)
+      )}
     </span>
   )
 }

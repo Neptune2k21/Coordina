@@ -82,7 +82,10 @@ describe("QuickSwitcher", () => {
     press("ArrowDown")
     expect(selected()).toContain("Checkout form")
     press("ArrowDown")
+    expect(selected()).toContain("Search pages for “check”")
+    press("ArrowDown")
     expect(selected()).toContain("Checkout spec")
+    press("ArrowUp")
     press("ArrowUp")
     press("Enter")
 

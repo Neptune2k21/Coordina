@@ -25,7 +25,9 @@ import {
   projectPlugin,
   ReactViews,
 } from "@/features/docs/editor/project-context"
+import { showPassage } from "@/features/docs/editor/show-passage"
 import type { MenuKeys } from "@/features/docs/editor/typed-query"
+import type { DocPassage } from "@/features/docs/model/doc-passage"
 import type { ProjectLinks } from "@/features/docs/model/project-links"
 import { cn } from "@/lib/utils"
 import type { DocContent } from "@/types/doc"
@@ -48,6 +50,8 @@ type DocEditorProps = {
   files?: DocFiles
   /** The starting document; later changes to it are ignored, so key the editor by page. */
   initialContent: DocContent | null
+  /** What a search found in the page, to bring into view. */
+  passage?: DocPassage
   isEditable: boolean
   onChange: (content: DocContent) => void
   className?: string
@@ -71,6 +75,7 @@ export function DocEditor({
   className,
   label,
   files,
+  passage,
   project,
 }: DocEditorProps) {
   const frame = useRef<HTMLDivElement>(null)
@@ -138,6 +143,12 @@ export function DocEditor({
     // The editor owns its document once created.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (!view || !passage) return undefined
+    const frame = requestAnimationFrame(() => showPassage(view, passage))
+    return () => cancelAnimationFrame(frame)
+  }, [passage, view])
 
   return (
     <EditorContextMenu
