@@ -45,6 +45,11 @@ internal static class DocsEndpoints
       .WithSummary("List the trash")
       .WithDescription("Pages and folders put in the trash, latest first. Their subpages went with them and come back with them.");
 
+    docs.MapGet("/search", Search)
+      .Produces<IReadOnlyList<DocSearchHitResponse>>(StatusCodes.Status200OK)
+      .WithSummary("Search the pages' text")
+      .WithDescription("The pages the user can read whose title or text holds every word of `query`, the best match first, with the passage that matches. Capitals and accents do not matter; a word also finds its other forms in French and English, and the longer words it starts. At most 20.");
+
     docs.MapGet("/backlinks", ListBacklinks)
       .Produces<IReadOnlyList<DocBacklinkResponse>>(StatusCodes.Status200OK)
       .WithSummary("List the pages that mention something")
@@ -150,6 +155,9 @@ internal static class DocsEndpoints
 
   private static async Task<IResult> ListTrash(Guid workspaceId, Guid projectId, CurrentUser user, IDocTreeService tree, CancellationToken cancellationToken) =>
     (await tree.ListTrashAsync(workspaceId, projectId, user.Id, cancellationToken)).ToOkResult();
+
+  private static async Task<IResult> Search(Guid workspaceId, Guid projectId, string? query, CurrentUser user, IDocSearchService search, CancellationToken cancellationToken) =>
+    (await search.FindAsync(workspaceId, projectId, query, user.Id, cancellationToken)).ToOkResult();
 
   private static async Task<IResult> ListBacklinks(Guid workspaceId, Guid projectId, string? kind, Guid? targetId, CurrentUser user, IDocBacklinkService backlinks, CancellationToken cancellationToken) =>
     (await backlinks.ListAsync(workspaceId, projectId, kind, targetId, user.Id, cancellationToken)).ToOkResult();

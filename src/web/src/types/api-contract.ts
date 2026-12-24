@@ -3227,6 +3227,50 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/workspaces/{workspaceId}/projects/{projectId}/docs/search": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Search the pages' text
+     * @description The pages the user can read whose title or text holds every word of `query`, the best match first, with the passage that matches. Capitals and accents do not matter; a word also finds its other forms in French and English, and the longer words it starts. At most 20.
+     */
+    get: {
+      parameters: {
+        query?: {
+          query?: string
+        }
+        header?: never
+        path: {
+          workspaceId: string
+          projectId: string
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            "application/json": components["schemas"]["DocSearchHitResponse"][]
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/workspaces/{workspaceId}/projects/{projectId}/docs/backlinks": {
     parameters: {
       query?: never
@@ -3963,6 +4007,10 @@ export interface components {
       /** Format: uuid */
       decidedById: null | string
     }
+    DocExcerptPartResponse: {
+      text: string
+      isMatch: boolean
+    }
     DocFileResponse: {
       /** Format: uuid */
       id: string
@@ -4025,6 +4073,11 @@ export interface components {
       updatedAt: string
       /** Format: date-time */
       trashedAt: null | string
+    }
+    DocSearchHitResponse: {
+      page: components["schemas"]["DocPageSummaryResponse"]
+      path: string[]
+      excerpt: components["schemas"]["DocExcerptPartResponse"][]
     }
     DocSharingResponse: {
       /** @enum {string} */

@@ -52,21 +52,9 @@ internal sealed class DocFinder(IDocPageStore pages) : IDocFinder
       .Select(tree.Find)
       .OfType<DocPage>()
       .Where(page => permissions[page.ProjectId].CanView(page.Id))
-      .Select(page => new FoundDocPage(page, PathTo(tree, page)))];
+      .Select(page => new FoundDocPage(page, tree.TitlesAbove(page.Id)))];
   }
 
   private static Guid[] IdsOf(IReadOnlyCollection<ProjectAccess> projects) =>
     [.. projects.Select(access => access.Project.Id)];
-
-  private static string[] PathTo(DocTree tree, DocPage page)
-  {
-    var above = new Stack<string>();
-
-    for (var parent = page.ParentId; parent is { } id && tree.Find(id) is { } found; parent = found.ParentId)
-    {
-      above.Push(found.Title);
-    }
-
-    return [.. above];
-  }
 }

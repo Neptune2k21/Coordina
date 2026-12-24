@@ -92,25 +92,8 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext, IDocRefe
 
     await PlaceAsync(shifts, cancellationToken);
 
-    Pages.AddRange(pages.Select(page => new DocPageEntity
-    {
-      Id = page.Id,
-      ProjectId = projectId,
-      ParentId = page.ParentId,
-      Kind = page.Kind,
-      Title = page.Title,
-      Icon = page.Icon,
-      Cover = page.Cover,
-      Width = page.Width,
-      Access = page.Access,
-      Position = page.Position,
-      Revision = 1,
-      Content = page.Content,
-      CreatedById = userId,
-      CreatedAt = createdAt,
-      UpdatedById = userId,
-      UpdatedAt = createdAt
-    }));
+    Pages.AddRange(pages.Select(page =>
+      NewPage(projectId, page, DocTextReader.Read(page.Content), userId, createdAt)));
 
     await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -167,12 +150,16 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext, IDocRefe
       ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
       : null;
 
+    var text = DocTextReader.Read(content);
+
     // Until the transaction ends the page's row is held, so what two saves
     // mention is indexed in the order they were saved.
     var saved = await Pages
       .Where(page => page.Id == pageId && page.Revision == baseRevision)
       .ExecuteUpdateAsync(setters => setters
         .SetProperty(page => page.Content, content)
+        .SetProperty(page => page.Headings, text.Headings)
+        .SetProperty(page => page.Body, text.Body)
         .SetProperty(page => page.Revision, baseRevision + 1)
         .SetProperty(page => page.UpdatedById, userId)
         .SetProperty(page => page.UpdatedAt, updatedAt),
@@ -354,6 +341,34 @@ internal sealed class PostgresDocPageStore(CoordinaDbContext dbContext, IDocRefe
       .Take(limit)
       .Select(visit => visit.PageId)
       .ToArrayAsync(cancellationToken);
+
+  private static DocPageEntity NewPage(
+    Guid projectId,
+    DocPageInsert page,
+    DocText text,
+    Guid userId,
+    DateTimeOffset createdAt) =>
+    new()
+    {
+      Id = page.Id,
+      ProjectId = projectId,
+      ParentId = page.ParentId,
+      Kind = page.Kind,
+      Title = page.Title,
+      Icon = page.Icon,
+      Cover = page.Cover,
+      Width = page.Width,
+      Access = page.Access,
+      Position = page.Position,
+      Revision = 1,
+      Content = page.Content,
+      Headings = text.Headings,
+      Body = text.Body,
+      CreatedById = userId,
+      CreatedAt = createdAt,
+      UpdatedById = userId,
+      UpdatedAt = createdAt
+    };
 
   private static IQueryable<DocPage> Select(IQueryable<DocPageEntity> pages) =>
     pages.Select(page => new DocPage(

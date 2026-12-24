@@ -3948,6 +3948,57 @@
         }
       }
     },
+    "/workspaces/{workspaceId}/projects/{projectId}/docs/search": {
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "summary": "Search the pages\u0027 text",
+        "description": "The pages the user can read whose title or text holds every word of \u0060query\u0060, the best match first, with the passage that matches. Capitals and accents do not matter; a word also finds its other forms in French and English, and the longer words it starts. At most 20.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocSearchHitResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspaces/{workspaceId}/projects/{projectId}/docs/backlinks": {
       "get": {
         "tags": [
@@ -6462,6 +6513,21 @@
           }
         }
       },
+      "DocExcerptPartResponse": {
+        "required": [
+          "text",
+          "isMatch"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "isMatch": {
+            "type": "boolean"
+          }
+        }
+      },
       "DocFileResponse": {
         "required": [
           "id",
@@ -6684,6 +6750,31 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "DocSearchHitResponse": {
+        "required": [
+          "page",
+          "path",
+          "excerpt"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/DocPageSummaryResponse"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excerpt": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocExcerptPartResponse"
+            }
           }
         }
       },

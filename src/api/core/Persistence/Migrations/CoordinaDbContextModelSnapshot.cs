@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
 
 #nullable disable
 
@@ -16,7 +17,7 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223190947_AddCardIdentifiers";
+    public override string LastMigrationId => "20261223202650_AddDocSearch";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -696,6 +697,11 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(16)")
                     .HasColumnName("access");
 
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("body");
+
                 b.Property<string>("Content")
                     .HasColumnType("jsonb")
                     .HasColumnName("content");
@@ -712,6 +718,11 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("CreatedById")
                     .HasColumnType("uuid")
                     .HasColumnName("created_by_id");
+
+                b.Property<string>("Headings")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("headings");
 
                 b.Property<string>("Icon")
                     .HasMaxLength(64)
@@ -739,6 +750,12 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Revision")
                     .HasColumnType("integer")
                     .HasColumnName("revision");
+
+                b.Property<NpgsqlTsVector>("SearchWords")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("tsvector")
+                    .HasColumnName("search_words")
+                    .HasComputedColumnSql("setweight(to_tsvector('doc_exact', regexp_replace(title, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')) || to_tsvector('doc_french', regexp_replace(title, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')) || to_tsvector('doc_english', regexp_replace(title, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')), 'A') || setweight(to_tsvector('doc_exact', regexp_replace(headings, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')) || to_tsvector('doc_french', regexp_replace(headings, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')) || to_tsvector('doc_english', regexp_replace(headings, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')), 'B') || setweight(to_tsvector('doc_exact', regexp_replace(body, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')) || to_tsvector('doc_french', regexp_replace(body, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')) || to_tsvector('doc_english', regexp_replace(body, '[!-/:-@[-`{-~’«»…]+', ' ', 'g')), 'D')", true);
 
                 b.Property<string>("Title")
                     .IsRequired()
@@ -771,6 +788,10 @@ partial class CoordinaDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("ParentId");
+
+                var index = b.HasIndex("SearchWords");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "gin");
 
                 b.HasIndex("ProjectId", "ParentId", "Position");
 

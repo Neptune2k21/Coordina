@@ -40,6 +40,19 @@ internal sealed class DocTree
       .Where(page => page.TrashedWithId == page.Id)
       .OrderByDescending(page => page.TrashedAt)];
 
+  /// <summary>The titles of the pages above a page, the top one first.</summary>
+  public IReadOnlyList<string> TitlesAbove(Guid pageId)
+  {
+    var above = new Stack<string>();
+
+    for (var parent = Find(pageId)?.ParentId; parent is { } id && Find(id) is { } found; parent = found.ParentId)
+    {
+      above.Push(found.Title);
+    }
+
+    return [.. above];
+  }
+
   /// <summary>How deep a page sits, the top level counting as one.</summary>
   public int Depth(Guid? pageId)
   {

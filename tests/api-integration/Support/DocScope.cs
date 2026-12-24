@@ -68,6 +68,18 @@ public sealed class DocScope
   public Task<DocPageResponse> GetAsync(string pageId) =>
     SendForAsync<DocPageResponse>(HttpMethod.Get, $"/{pageId}");
 
+  /// <summary>Creates a page that holds these nodes.</summary>
+  public async Task<DocPageSummaryResponse> WriteAsync(string title, params object[] nodes)
+  {
+    var page = await CreateAsync(title);
+    using var saved = await SaveAsync(page.Id, nodes);
+    saved.EnsureSuccessStatusCode();
+    return page;
+  }
+
+  public Task<DocSearchHitResponse[]> SearchAsync(string query, string? token = null) =>
+    SendForAsync<DocSearchHitResponse[]>(HttpMethod.Get, $"/search?query={Uri.EscapeDataString(query)}", token: token);
+
   public Task<DocPageSummaryResponse[]> TrashAsync() =>
     SendForAsync<DocPageSummaryResponse[]>(HttpMethod.Get, "/trash");
 

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Coordina.Api.Core.Persistence;
 
@@ -10,6 +11,10 @@ namespace Coordina.Api.Core.Persistence;
 internal sealed class CoordinaDbContext(DbContextOptions<CoordinaDbContext> options)
   : DbContext(options)
 {
+  // A search index column (tsvector) is one value to the database, though .NET can enumerate it.
+  protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
+    optionsBuilder.ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.AccidentalScalarCollection));
+
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     // Finding things by name, whatever the accents and despite typos.
