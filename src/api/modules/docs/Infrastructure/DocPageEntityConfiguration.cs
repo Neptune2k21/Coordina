@@ -8,6 +8,14 @@ namespace Coordina.Api.Modules.Docs.Infrastructure;
 
 internal sealed class DocPageEntityConfiguration : IEntityTypeConfiguration<DocPageEntity>
 {
+  // Each part as written, then as French and English stems, so "deploy" finds
+  // "deployed" whichever of the two the page is in. A match in the title (A)
+  // weighs more than in a heading (B) or in the text (D).
+  private static readonly string SearchWordsSql =
+    string.Join(" || ", new[] { ("title", 'A'), ("headings", 'B'), ("body", 'D') }.Select(part =>
+      $"setweight({string.Join(" || ", DocSearchSql.Configurations.Select(configuration =>
+        $"to_tsvector('{configuration}', regexp_replace({part.Item1}, '{DocSearchSql.Signs}', ' ', 'g'))"))}, '{part.Item2}')"));
+
   public void Configure(EntityTypeBuilder<DocPageEntity> builder)
   {
     builder.ToTable("doc_pages");
@@ -58,6 +66,12 @@ internal sealed class DocPageEntityConfiguration : IEntityTypeConfiguration<DocP
 
     builder.HasIndex(page => new { page.ProjectId, page.ParentId, page.Position });
 
+    ConfigureSearch(builder);
+    ConfigureRelations(builder);
+  }
+
+  private static void ConfigureRelations(EntityTypeBuilder<DocPageEntity> builder)
+  {
     builder.HasOne(page => page.Project)
       .WithMany()
       .HasForeignKey(page => page.ProjectId)
@@ -68,5 +82,17 @@ internal sealed class DocPageEntityConfiguration : IEntityTypeConfiguration<DocP
       .WithMany()
       .HasForeignKey(page => page.ParentId)
       .OnDelete(DeleteBehavior.NoAction);
+  }
+
+  private static void ConfigureSearch(EntityTypeBuilder<DocPageEntity> builder)
+  {
+    builder.Property(page => page.Headings).HasColumnName("headings").IsRequired();
+    builder.Property(page => page.Body).HasColumnName("body").IsRequired();
+    builder.Property(page => page.SearchWords)
+      .HasColumnName("search_words")
+      .HasColumnType("tsvector")
+      .HasComputedColumnSql(SearchWordsSql, stored: true);
+
+    builder.HasIndex(page => page.SearchWords).HasMethod("gin");
   }
 }

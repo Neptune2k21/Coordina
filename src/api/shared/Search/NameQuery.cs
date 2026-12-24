@@ -41,6 +41,10 @@ internal sealed record NameQuery
     return words.Length == 0 ? null : new NameQuery([.. words.Take(MaxWords)]);
   }
 
+  /// <summary>Like <see cref="Parse"/>, for a text rather than a name: words end at anything but a letter or a digit.</summary>
+  public static NameQuery? ParseWords(string? text) =>
+    Parse(string.Join(' ', WordsIn(text ?? string.Empty)));
+
   public static bool CanHaveTypos(string word)
   {
     ArgumentNullException.ThrowIfNull(word);

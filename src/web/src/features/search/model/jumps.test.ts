@@ -62,15 +62,20 @@ describe("jumps", () => {
       hit("PAGE", "a", "Set up"),
       hit("CARD", "d", "Reset", { card }),
     ]
-    const shown = jumpSections(hits, "set", "set").map(({ title, jumps }) => [
-      title,
-      jumps.map(({ name }) => name),
-    ])
+    const shown = jumpSections(hits, "set", "set", null).map(
+      ({ title, jumps }) => [title, jumps.map(({ name }) => name)]
+    )
     expect(shown).toEqual([
       ["Cards", ["Settle", "Reset"]],
       ["Pages", ["Set up"]],
       ["Go to", ["Settings"]],
     ])
-    expect(jumpSections([hits[1]], "", "")[0].title).toBe("Opened last")
+    expect(jumpSections([hits[1]], "", "", "web")[0].title).toBe("Opened last")
+  })
+
+  it("ends, in a project, with the search in the text of its pages", () => {
+    const last = jumpSections([], "a & b", "a & b", "web").at(-1)
+    expect(last?.jumps[0].path).toBe("/app/projects/web/docs?q=a+%26+b")
+    expect(jumpSections([], "", "", "web").at(-1)?.title).toBe("Go to")
   })
 })

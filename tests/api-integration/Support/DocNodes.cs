@@ -7,6 +7,11 @@ public static class DocNodes
 
   public static object Paragraph(params object[] content) => new { type = "paragraph", content };
 
+  public static object Paragraph(string text) => Paragraph(Text(text));
+
+  public static object Heading(string text) =>
+    new { type = "heading", attrs = new { level = 2 }, content = new[] { Text(text) } };
+
   public static object Mention(string kind, string id, string? label = null) =>
     new { type = "mention", attrs = new { kind, id, label } };
 

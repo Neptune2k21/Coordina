@@ -10,6 +10,7 @@ import type {
   DocPageKind,
   DocPageSummary,
   DocPageWidth,
+  DocSearchHit,
   DocSharing,
   DocTemplate,
   DocTemplateCode,
@@ -52,6 +53,14 @@ export function listDocTemplates(accessToken: string) {
     accessToken,
     errorMessage,
   })
+}
+
+/** The pages whose title or text says what was typed, the closest first. */
+export function searchDocs(scope: DocsScope, query: string) {
+  return send<DocSearchHit[]>(
+    scope,
+    `/search?${new URLSearchParams({ query })}`
+  )
 }
 
 export type NewDocPage = {

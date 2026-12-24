@@ -16,6 +16,7 @@ GET    /doc-templates
 GET    /workspaces/{workspaceId}/projects/{projectId}/docs
 POST   /workspaces/{workspaceId}/projects/{projectId}/docs
        { "title": "Checkout spec", "parentId": "…", "template": "SPEC" }
+GET    /workspaces/{workspaceId}/projects/{projectId}/docs/search?query=refund
 GET    /workspaces/{workspaceId}/projects/{projectId}/docs/trash
 GET    /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}
 PATCH  /workspaces/{workspaceId}/projects/{projectId}/docs/{pageId}
@@ -125,6 +126,51 @@ it. Pages the user may not see are left out, and pages in the trash too.
 Copied as Markdown, a mention is a link such as `[Checkout](coordina:card/{id})`
 and a decision a quote that starts with `[!DECISION]`. Pasted back into a page,
 they are the same mention and decision again.
+
+## Search
+
+`GET .../docs/search?query=` finds the pages that say every word typed, in their
+title, headings or text, closest first and at most 20. A match in the title
+counts more than one in a heading, and one in a heading more than one in the
+text. Each result comes with the titles above the page and the passage that
+matches, from the text or else from the headings, cut in pieces so the words
+found can stand out.
+
+- Capitals and accents do not matter, and the start of a word is enough.
+- Words are matched in any form, in French and in English: "refunding" finds
+  "refunds", "remboursement" finds "remboursements".
+- Small words such as "the" or "de" are left out unless nothing else is typed.
+- When no page says it, the titles a typo away are returned, without a passage.
+
+Only pages the user may open are searched, so nothing in the answer hints at the
+others. A page's text never includes the titles of the pages it mentions. The
+first 100,000 characters of a page are searched.
+
+In the app, the field at the top of the pages shows the results in place of the
+page as you type; the address holds the search (`?q=`), so **Back** returns to
+it. A result opens the page at the passage and lights it up. `Ctrl K` offers the
+same search as its last line when a project is open.
+
+### Why PostgreSQL
+
+The text sits in two columns of the page, and a computed `tsvector` column with a
+GIN index follows them in the same transaction: a saved page is found at once,
+and there is no second service to run, secure and keep in step.
+`DocSearchQualityTests` measures it on each run of the API suite.
+
+| Measured on a developer's computer | Result |
+| --- | --- |
+| 28 reference queries in French and English | the right page first for 24, 26 of the 30 expected pages found, none unexpected |
+| Rare word among 5,000 pages of 800 words | 64 ms (median) |
+| Word in every page | 97 ms |
+| Two words in every page, the slowest case | 443 ms |
+| Saving 800 words, index included | 14 ms |
+
+The four misses ask for another word than the page's: "rédiger" does not find
+"rédaction", nor "conserver" "conservons". Matching meaning rather than words
+would take another kind of index.
+
+Move to a dedicated engine if these numbers stop holding, not before.
 
 ## Trash
 

@@ -31,7 +31,7 @@ internal static class DocReferences
 
   private static void Collect(JsonElement node, Decision? decision, List<DocReference> into)
   {
-    var type = TypeOf(node);
+    var type = DocNode.TypeOf(node);
 
     if (type == "decision")
     {
@@ -47,13 +47,13 @@ internal static class DocReferences
     // Read once per block, and only for a block that mentions something.
     string? excerpt = null;
 
-    foreach (var child in ChildrenOf(node))
+    foreach (var child in DocNode.ChildrenOf(node))
     {
-      if (TypeOf(child) != "mention")
+      if (DocNode.TypeOf(child) != "mention")
       {
         Collect(child, decision, into);
       }
-      else if (EnumCode.TryParse<DocReferenceKind>(TextAttribute(child, "kind"), out var kind)
+      else if (EnumCode.TryParse<DocReferenceKind>(DocNode.TextAttribute(child, "kind"), out var kind)
         && GuidAttribute(child, "id") is { } targetId)
       {
         excerpt ??= decision?.Text ?? Excerpt(node);
@@ -87,17 +87,17 @@ internal static class DocReferences
       return;
     }
 
-    switch (TypeOf(node))
+    switch (DocNode.TypeOf(node))
     {
       case "text":
         into.Append(node.TryGetProperty("text", out var text) ? text.GetString() : null);
         return;
       // A page's title is not for everyone who reads this one.
       case "mention":
-        into.Append(TextAttribute(node, "kind") == "page" ? "a page" : TextAttribute(node, "label"));
+        into.Append(DocNode.TextAttribute(node, "kind") == "page" ? "a page" : DocNode.TextAttribute(node, "label"));
         return;
       default:
-        foreach (var child in ChildrenOf(node))
+        foreach (var child in DocNode.ChildrenOf(node))
         {
           AppendText(child, into);
         }
@@ -107,27 +107,12 @@ internal static class DocReferences
     }
   }
 
-  private static string? TypeOf(JsonElement node) =>
-    node.TryGetProperty("type", out var type) ? type.GetString() : null;
-
-  private static JsonElement.ArrayEnumerator ChildrenOf(JsonElement node) =>
-    node.TryGetProperty("content", out var children) && children.ValueKind == JsonValueKind.Array
-      ? children.EnumerateArray()
-      : default;
-
-  private static string? TextAttribute(JsonElement node, string name) =>
-    node.TryGetProperty("attrs", out var attributes)
-    && attributes.TryGetProperty(name, out var value)
-    && value.ValueKind == JsonValueKind.String
-      ? value.GetString()
-      : null;
-
   private static Guid? GuidAttribute(JsonElement node, string name) =>
-    Guid.TryParse(TextAttribute(node, name), out var id) ? id : null;
+    Guid.TryParse(DocNode.TextAttribute(node, name), out var id) ? id : null;
 
   private static DateOnly? DateAttribute(JsonElement node, string name) =>
     DateOnly.TryParseExact(
-      TextAttribute(node, name),
+      DocNode.TextAttribute(node, name),
       DateFormat,
       CultureInfo.InvariantCulture,
       DateTimeStyles.None,

@@ -14,6 +14,8 @@ export type DocContentSaved = Schemas["DocContentSavedResponse"]
 export type DocSharing = Schemas["DocSharingResponse"]
 export type DocGrant = Schemas["DocGrantResponse"]
 export type DocBacklink = Schemas["DocBacklinkResponse"]
+export type DocSearchHit = Schemas["DocSearchHitResponse"]
+export type DocExcerptPart = Schemas["DocExcerptPartResponse"]
 export type DocFile = Schemas["DocFileResponse"]
 
 /** The editor's JSON: a ProseMirror document. */

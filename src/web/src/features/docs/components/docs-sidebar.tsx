@@ -35,6 +35,10 @@ export type NewPageChoice =
   { kind: "PAGE"; template?: DocTemplateCode } | { kind: "FOLDER" }
 
 type DocsSidebarProps = {
+  /** The field that searches the pages. */
+  search: React.ReactNode
+  /** On a narrow screen the results come right under the field. */
+  isSearching: boolean
   pages: DocPageSummary[]
   favouriteIds: string[]
   recentIds: string[]
@@ -47,6 +51,8 @@ type DocsSidebarProps = {
 
 /** The project's documents: favourites, recent pages, the tree and the trash. */
 export function DocsSidebar({
+  search,
+  isSearching,
   pages,
   favouriteIds,
   recentIds,
@@ -94,46 +100,56 @@ export function DocsSidebar({
           <NewPageMenu templates={templates} onCreate={onCreate} />
         ) : null}
       </div>
+      {search}
 
-      <Shortcuts
-        title="Favourites"
-        icon={<Star weight="fill" />}
-        pages={shortcuts(favouriteIds)}
-        actions={actions}
-      />
-      <Shortcuts
-        title="Recent"
-        icon={<Clock />}
-        pages={shortcuts(recentIds).slice(0, 5)}
-        actions={actions}
-      />
+      <div className={cn("contents", isSearching && "max-lg:hidden")}>
+        <Shortcuts
+          title="Favourites"
+          icon={<Star weight="fill" />}
+          pages={shortcuts(favouriteIds)}
+          actions={actions}
+        />
+        <Shortcuts
+          title="Recent"
+          icon={<Clock />}
+          pages={shortcuts(recentIds).slice(0, 5)}
+          actions={actions}
+        />
 
-      <section aria-label="All pages" className="grid gap-1">
-        <h3 className="px-2 text-caption font-semibold text-muted">Pages</h3>
-        {pages.length === 0 ? (
-          <p className="px-2 text-caption text-muted">No pages yet.</p>
-        ) : (
-          <ul role="tree" aria-label="Pages" className="grid gap-px">
-            {buildDocTree(pages).map((node) => (
-              <DocTreeItem
-                key={node.page.id}
-                node={node}
-                depth={0}
-                actions={{ ...actions, expanded, onToggle, favouriteIds }}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
+        <section
+          aria-label="All pages"
+          className="grid grid-cols-[minmax(0,1fr)] gap-1"
+        >
+          <h3 className="px-2 text-caption font-semibold text-muted">Pages</h3>
+          {pages.length === 0 ? (
+            <p className="px-2 text-caption text-muted">No pages yet.</p>
+          ) : (
+            <ul
+              role="tree"
+              aria-label="Pages"
+              className="grid grid-cols-[minmax(0,1fr)] gap-px"
+            >
+              {buildDocTree(pages).map((node) => (
+                <DocTreeItem
+                  key={node.page.id}
+                  node={node}
+                  depth={0}
+                  actions={{ ...actions, expanded, onToggle, favouriteIds }}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <button
-        type="button"
-        onClick={onOpenTrash}
-        className="mt-auto flex min-h-8 items-center gap-2 rounded-sm px-2 text-[14px] text-ink-2 outline-none hover:bg-tray hover:text-ink focus-visible:shadow-(--focus-ring)"
-      >
-        <Trash aria-hidden className="size-[17px] text-muted" />
-        Trash
-      </button>
+        <button
+          type="button"
+          onClick={onOpenTrash}
+          className="mt-auto flex min-h-8 items-center gap-2 rounded-sm px-2 text-[14px] text-ink-2 outline-none hover:bg-tray hover:text-ink focus-visible:shadow-(--focus-ring)"
+        >
+          <Trash aria-hidden className="size-[17px] text-muted" />
+          Trash
+        </button>
+      </div>
     </nav>
   )
 }
